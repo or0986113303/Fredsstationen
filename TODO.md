@@ -43,7 +43,7 @@
 - [x] 👤／🤖 `git init` with `develop` as the default branch; repository-local `user.email` set to the GitHub noreply address (same value as fin_chart's local config)
 - [x] 🤖 Publish audit `tools/publish_audit.py` (port of fin_chart's `publish_audit.sh`): keys, tokens, passwords, sensitive files, personal e-mail addresses in content, non-noreply author addresses; run by the pre-commit and pre-push hooks
 - [ ] 👤／🤖 First commit, push to GitHub
-- [ ] 🤖 Branch protection of `develop` and `main` (port of fin_chart's `github_protection.sh`): pull requests only, required checks, no force pushes, admins included
+- [x] 🤖 Branch protection of `develop` and `main` (`tools/github_protection.py`, port of fin_chart's `github_protection.sh`): pull requests only, required checks (none until CI), no force pushes, admins included; `main` created from `develop`
 - [x] 👤 Replace Node.js v27 alpha with the LTS (26.15.0, MSI)
 - [x] 👤 Install uv and gh; specify-cli 1.5.0 and gdtoolkit 4.5.0 installed with uv
 - [x] 👤 `gh auth login` (browser sign-in); the repository's noreply address matches the signed-in account

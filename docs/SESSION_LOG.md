@@ -37,10 +37,18 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
   effect in this session at once (Git Bash runs them; `$CLAUDE_PROJECT_DIR` expands). Memory
   `reply-language-self-check` added.
 
+- Branch protection: `tools/github_protection.py` with tests; `main` created from `develop`; both protected (pull
+  requests only, 0 approvals, admins included, no force pushes or deletions, `develop` strict; no required checks
+  until CI exists). The protection took effect before this change was committed (a chained command did not stop when
+  the pre-commit audit flagged an SSH URL in a test), so this change went in through the first pull request, on
+  branch `setup-branch-protection`; setup branches are named `setup-<slug>` so they take no spec number.
+
 **Status**
-- Tool tests pass (63); the publish audit finds nothing.
+- Tool tests pass (72); the publish audit finds nothing; `github_protection.py --check` passes.
+- Stage 1 is done.
 - Godot's external editor points to VS Code (global editor setting, set by the owner and verified).
 - Missing: MCP servers (stage 2).
 
 **Next**
-- Claude: branch protection of `develop` and `main`; from then on every change goes through a pull request.
+- Stage 2: Godot MCP and GitHub MCP (the GitHub MCP connection still fails with a badly formatted Authorization
+  header). Every change now goes through a pull request into `develop`.

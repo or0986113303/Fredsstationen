@@ -67,7 +67,7 @@ From `fin_chart/dev_config/claude/`:
 | Memory | `reply-language-self-check` | add with the tools |
 | Publish audit | `scripts/publish_audit.sh` | **done**: `tools/publish_audit.py` (history mode, `--worktree`, `--repo`; also flags personal e-mail addresses in file content), tests in `tools/tests/`; run by the `pre-commit` (`--worktree`) and `pre-push` (history) hooks in `tools/githooks/` |
 | Git setup | `scripts/install_dev_config.sh` (git part) | **done**: `tools/setup_git.ps1` (`core.hooksPath`, `core.autocrlf false`, `pull.ff only`, LFS filters, noreply check); the LFS hooks live in `tools/githooks/` |
-| Branch protection | `scripts/github_protection.sh` | port to Python or PowerShell; `develop` and `main` protected (pull requests only, required checks, no force pushes, admins included) |
+| Branch protection | `scripts/github_protection.sh` | **done**: `tools/github_protection.py` (`--show`, `--apply`, `--check`; required checks in `REQUIRED_CHECKS`, empty until CI); applied to `develop` and `main` on 2026-12-12 |
 
 ### Batch 3: rebuild for Godot (before writing game code)
 

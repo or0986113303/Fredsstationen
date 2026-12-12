@@ -50,6 +50,7 @@ Python tools use the standard library only and run with `py -3.15`.
 | Judge a reply draft like the Stop hook (`pass` or `send back`); `--min 10` judges like a command description | `py -3.15 tools/reply_language.py --file <path> [--min <letters>]` |
 | Count language verdicts over session transcripts (counts and ids only, never text) | `py -3.15 tools/reply_language.py --calibrate <transcript.jsonl>...` |
 | Show where the previous session stopped | `py -3.15 tools/session_hooks.py show` |
+| Branch protection of `develop` and `main` (show, apply, compare); required checks are listed in `REQUIRED_CHECKS` | `py -3.15 tools/github_protection.py [--show]`, `--apply`, `--check` |
 
 Git hooks (`tools/githooks/`, enabled by `tools/setup_git.ps1`):
 - `pre-commit`: publish audit of the working tree; a finding cancels the commit.
@@ -90,7 +91,8 @@ From then on:
 ## Git Branches
 
 The repository is **public** on GitHub (`origin` = https://github.com/or0986113303/Fredsstationen, default branch
-`develop`). The first commit was pushed on 2026-12-12; `develop` is not protected yet (stage 1, after dev setup batch 2).
+`develop`). Since 2026-12-12 `develop` and `main` are protected (`tools/github_protection.py`); no required checks
+yet, added to `REQUIRED_CHECKS` when CI exists (stage 4). Every change now goes through a pull request.
 
 - **Author privacy**: commits use the owner's GitHub noreply address, set in the repository's local config
   (`git config user.email`, the same value as fin_chart's); the global address is not a noreply one, so never commit
@@ -127,7 +129,10 @@ The repository is **public** on GitHub (`origin` = https://github.com/or09861133
 - Stage 0.5 is done; stage 1 is mostly done (Godot 4.7.2, uv, gh, specify-cli, gdtoolkit, VS Code extensions,
   Node LTS, `gh auth login`, `git init`, the empty public GitHub repository). Godot's external editor points to VS Code.
   `tools/setup_git.ps1` and `tools/publish_audit.py` with the git hooks are in place; dev setup batch 2 (language and
-  session hooks in Python) is active. Left in stage 1: branch protection.
+  session hooks in Python) is active; `develop` and `main` are protected. Stage 1 is done; next: stage 2 (Godot MCP,
+  GitHub MCP).
+- Until Spec Kit exists (stage 3), setup work uses branches named `setup-<slug>` (no number, so Spec Kit's numbering
+  starts at 001 for the first game spec), merged into `develop` through a pull request.
 - Tools: `godot` (shim in `%USERPROFILE%\.local\bin`, `GODOT_BIN`), `gdlint` / `gdformat`, `specify`, `py -3.15`.
 - No `project.godot` yet.
 - GitHub MCP fails to connect (badly formatted Authorization header); re-authenticate in stage 2.
