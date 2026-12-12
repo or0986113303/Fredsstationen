@@ -6,7 +6,8 @@ Scans what must not become public:
   - e-mail addresses in file content that are not GitHub noreply or example addresses;
   - files named .env, .env.*, *.jks, *.keystore, *.pem, *.p12, key.properties,
     google-services.json, credentials.json;
-  - author and committer addresses that are not GitHub noreply addresses (history modes only).
+  - author and committer addresses that are not GitHub noreply addresses (history modes only);
+    GitHub's own noreply@github.com, the committer of merge commits made on GitHub, is accepted.
 
 Nothing is changed and nothing is sent anywhere.
 
@@ -55,6 +56,10 @@ ALLOWED_EMAILS = {
     "noreply@anthropic.com",  # Co-Authored-By trailer address of Claude
     "noreply@github.com",
 }
+
+# Author / committer addresses accepted besides personal GitHub noreply addresses: GitHub's own
+# address, the committer of merge commits made on GitHub (owner decision, 2026-12-12).
+ALLOWED_COMMIT_ADDRESSES = {"noreply@github.com"}
 
 SENSITIVE_NAMES = re.compile(
     r"^(\.env|\.env\..+|.+\.jks|.+\.keystore|.+\.pem|.+\.p12|key\.properties|google-services\.json|credentials\.json)$"
@@ -149,7 +154,7 @@ def audit_history(repo: Path, audit: Audit) -> str:
 
     addresses = git(repo, "log", "--all", "--format=%ae%n%ce").splitlines()
     for address in sorted(set(filter(None, addresses))):
-        if not address.endswith("@users.noreply.github.com"):
+        if not address.endswith("@users.noreply.github.com") and address.lower() not in ALLOWED_COMMIT_ADDRESSES:
             count = addresses.count(address)
             audit.add(f"address: {mask_email(address)} (author or committer, {count} times)")
 

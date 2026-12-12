@@ -109,6 +109,30 @@ class HistoryModeTest(AuditTestCase):
         self.assertIn("address: pers..." + AT + "mail.test (author or committer, 2 times)", output)
         self.assertNotIn(PERSON, output)
 
+    def test_github_merge_committer_is_accepted(self) -> None:
+        self.write("a.txt", "a\n")
+        self.commit()
+        github = "noreply" + AT + "github.com"
+        self.write("b.txt", "b\n")
+        run_git(self.repo, "add", "-A")
+        env_commit = ["-c", f"user.email={NOREPLY}", "commit", "-q", "-m", "merge"]
+        subprocess.run(
+            ["git", "-C", str(self.repo), *env_commit],
+            check=True,
+            capture_output=True,
+            env={**os.environ, "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": NOREPLY,
+                 "GIT_COMMITTER_NAME": "GitHub", "GIT_COMMITTER_EMAIL": github},
+        )
+        code, output = self.audit()
+        self.assertEqual(code, 0, output)
+
+    def test_other_github_addresses_are_still_reported(self) -> None:
+        self.write("a.txt", "a\n")
+        self.commit(email="someone" + AT + "github.com")
+        code, output = self.audit()
+        self.assertEqual(code, 1)
+        self.assertIn("address: some..." + AT + "github.com", output)
+
     def test_email_in_content(self) -> None:
         self.write("docs/notes.md", f"Write to {SOMEONE} for access.\n")
         self.commit()
