@@ -43,8 +43,13 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
   the pre-commit audit flagged an SSH URL in a test), so this change went in through the first pull request, on
   branch `setup-branch-protection`; setup branches are named `setup-<slug>` so they take no spec number.
 
+- After PR #1 was merged, the history audit flagged GitHub's merge-commit committer `noreply@github.com`, which would
+  have blocked every later push. Owner decision (option A): the audit accepts exactly that address as author /
+  committer; other addresses at github.com are still reported. Changed on branch `setup-audit-github-committer`
+  (PR #2) with two tests.
+
 **Status**
-- Tool tests pass (72); the publish audit finds nothing; `github_protection.py --check` passes.
+- Tool tests pass (74); the publish audit finds nothing; `github_protection.py --check` passes.
 - Stage 1 is done.
 - Godot's external editor points to VS Code (global editor setting, set by the owner and verified).
 - Missing: MCP servers (stage 2).

@@ -54,7 +54,9 @@ Python tools use the standard library only and run with `py -3.15`.
 
 Git hooks (`tools/githooks/`, enabled by `tools/setup_git.ps1`):
 - `pre-commit`: publish audit of the working tree; a finding cancels the commit.
-- `pre-push`: publish audit of the history, then Git LFS; a finding cancels the push.
+- `pre-push`: publish audit of the history, then Git LFS; a finding cancels the push. Author / committer addresses
+  must be GitHub noreply addresses; GitHub's own `noreply@github.com` (committer of merge commits made on GitHub) is
+  accepted.
 - `post-checkout`, `post-commit`, `post-merge`: Git LFS only.
 
 Claude Code hooks (`.claude/settings.json`; Claude Code on Windows runs them through Git Bash, so
