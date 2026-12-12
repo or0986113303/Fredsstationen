@@ -1,0 +1,12 @@
+#!/bin/sh
+# Refuse a push when any commit (every ref) contains keys, tokens, passwords, sensitive file
+# names or personal e-mail addresses, or has an author / committer address that is not a GitHub
+# noreply address (tools/publish_audit.py). Then hand over to Git LFS, which needs the refs on
+# stdin. Enabled by tools/setup_git.ps1 (core.hooksPath = tools/githooks).
+root="$(git rev-parse --show-toplevel)" || exit 1
+(cd "$root" && py -3.15 tools/publish_audit.py < /dev/null) || {
+  echo "[pre-push] publish audit failed; push cancelled" >&2
+  exit 1
+}
+command -v git-lfs >/dev/null 2>&1 || { printf >&2 "\n%s\n\n" "This repository is configured for Git LFS but 'git-lfs' was not found on your path."; exit 2; }
+git lfs pre-push "$@"

@@ -1,0 +1,32 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_presets.cfg
+export/
+builds/
+
+# Mono / C# (if used later)
+.mono/
+data_*/
+mono_crash.*.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+
+# Test reports
+reports/
+
+# Claude Code: personal settings and worktrees (the shared .claude/settings.json and hooks are versioned)
+.claude/settings.local.json
+.claude/worktrees/
+
+# Local logs, session excerpts and check results of the dev tools
+.dev/
+
+# Python
+__pycache__/
+*.pyc

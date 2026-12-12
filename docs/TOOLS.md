@@ -1,0 +1,106 @@
+# Development Tools
+
+> Principle: free first; pay for art tools and the AI agent when needed.
+> Compiled 2026-12-12 (versions, prices and free quotas change; check the official sites before installing).
+
+---
+
+## 1. Core development environment (free)
+
+| Item | Tool | Notes |
+|---|---|---|
+| Game engine | Godot 4.7.x (standard build, GDScript) | MIT open source, no royalties |
+| Editor | VS Code | |
+| Version control | Git + GitHub (**public** repository) | Git LFS recommended for source art (mind the free quota); only redistributable assets may be committed |
+| Workflow | Spec Kit (`specify-cli`) | Spec-driven development |
+| Scripting for dev tools | Python 3.15 (`py -3.15`) | Hook and check tools, standard library only (see [DEV-CONFIG-PORT.md](DEV-CONFIG-PORT.md)) |
+
+### VS Code extensions
+
+| Extension | Purpose | Need |
+|---|---|---|
+| godot-tools | GDScript language features, debugging, running the project from VS Code | Required |
+| GitHub Copilot (Free) | Completion, chat, agent mode | Required (free plan) |
+| GitHub Pull Requests | PR / issue management | Recommended |
+| GitLens | Git history, comparisons | Recommended |
+| Markdown All in One | Writing spec documents | Recommended |
+| Error Lens, Todo Tree | More visible errors and to-dos | Optional |
+
+---
+
+## 2. Godot plugins (open source, free), by game system
+
+| Game system | Plugin / built-in feature | Notes |
+|---|---|---|
+| Open world (joined small maps) | LDtk + LDtk Importer | LDtk is designed around "a World made of many Levels"; the Importer imports .ldtk files as Godot scenes. ⚠ The Asset Library lists Godot 4.3; test on 4.7 before adopting |
+| Fully turn-based | Built-in TileMapLayer + AStarGrid2D | Grid maps, pathfinding |
+| Turn / state flow | Godot State Charts | Player turn, enemy turn, animating, in event |
+| Enemy AI | LimboAI | Behavior trees + state machines |
+| Dialogue / story | Dialogic or Dialogue Manager | Main and side quest dialogue branches; chosen in Spec 011 by key-based translation support |
+| RPG data | Pandora | Items, spells, monsters, quests, NPCs |
+| Roguelike map generation | Gaea 1.x (stable) | 2.0 is still in early development; not for the real project yet |
+| | WFC solver (godot-constraint-solving) | Wave function collapse dungeon generation |
+| Important items that never respawn | Built-in Resource / ConfigFile saves | Own "permanent flag" system; add godot-sqlite if needed |
+| Survival building | GLoot (inventory) + built-in TileMapLayer (placement) | No mature open-source building framework; the building system is our own |
+| Camera | Phantom Camera | Follow, switching, shake |
+| Localization | Built-in TranslationServer (key-based CSV) | `translations/`, fallback locale `zh_TW` during development |
+| Testing | GdUnit4 + GdUnit4 GitHub Action | GdUnit4 v6 needs Godot 4.5+ |
+| Code quality | gdtoolkit (gdlint / gdformat) | |
+
+---
+
+## 3. AI agents
+
+| Option | Cost | Notes |
+|---|---|---|
+| GitHub Copilot Free (VS Code agent mode) | Free | For getting started; 2,000 completions a month plus a few AI credits, limited |
+| OpenCode / Cline + local model (Ollama) | Free | Needs own setup; quality depends on the local model |
+| Google Antigravity | Free (weekly quota) | Free Gemini CLI sign-in ended on 2026-06-18; now provided through Antigravity |
+| ⭐ Claude Code or Copilot Pro | Monthly fee | Recommended paid item. Claude Code has no free plan; long autonomous development (Spec Kit + MCP) differs a lot in results and quota |
+
+---
+
+## 4. MCP servers
+
+| MCP server | Purpose | Cost |
+|---|---|---|
+| Coding-Solo/godot-mcp | Launch the editor, run the project, read debug output, create scenes / nodes | Free, open source |
+| godot-mcp-enhanced | 46 tools, an "edit → run → verify" loop, with safety guards | Free, open source |
+| GitHub MCP Server (official) | Read and write issues / PRs / repositories; can map to Spec Kit tasks | Free |
+| diivi/aseprite-mcp | Edit pixel art, animate and export sprite sheets in Aseprite | Free, open source (needs Aseprite) |
+| PixelLab MCP | Generate characters, animations, tilesets | Paid (API credits) |
+
+> The paid godot-mcp-pro (about $15, closed source) is not needed; the two free ones above are enough.
+
+Installation example (Claude Code):
+
+```bash
+claude mcp add godot -- npx @coding-solo/godot-mcp
+```
+
+---
+
+## 5. Art and audio
+
+| Category | Free | Recommended paid |
+|---|---|---|
+| Pixel drawing | Pixelorama, LibreSprite | ⭐ Aseprite (one-time about US$20, or build from source). Aseprite MCP and Retro Diffusion both need it |
+| Map editing | LDtk | — |
+| AI pixel art | MakePixel (image to pixel art, free) | Retro Diffusion Lite ($20 one-time, runs locally) or PixelLab (subscription / credits) |
+| Sound effects (optional) | jsfxr / Bfxr, LMMS | — |
+| Fonts | Freely licensed only (for example SIL OFL); CJK pixel candidates: Cubic 11, Fusion Pixel Font | — |
+
+> Steam: AI-generated content that players can see or hear in the game (art, audio, text, AI translation included)
+> must be disclosed; using AI to write code does not. No Steam release is planned, but development follows these rules.
+> Never use screenshots or assets of the reference game as AI generation references, to avoid copyright risk.
+
+---
+
+## 6. Cost overview
+
+| Tier | Content | Estimate |
+|---|---|---|
+| All free | Godot, VS Code, GitHub, every plugin, Godot / GitHub MCP, Copilot Free, Pixelorama, LDtk | $0 |
+| Minimum recommended paid | + Aseprite + Retro Diffusion Lite (both one-time) | About US$40 (one-time) |
+| Recommended AI paid | + Claude Code or Copilot Pro | Monthly, by plan |
+| Advanced art (optional) | + PixelLab | By usage |

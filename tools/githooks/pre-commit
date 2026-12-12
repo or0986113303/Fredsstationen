@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuse a commit when the files about to be committed contain keys, tokens, passwords,
+# sensitive file names or personal e-mail addresses (tools/publish_audit.py --worktree).
+# Enabled by tools/setup_git.ps1 (core.hooksPath = tools/githooks).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+py -3.15 tools/publish_audit.py --worktree || {
+  echo "[pre-commit] publish audit failed; commit cancelled" >&2
+  exit 1
+}

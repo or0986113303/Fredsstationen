@@ -1,0 +1,111 @@
+# Fredsstationen — Project Guide
+
+A pixel-art, open-world, fully turn-based RPG / roguelike / survival-building game (Godot 4.7.x, GDScript).
+Development environment: native Windows + VS Code + Claude Code (VS Code extension).
+
+The principles are in [docs/constitution-draft.md](docs/constitution-draft.md) (moved to
+`.specify/memory/constitution.md` once Spec Kit is initialized). This file holds the operational rules.
+
+## Read first
+
+- [README.md](README.md): game design, technology, planned directory layout
+- [TODO.md](TODO.md): development stages and current progress
+- [docs/constitution-draft.md](docs/constitution-draft.md): project principles
+- [docs/DEV-CONFIG-PORT.md](docs/DEV-CONFIG-PORT.md): what is ported from fin_chart, Windows alternatives, English-only
+  rule, translation workflow
+- [docs/ENV-CHECK.md](docs/ENV-CHECK.md): environment check results, Windows install list, gamedev skills
+- [docs/TOOLS.md](docs/TOOLS.md): tools, plugins, MCP servers
+- [docs/SESSION_LOG.md](docs/SESSION_LOG.md): the last section says where the previous session stopped
+
+## Response Language
+
+- Reply to the owner in Traditional Chinese, including explanations, summaries, questions, messages between tool calls,
+  questions with choices (question, header, labels, descriptions) and Bash / PowerShell command descriptions.
+- Visible thinking is written in Traditional Chinese as well. Watch for drift into Japanese (any kana).
+- Everything written to a file is English: code, comments, test names, documents, specs, commit messages, PR
+  descriptions, script output, node / signal / resource / file names. Only the conversation with the owner is Chinese.
+- Keep code, identifiers, commands, file paths and error messages as they are in replies (do not translate).
+- The only place where CJK text is accepted in the repository is `translations/` (key-based CSV, glossary, `drafts/`).
+  Player-facing text is referenced by key. A language check enforcing this arrives in TODO stage 4; until then, check by
+  hand.
+
+## Translation workflow
+
+- The owner writes dialogue and quest text in Chinese (in chat or as a draft under `translations/drafts/`).
+- Claude splits it into the dialogue file (structure + keys, no CJK) and CSV rows (`zh_TW`, `en`, hash of the Chinese
+  text the English was translated from), follows the glossary in `translations/`, and on request merges them back into a
+  readable script for proofreading.
+- Fallback locale during development: `zh_TW`. AI-translated text is recorded in `assets/AI_CONTENT.md`.
+
+## Development Tools
+
+All development tools live in `tools/` (Godot skips it through `tools/.gdignore`); `scripts/` is for GDScript only.
+Python tools use the standard library only and run with `py -3.15`.
+
+| Purpose | Command |
+|---|---|
+| Repository-local git setup (hooks path, line endings, fast-forward pulls, LFS filters, noreply check); run once per clone | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup_git.ps1` |
+| Publish audit of the history (every ref) / of the files about to be committed / of another repository | `py -3.15 tools/publish_audit.py`, `--worktree`, `--repo <path\|URL>` |
+| Tests of the tools (throwaway repositories) | `py -3.15 -m unittest discover -s tools/tests` |
+
+Hooks that run automatically (review them before changing):
+- `tools/githooks/pre-commit`: publish audit of the working tree; a finding cancels the commit.
+- `tools/githooks/pre-push`: publish audit of the history, then Git LFS; a finding cancels the push.
+- `tools/githooks/post-checkout`, `post-commit`, `post-merge`: Git LFS only.
+
+## Development Workflow
+
+Until Spec Kit, the checks and the hooks exist (TODO stages 1–4), work directly and keep the documents up to date.
+From then on:
+
+1. Every change goes through the Spec Kit skills (`/speckit-specify` → `/speckit-plan` → `/speckit-tasks` →
+   `/speckit-analyze` → `/speckit-implement`), bug fixes included; name the next skill at every step.
+2. Summarize the design to the owner and wait for confirmation before implementing.
+3. Tests first for `scripts/core/`; run the checks after every change and read the logs on failure before changing code.
+4. Never weaken checks to pass (constitution 4.4). After three rounds on the same problem, stop and report what was
+   tried.
+
+## Git Branches
+
+The repository is **public** on GitHub (`origin` = https://github.com/or0986113303/Fredsstationen, default branch
+`develop`). The first commit was pushed on 2026-12-12; `develop` is not protected yet (stage 1, after dev setup batch 2).
+
+- **Author privacy**: commits use the owner's GitHub noreply address, set in the repository's local config
+  (`git config user.email`, the same value as fin_chart's); the global address is not a noreply one, so never commit
+  before the local value is set. GitHub's "Keep my email addresses private" and "Block command line pushes that expose
+  my email" stay on, so pushes exposing the personal address are refused. Never write the personal address into any
+  file.
+- **Before the first push**, run the publish audit (keys, tokens, passwords, sensitive files, non-noreply author
+  addresses in the history). Only redistributable assets are committed (freely licensed fonts, own art, assets whose
+  licence allows public redistribution).
+- `develop`: the default branch for daily work. `main`: stable versions only. Both are **protected** (pull requests
+  only, required checks green, no direct or force pushes, admins included).
+- Work branches are created by `/speckit-specify` from an up-to-date `develop` and named **`NNN-slug`**: `NNN` is the
+  next free number shared with `specs/NNN-slug/`, `slug` is short lowercase kebab-case English.
+- **Merging into `develop`**: push the branch, open a pull request (`gh pr create --base develop`), bring it up to date
+  with `develop` when `develop` moved, and merge on GitHub (`gh pr merge --merge`) once the checks pass; then
+  `git pull --ff-only` on `develop` locally. Never merge into `develop` or `main` locally and push: protection
+  refuses it.
+- **Write a handoff note before the merge**: add a section to `docs/SESSION_LOG.md` on the branch and commit it there.
+- **Releases**: a pull request from `develop` into `main`.
+- Commit and merge only when the owner asks. Commit messages are English.
+- Never skip the checks with `git commit --no-verify` or `-n`; ask the owner first if truly necessary.
+
+## Session Log
+
+- **At the start**: read the last section of `docs/SESSION_LOG.md` and summarize the previous progress and open items
+  for the owner in two or three sentences before starting. (A SessionStart hook will show it automatically after
+  dev setup batch 2.)
+- **Before finishing** (when the owner wraps up or a piece of work is complete): add a section at the end of
+  `docs/SESSION_LOG.md`, titled with the date and topic, always with three items: **Done**, **Status** (including
+  whether the checks pass, once they exist) and **Next**.
+
+## Current status (2026-12-12)
+
+- Stage 0.5 is done; stage 1 is mostly done (Godot 4.7.2, uv, gh, specify-cli, gdtoolkit, VS Code extensions,
+  Node LTS, `gh auth login`, `git init`, the empty public GitHub repository). Godot's external editor points to VS Code.
+  `tools/setup_git.ps1` and `tools/publish_audit.py` with the git hooks are in place.
+  Left in stage 1: dev setup batch 2, branch protection.
+- Tools: `godot` (shim in `%USERPROFILE%\.local\bin`, `GODOT_BIN`), `gdlint` / `gdformat`, `specify`, `py -3.15`.
+- No `project.godot` yet.
+- GitHub MCP fails to connect (badly formatted Authorization header); re-authenticate in stage 2.
