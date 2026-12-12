@@ -1,0 +1,88 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(py -3.15 tools/publish_audit.py:*)",
+      "Bash(py -3.15 tools/reply_language.py:*)",
+      "Bash(py -3.15 tools/session_hooks.py show)",
+      "Bash(py -3.15 -m unittest:*)",
+      "Bash(gdlint:*)",
+      "Bash(gdformat:*)",
+      "Bash(godot --version)",
+      "Bash(specify check:*)",
+      "Bash(specify version:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 \"$CLAUDE_PROJECT_DIR/tools/session_hooks.py\" start",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 \"$CLAUDE_PROJECT_DIR/tools/session_hooks.py\" end",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 \"$CLAUDE_PROJECT_DIR/tools/reply_language.py\" --hook prompt",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 \"$CLAUDE_PROJECT_DIR/tools/reply_language.py\" --hook pre-tool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 \"$CLAUDE_PROJECT_DIR/tools/reply_language.py\" --hook post-tool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 \"$CLAUDE_PROJECT_DIR/tools/reply_language.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

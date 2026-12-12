@@ -49,7 +49,7 @@
 - [x] 👤 `gh auth login` (browser sign-in); the repository's noreply address matches the signed-in account
 - [x] 👤／🤖 Settle the Python version: 3.15 pinned in `.python-version`, hooks and scripts call `py -3.15`
 - [ ] 👤 (Optional) turn off the `python.exe` / `python3.exe` App Execution Aliases in Windows settings
-- [ ] 🤖 Port fin_chart dev setup batch 2 (after `git init`): the four reply-language hooks; `reply_language` and `transcript` rewritten in Python (standard library only, with tests); session start / end hooks (Git Bash called by full path); memory `reply-language-self-check` (tools in `tools/`, hooks in `.claude/hooks/`)
+- [x] 🤖 Port fin_chart dev setup batch 2 (done 2026-12-12; see DEV-CONFIG-PORT.md "Batch 2" for the deviations): the four reply-language hooks; `reply_language` and `transcript` rewritten in Python (standard library only, with tests); session start / end hooks (Git Bash called by full path); memory `reply-language-self-check` (tools in `tools/`, hooks in `.claude/hooks/`)
 - [x] 🤖 `tools/setup_git.ps1`: `core.hooksPath` = `tools/githooks`, `core.autocrlf false`, `pull.ff only`, LFS filters, noreply check (replaces fin_chart's install_dev_config.sh)
 
 ## Stage 2: AI agent and MCP

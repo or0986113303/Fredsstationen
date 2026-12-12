@@ -26,8 +26,8 @@ The principles are in [docs/constitution-draft.md](docs/constitution-draft.md) (
   descriptions, script output, node / signal / resource / file names. Only the conversation with the owner is Chinese.
 - Keep code, identifiers, commands, file paths and error messages as they are in replies (do not translate).
 - The only place where CJK text is accepted in the repository is `translations/` (key-based CSV, glossary, `drafts/`).
-  Player-facing text is referenced by key. A language check enforcing this arrives in TODO stage 4; until then, check by
-  hand.
+  Player-facing text is referenced by key. A language check of repository files arrives in TODO stage 4; until then,
+  check by hand. CJK samples in tests are written as `\u` escapes.
 
 ## Translation workflow
 
@@ -46,12 +46,34 @@ Python tools use the standard library only and run with `py -3.15`.
 |---|---|
 | Repository-local git setup (hooks path, line endings, fast-forward pulls, LFS filters, noreply check); run once per clone | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup_git.ps1` |
 | Publish audit of the history (every ref) / of the files about to be committed / of another repository | `py -3.15 tools/publish_audit.py`, `--worktree`, `--repo <path\|URL>` |
-| Tests of the tools (throwaway repositories) | `py -3.15 -m unittest discover -s tools/tests` |
+| Tests of the tools (throwaway repositories, fake transcripts) | `py -3.15 -m unittest discover -s tools/tests` |
+| Judge a reply draft like the Stop hook (`pass` or `send back`); `--min 10` judges like a command description | `py -3.15 tools/reply_language.py --file <path> [--min <letters>]` |
+| Count language verdicts over session transcripts (counts and ids only, never text) | `py -3.15 tools/reply_language.py --calibrate <transcript.jsonl>...` |
+| Show where the previous session stopped | `py -3.15 tools/session_hooks.py show` |
 
-Hooks that run automatically (review them before changing):
-- `tools/githooks/pre-commit`: publish audit of the working tree; a finding cancels the commit.
-- `tools/githooks/pre-push`: publish audit of the history, then Git LFS; a finding cancels the push.
-- `tools/githooks/post-checkout`, `post-commit`, `post-merge`: Git LFS only.
+Git hooks (`tools/githooks/`, enabled by `tools/setup_git.ps1`):
+- `pre-commit`: publish audit of the working tree; a finding cancels the commit.
+- `pre-push`: publish audit of the history, then Git LFS; a finding cancels the push.
+- `post-checkout`, `post-commit`, `post-merge`: Git LFS only.
+
+Claude Code hooks (`.claude/settings.json`; Claude Code on Windows runs them through Git Bash, so
+`$CLAUDE_PROJECT_DIR` expands; all logic is Python in `tools/`):
+- `SessionStart` (`session_hooks.py start`): prints the last handoff note, the excerpt of the last session and the git
+  status, with the instruction to summarize them for the owner first.
+- `SessionEnd` (`session_hooks.py end`): saves `.dev/session/last_session.md` (last messages, uncommitted changes).
+- `UserPromptSubmit` (`reply_language.py --hook prompt`): a one-line reminder of "Response Language" every turn.
+- `PreToolUse` for `AskUserQuestion|Bash|PowerShell` (`--hook pre-tool`): an English question or command
+  description is denied once, so it is asked or run again in Traditional Chinese; the same input again passes.
+- `PostToolUse` (`--hook post-tool`): English text written since the last step is reported back once (transcript read
+  incrementally; state per session in `.dev/hooks/<session_id>.json`).
+- `Stop` (`reply_language.py`): judges every text of the turn and sends the turn back once when any is English,
+  Japanese or mostly English.
+
+All language hooks judge prose the same way (code, paths, URLs and identifiers removed): Japanese when it has any kana;
+English when it has no Han ideograph and at least 30 Latin letters (10 for a command description); mostly English when
+it has Han ideographs but at least 30 Latin letters, at least 5 times the Han ideographs and at least 3 English
+function words. A turn already sent back, unreadable input or a hook failure always passes. Thinking blocks and
+sub-agent lines are never read.
 
 ## Development Workflow
 
@@ -93,9 +115,9 @@ The repository is **public** on GitHub (`origin` = https://github.com/or09861133
 
 ## Session Log
 
-- **At the start**: read the last section of `docs/SESSION_LOG.md` and summarize the previous progress and open items
-  for the owner in two or three sentences before starting. (A SessionStart hook will show it automatically after
-  dev setup batch 2.)
+- **At the start**: the SessionStart hook shows the last section of `docs/SESSION_LOG.md`, the excerpt of the last
+  session and the git status; summarize the previous progress and open items for the owner in two or three sentences
+  before starting.
 - **Before finishing** (when the owner wraps up or a piece of work is complete): add a section at the end of
   `docs/SESSION_LOG.md`, titled with the date and topic, always with three items: **Done**, **Status** (including
   whether the checks pass, once they exist) and **Next**.
@@ -104,8 +126,8 @@ The repository is **public** on GitHub (`origin` = https://github.com/or09861133
 
 - Stage 0.5 is done; stage 1 is mostly done (Godot 4.7.2, uv, gh, specify-cli, gdtoolkit, VS Code extensions,
   Node LTS, `gh auth login`, `git init`, the empty public GitHub repository). Godot's external editor points to VS Code.
-  `tools/setup_git.ps1` and `tools/publish_audit.py` with the git hooks are in place.
-  Left in stage 1: dev setup batch 2, branch protection.
+  `tools/setup_git.ps1` and `tools/publish_audit.py` with the git hooks are in place; dev setup batch 2 (language and
+  session hooks in Python) is active. Left in stage 1: branch protection.
 - Tools: `godot` (shim in `%USERPROFILE%\.local\bin`, `GODOT_BIN`), `gdlint` / `gdformat`, `specify`, `py -3.15`.
 - No `project.godot` yet.
 - GitHub MCP fails to connect (badly formatted Authorization header); re-authenticate in stage 2.

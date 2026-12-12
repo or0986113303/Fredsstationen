@@ -38,7 +38,21 @@ work); `reply-language-self-check` (comes with batch 2, it needs `tool/reply_lan
 The "Git Branches" and "Session Log" sections of fin_chart's `CLAUDE.md` are adapted as part of the English rewrite of
 `CLAUDE.md` (TODO stage 0.5), so they are written once, in English.
 
-### Batch 2: rewrite for Windows (after the tools are installed and `git init`)
+### Batch 2: rewrite for Windows (done 2026-12-12)
+
+Result: `tools/transcript.py`, `tools/reply_language.py`, `tools/session_hooks.py` (standard library only) with 51
+`unittest` tests next to the 12 of the publish audit; hooks in `.claude/settings.json` call
+`py -3.15 "$CLAUDE_PROJECT_DIR/tools/..."` directly. Deviations from the plan below:
+
+- No shell wrappers and no `_env.sh`: with all logic in Python the wrappers added nothing. Claude Code on Windows runs
+  hook commands through Git Bash (verified: `$CLAUDE_PROJECT_DIR` expanded and the hooks fired in the same session), so
+  the WSL `bash` on `PATH` is never involved.
+- Thinking blocks are never read (fin_chart's lesson about the safety classifier); visible thinking in Chinese is a
+  CLAUDE.md rule without a hook.
+- The pre-tool check also covers the PowerShell tool's `description`; the prompt reminder is `--hook prompt`.
+- The edit order guard is not ported (no Dart; reconsider with the GDScript post-edit hook in stage 4).
+
+Original plan:
 
 From `fin_chart/dev_config/claude/`:
 

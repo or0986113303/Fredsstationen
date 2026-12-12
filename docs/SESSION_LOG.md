@@ -32,13 +32,15 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
   `tools/githooks/` (pre-commit: audit of the working tree; pre-push: audit of the history; Git LFS hooks).
   `.gitignore` ignores `__pycache__/` and `*.pyc`.
 - First commit on `develop`, pushed to GitHub.
+- Dev setup batch 2: `tools/transcript.py`, `tools/reply_language.py`, `tools/session_hooks.py` and
+  `.claude/settings.json` (SessionStart, SessionEnd, UserPromptSubmit, PreToolUse, PostToolUse, Stop). The hooks took
+  effect in this session at once (Git Bash runs them; `$CLAUDE_PROJECT_DIR` expands). Memory
+  `reply-language-self-check` added.
 
 **Status**
-- Tool tests pass (12); the publish audit finds nothing.
-- `develop` is pushed but not protected yet.
+- Tool tests pass (63); the publish audit finds nothing.
 - Godot's external editor points to VS Code (global editor setting, set by the owner and verified).
 - Missing: MCP servers (stage 2).
 
 **Next**
-- Claude: dev setup batch 2 (reply-language and session hooks in Python), then branch protection of `develop` and
-  `main`.
+- Claude: branch protection of `develop` and `main`; from then on every change goes through a pull request.
