@@ -16,9 +16,6 @@
     ]
   },
   "enabledMcpjsonServers": ["godot"],
-  "enabledPlugins": {
-    "github@anthropic-plugin-directory": false
-  },
   "hooks": {
     "SessionStart": [
       {

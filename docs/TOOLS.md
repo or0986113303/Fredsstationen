@@ -84,7 +84,9 @@
   reachable over stdio. Before moving the pin, read the diff of `src/index.ts` and `src/scripts/godot_operations.gd`.
 - **GitHub MCP: not used.** The plugin synced from the claude.ai account sends `Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}`,
   which is not set, hence the "badly formatted Authorization header". Owner decision: GitHub work goes through the
-  `gh` CLI (already signed in); the plugin is disabled in `.claude/settings.json` (`enabledPlugins`).
+  `gh` CLI (already signed in). `enabledPlugins` in the project settings does not override a plugin synced from the
+  account; the owner removed it in the claude.ai plugin settings (do not press "complete setup", which asks for a
+  token). The local copy under `~/.claude/plugins/synced/` disappears after one or two restarts.
 - godot-mcp-enhanced was not chosen: one maintainer, and it runs dynamic GDScript by design.
 
 ---
