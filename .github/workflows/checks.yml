@@ -1,0 +1,66 @@
+# The checks on GitHub (constitution, section "Checks"): one job ci/<item> per item of tools/check_items.py whose
+# `where` is ci or both. Each job runs exactly the local check restricted to its item (`tools/check.py --only`),
+# after installing the pinned tools the item needs (tools/ci_setup.py, tools/versions.json). The required checks of
+# branch protection come from the same list (tools/github_protection.py).
+name: checks
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  items:
+    name: items
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      items: ${{ steps.list.outputs.items }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - id: list
+        run: echo "items=$(python tools/check_items.py --ci-json)" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: ci/${{ matrix.item }}
+    needs: items
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(needs.items.outputs.items) }}
+    env:
+      ITEM: ${{ matrix.item }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Install the pinned tools of the item
+        run: python tools/ci_setup.py --item "$ITEM"
+      - name: Run the item
+        run: python tools/check.py --only "$ITEM"
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: log-${{ matrix.item }}
+          path: .dev/logs/
+          if-no-files-found: ignore
+          retention-days: 14

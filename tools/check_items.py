@@ -11,6 +11,7 @@ Fields of an item:
             other file). In the pre-commit hook, an item whose kinds a commit leaves unchanged carries the parent
             tree's recorded success instead of running (tools/check.py)
   command   run from the repository root; "{python}" is the Python running tools/check.py
+  tools     the pinned tools the GitHub job installs before running it (tools/ci_setup.py): godot, gdtoolkit
 
 Usage: py -3.15 tools/check_items.py --list | --ci-json | --required develop|main
   --list      the items, tab-separated: name, where, required, changes, command
@@ -29,6 +30,7 @@ from dataclasses import dataclass
 
 WHERE = ("local", "ci", "both", "ci-pr-develop")
 CHANGES = ("documents", "code", "both")
+TOOLS = ("godot", "gdtoolkit")
 _NAME = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 
 
@@ -39,6 +41,7 @@ class Item:
     required: bool
     changes: str
     command: tuple[str, ...]
+    tools: tuple[str, ...] = ()
 
     @property
     def runs_locally(self) -> bool:
@@ -53,10 +56,10 @@ ITEMS: tuple[Item, ...] = (
     Item("tool-tests", "both", True, "code", ("{python}", "-m", "unittest", "discover", "-s", "tools/tests")),
     Item("publish-audit", "both", True, "both", ("{python}", "tools/publish_audit.py", "--worktree")),
     Item("language", "both", True, "both", ("{python}", "tools/check_language.py")),
-    Item("versions", "both", True, "code", ("{python}", "tools/check_versions.py")),
-    Item("gdlint", "both", True, "code", ("{python}", "tools/check_gdscript.py", "--lint")),
-    Item("gdformat", "both", True, "code", ("{python}", "tools/check_gdscript.py", "--format")),
-    Item("gdunit", "both", True, "code", ("{python}", "tools/run_gdunit.py")),
+    Item("versions", "both", True, "code", ("{python}", "tools/check_versions.py"), ("godot", "gdtoolkit")),
+    Item("gdlint", "both", True, "code", ("{python}", "tools/check_gdscript.py", "--lint"), ("gdtoolkit",)),
+    Item("gdformat", "both", True, "code", ("{python}", "tools/check_gdscript.py", "--format"), ("gdtoolkit",)),
+    Item("gdunit", "both", True, "code", ("{python}", "tools/run_gdunit.py"), ("godot",)),
     Item("session-log", "ci-pr-develop", True, "documents", ("{python}", "tools/check_session_log.py")),
 )
 
@@ -80,6 +83,9 @@ def validate(items: tuple[Item, ...]) -> None:
             problems.append(f"item {item.name}: changes must be documents, code or both, not {item.changes!r}")
         if not item.command:
             problems.append(f"item {item.name}: the command is empty")
+        for tool in item.tools:
+            if tool not in TOOLS:
+                problems.append(f"item {item.name}: unknown tool {tool!r} (one of {', '.join(TOOLS)})")
     if problems:
         raise ItemListError("; ".join(problems))
 
@@ -94,7 +100,9 @@ def load_items() -> tuple[Item, ...]:
             with open(path, encoding="utf-8") as handle:
                 raw = json.load(handle)
             items = tuple(
-                Item(e["name"], e["where"], bool(e["required"]), e["changes"], tuple(e["command"])) for e in raw
+                Item(e["name"], e["where"], bool(e["required"]), e["changes"], tuple(e["command"]),
+                     tuple(e.get("tools", ())))
+                for e in raw
             )
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise ItemListError(f"{path} cannot be read as an item list: {error}") from error

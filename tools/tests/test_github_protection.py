@@ -65,7 +65,10 @@ class ProtectionTest(unittest.TestCase):
         self.assertFalse(body["allow_force_pushes"])
 
     def test_check_passes_when_github_matches(self) -> None:
-        gh = FakeGh({"develop": answer(strict=True), "main": answer(strict=False)})
+        gh = FakeGh({
+            "develop": answer(strict=True, contexts=list(gp.REQUIRED_CHECKS["develop"])),
+            "main": answer(strict=False, contexts=list(gp.REQUIRED_CHECKS["main"])),
+        })
         code, output = run(["--check"], gh)
         self.assertEqual(code, 0, output)
         self.assertIn("develop: GitHub has the planned protection", output)

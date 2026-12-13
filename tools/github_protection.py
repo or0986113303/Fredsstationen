@@ -24,11 +24,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from check_items import ITEMS, required_contexts  # noqa: E402
+
 BRANCHES = ("develop", "main")
 
-# Required status checks per branch. Empty until CI exists (TODO stage 4); add the check names
-# (for example "ci/gdunit4", "ci/gdlint") here when the workflows are created.
-REQUIRED_CHECKS: dict[str, tuple[str, ...]] = {"develop": (), "main": ()}
+# Required status checks per branch, derived from the check item list (constitution, section "Checks"): the jobs
+# ci/<item> of .github/workflows/checks.yml and ci/session-log of .github/workflows/session-log.yml.
+REQUIRED_CHECKS: dict[str, tuple[str, ...]] = {
+    branch: tuple(required_contexts(ITEMS, branch)) for branch in BRANCHES
+}
 
 ROOT = Path(__file__).resolve().parents[1]
 _REMOTE = re.compile(r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([^/]+/[^/]+?)(?:\.git)?/?$")
