@@ -173,3 +173,30 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 - After the reload: check that the output style is active (`/` → Output styles shows Fredsstationen).
 - Remove the `MessageDisplay` probe hook from `.claude/settings.local.json`.
 - Stage 4: Godot project skeleton and the checks of the constitution section "Checks".
+
+## 2026-12-13 — Stage 4 batch 1: Godot project skeleton and translations
+
+**Done**
+- Owner decisions: stage 4 is split into five batches with one pull request each (1 skeleton and i18n, 2 check
+  framework, 3 GdUnit4 / gdlint / gdformat / `.gd` post-edit hook, 4 GitHub Actions and required checks, 5 State
+  Charts and VS Code debugging); the pixel font is postponed (see below).
+- `project.godot`: 640x360 viewport, 1280x720 window, `viewport` stretch with integer scaling, nearest texture
+  filtering, Compatibility renderer, fallback locale `zh_TW`, main scene `scenes/main.tscn` (a centred label showing
+  `ui.common.loading`).
+- Directory layout of the README (`addons/`, `assets/`, `data/`, `scenes/`, `scripts/core/`, `scripts/nodes/`,
+  `tests/`, `translations/`); `assets/AI_CONTENT.md` started.
+- `translations/`: `strings.csv` (`keys,zh_TW,en,_source_hash`, three sample keys), `glossary.md`, `drafts/` (skipped
+  by Godot through `.gdignore`), `README.md` with the key and hash rules. Verified: the import creates only the
+  `zh_TW` and `en` translations (the `_` column is skipped); `tr()` gives the English text for `en`, the Chinese
+  for `zh_TW`, and falls back to `zh_TW` for `fr`; the project runs with no errors.
+- Pixel font: Fusion Pixel 12px (`2026.11.10`, `zh_tw`, OFL) was chosen, but its bundled upstream licences must ship
+  unchanged and break two repository rules (Chinese text in Cubic 11's licence, the author's address in Galmuri's).
+  Owner decision: no font for now; recorded as an open decision in TODO.md.
+- `MessageDisplay` follow-up: the owner did not see the marker messages replaced, so `displayContent` did not change
+  the display in VS Code; the probe hook was removed from `.claude/settings.local.json`. Not adopted.
+
+**Status**
+- On branch `setup-godot-skeleton`; tool tests and the publish audit pass; the project imports and runs.
+
+**Next**
+- Stage 4 batch 2: the check framework of the constitution section "Checks".

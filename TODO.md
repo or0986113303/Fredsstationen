@@ -76,8 +76,8 @@
 
 ## Stage 4: Godot project skeleton
 
-- [ ] 🤖 Create the Godot project (project.godot) and the directory layout of the README
-- [ ] 🤖 i18n setup: `translations/` (key-based CSV, glossary, `drafts/`), fallback locale `zh_TW`, a freely licensed CJK pixel font (licence recorded)
+- [x] 🤖 Create the Godot project (project.godot) and the directory layout of the README (2026-12-13)
+- [x] 🤖 i18n setup: `translations/` (key-based CSV with `_source_hash`, glossary, `drafts/`), fallback locale `zh_TW` (2026-12-13); the pixel font is an open decision
 - [ ] 🤖 Install GdUnit4 and write a first example test
 - [ ] 🤖 Checks as in the constitution section "Checks" (ported from fin_chart's `check.sh` / `check_items.sh`):
       one item list under `tools/`, a check command with `--only <item>` / `--list`, logs in
@@ -129,3 +129,7 @@
 - [x] 👤 Whether to pay for the AI agent: paid subscription (2026-12-12)
 - [x] 👤 Repository visibility: public, following fin_chart's rules, author address hidden (2026-12-12)
 - [ ] 👤 Target platforms (PC first? Steam Deck?)
+- [ ] 👤 CJK pixel font: Fusion Pixel 12px (`zh_tw`, OFL) was chosen, but its bundled upstream licences break two
+      repository rules (Chinese text in Cubic 11's licence, the author's address in Galmuri's); postponed to the art
+      style decision of stage 6 (2026-12-13). Options: a narrow exception for third-party licence files, or a
+      download script with a pinned hash

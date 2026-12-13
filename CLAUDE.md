@@ -52,6 +52,7 @@ Python tools use the standard library only and run with `py -3.15`.
 | Count language verdicts over session transcripts (counts and ids only, never text) | `py -3.15 tools/reply_language.py --calibrate <transcript.jsonl>...` |
 | Show where the previous session stopped | `py -3.15 tools/session_hooks.py show` |
 | Branch protection of `develop` and `main` (show, apply, compare); required checks are listed in `REQUIRED_CHECKS` | `py -3.15 tools/github_protection.py [--show]`, `--apply`, `--check` |
+| Import the project once after a clone (generates `.godot/` and the `.translation` files) | `& $env:GODOT_BIN --headless --import` |
 | Build the Godot MCP server from its pinned commit (outside the repository); run once per machine and after moving the pin | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup_godot_mcp.ps1` |
 
 MCP servers (`.mcp.json`): `godot` (Coding-Solo/godot-mcp, built from source; see `docs/TOOLS.md` section 4). Its tools
@@ -169,7 +170,9 @@ yet, added to `REQUIRED_CHECKS` when CI exists (stage 4). Every change now goes 
 - Setup work (until stage 4 is done) uses branches named `setup-<slug>` (no number, so Spec Kit's numbering starts
   at 001 for the first game spec), merged into `develop` through a pull request.
 - Tools: `godot` (shim in `%USERPROFILE%\.local\bin`, `GODOT_BIN`), `gdlint` / `gdformat`, `specify`, `py -3.15`.
-- No `project.godot` yet.
+- Stage 4 batch 1 (2026-12-13): `project.godot` (640x360 viewport, integer scaling, nearest filtering,
+  Compatibility renderer), the directory layout of the README, `translations/` (`strings.csv`, glossary, drafts),
+  fallback locale `zh_TW`. The pixel font is postponed (open decision in TODO.md).
 - Stage 2 is done. The GitHub plugin synced from the claude.ai account was removed in the claude.ai plugin settings
   (project settings cannot disable synced plugins).
 - Stage 3 (2026-12-13): Spec Kit 1.5.0 initialized with the git extension; constitution 1.0.0 generated from the
