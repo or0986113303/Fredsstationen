@@ -1,10 +1,11 @@
 """The versions check item (constitution, section "Checks", "Pinned tool versions").
 
 The tools in use must be the versions pinned in tools/versions.json, which the GitHub workflow installs, so an upgrade
-on one side only is noticed. Godot is read from `$GODOT_BIN --version` (or `godot`), gdtoolkit from `gdlint --version`.
+on one side only is noticed. Godot is read from `$GODOT_BIN --version` (or `godot`), gdtoolkit from `gdlint --version`,
+GdUnit4 from the version of addons/gdUnit4/plugin.cfg (the plugin is committed, so the pin is checked against it).
 
 Usage: py -3.15 tools/check_versions.py
-Tests only: FREDS_VERSIONS (the pin file), FREDS_GDLINT (the gdlint command).
+Tests only: FREDS_VERSIONS (the pin file), FREDS_GDLINT (the gdlint command), FREDS_GDUNIT_CFG (the plugin.cfg).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import sys
 from pathlib import Path
 
 PIN_FILE = Path(__file__).resolve().parent / "versions.json"
+GDUNIT_CFG = Path(__file__).resolve().parents[1] / "addons" / "gdUnit4" / "plugin.cfg"
 
 
 def _first_line(command: list[str]) -> str | None:
@@ -37,6 +39,16 @@ def godot_matches(pinned: str, reported: str) -> bool:
 
 def gdtoolkit_version(reported: str) -> str | None:
     match = re.match(r"^gdlint\s+(\S+)$", reported)
+    return match.group(1) if match else None
+
+
+def plugin_version(cfg: Path) -> str | None:
+    """The version="..." of a Godot plugin.cfg, or None when the file or the line is missing."""
+    try:
+        text = cfg.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    match = re.search(r'^version="([^"]+)"', text, re.MULTILINE)
     return match.group(1) if match else None
 
 
@@ -64,6 +76,17 @@ def check(pins: dict[str, str]) -> list[str]:
         problems.append(f"gdtoolkit {actual} is in use, but tools/versions.json pins {pins['gdtoolkit']}")
     else:
         print(f"[versions] gdtoolkit {actual}, as pinned")
+
+    cfg = Path(os.environ.get("FREDS_GDUNIT_CFG") or GDUNIT_CFG)
+    actual = plugin_version(cfg)
+    if "gdunit4" not in pins:
+        problems.append("tools/versions.json has no gdunit4 pin")
+    elif actual is None:
+        problems.append(f"could not read the GdUnit4 version from {cfg}")
+    elif actual != pins["gdunit4"]:
+        problems.append(f"GdUnit4 {actual} is in addons/gdUnit4, but tools/versions.json pins {pins['gdunit4']}")
+    else:
+        print(f"[versions] GdUnit4 {actual}, as pinned")
     return problems
 
 

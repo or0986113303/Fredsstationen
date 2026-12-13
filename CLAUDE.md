@@ -46,6 +46,8 @@ Python tools use the standard library only and run with `py -3.15`.
 | Purpose | Command |
 |---|---|
 | The check: every local item / one item (each GitHub job `ci/<item>` runs this) / the item list | `py -3.15 tools/check.py`, `--only <item>`, `--list` |
+| GdUnit4 tests under `tests/`, headless (imports first; reports in `.dev/reports/gdunit/`) | `py -3.15 tools/run_gdunit.py` |
+| gdlint / gdformat `--check` on the project's `.gd` files (not `addons/`) | `py -3.15 tools/check_gdscript.py --lint`, `--format` |
 | Assertion report since `develop` (report only; printed by every full check) | `py -3.15 tools/assertion_report.py` |
 | Repository-local git setup (hooks path, line endings, fast-forward pulls, LFS filters, noreply check); run once per clone | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup_git.ps1` |
 | Publish audit of the history (every ref) / of the files about to be committed / of another repository | `py -3.15 tools/publish_audit.py`, `--worktree`, `--repo <path\|URL>` |
@@ -80,6 +82,9 @@ Claude Code hooks (`.claude/settings.json`; Claude Code on Windows runs them thr
   incrementally; state per session in `.dev/hooks/<session_id>.json`); otherwise, after `Skill`, `Write`, `Edit` or
   `NotebookEdit` (where replies drifted into English), a one-line language nudge is added to Claude's context
   (`additionalContext`, nothing blocked).
+- `PostToolUse` for `Write|Edit|MultiEdit` (`gdscript_hook.py`): on a project `.gd` file (not `addons/`), runs
+  gdformat, then gdlint; a parse error or a lint problem blocks with the messages, a reformatted file is reported
+  as context (read it again before the next edit).
 
 Output style (`.claude/output-styles/fredsstationen.md`, selected by `outputStyle` in `.claude/settings.json`):
 puts the response-language rule into the system prompt, with `keep-coding-instructions: true` so Claude Code's
@@ -130,8 +135,9 @@ implemented in stage 4. "The checks listed in CLAUDE.md" (constitution, tasks te
   command. Add a check there once; the check, the GitHub workflow and branch protection read it.
 - Items: `tool-tests` (the tool tests), `publish-audit` (`--worktree`), `language` (CJK outside `translations/`;
   translation rows: header, key format, duplicates, missing English, `_source_hash`; keys used in `.gd` / `.tscn` /
-  `.tres` but missing), `versions` (Godot and gdtoolkit against `tools/versions.json`), `session-log` (GitHub only,
-  pull requests into `develop`). GdUnit4, gdlint and gdformat arrive in stage 4 batch 3.
+  `.tres` but missing), `versions` (Godot, gdtoolkit and GdUnit4 against `tools/versions.json`), `gdlint`,
+  `gdformat` (`--check`; the project's `.gd` files, not `addons/`), `gdunit` (GdUnit4 headless), `session-log`
+  (GitHub only, pull requests into `develop`).
 - Logs: `.dev/logs/<item>-latest.log` (printed when the item fails). Results of a full run are recorded per tree in
   `.dev/checks/<tree>.tsv`, only when the checked content is that tree; the pre-commit hook uses them to carry the
   parent tree's successes for items whose kinds the commit leaves unchanged.

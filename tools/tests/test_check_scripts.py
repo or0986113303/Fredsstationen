@@ -137,22 +137,34 @@ class VersionsTest(unittest.TestCase):
         def fake(command: list[str]) -> str | None:
             return answers["--godot" if "gdlint" not in command[0] else "--gdlint"]
 
-        with mock.patch.dict(os.environ, {"GODOT_BIN": "godot-x", "FREDS_GDLINT": "gdlint-x"}), \
-                mock.patch.object(check_versions, "_first_line", side_effect=fake):
-            problems = check_versions.check({"godot": "4.7.2-stable", "gdtoolkit": "4.5.0"})
-            self.assertEqual(len(problems), 2)
-            self.assertIn("Godot 4.7.3.stable.official.abc is in use", problems[0])
-            self.assertIn("gdtoolkit 4.5.1 is in use", problems[1])
-            answers.update({"--godot": "4.7.2.stable.official.abc", "--gdlint": "gdlint 4.5.0"})
-            with redirect_stdout(io.StringIO()) as printed:
-                self.assertEqual(check_versions.check({"godot": "4.7.2-stable", "gdtoolkit": "4.5.0"}), [])
-            self.assertIn("as pinned", printed.getvalue())
+        pins = {"godot": "4.7.2-stable", "gdtoolkit": "4.5.0", "gdunit4": "6.2.3"}
+        with tempfile.TemporaryDirectory() as folder:
+            cfg = Path(folder) / "plugin.cfg"
+            cfg.write_text('[plugin]\nname="gdUnit4"\nversion="6.2.4"\n', encoding="utf-8")
+            with mock.patch.dict(os.environ, {"GODOT_BIN": "godot-x", "FREDS_GDLINT": "gdlint-x",
+                                              "FREDS_GDUNIT_CFG": str(cfg)}), \
+                    mock.patch.object(check_versions, "_first_line", side_effect=fake):
+                problems = check_versions.check(pins)
+                self.assertEqual(len(problems), 3)
+                self.assertIn("Godot 4.7.3.stable.official.abc is in use", problems[0])
+                self.assertIn("gdtoolkit 4.5.1 is in use", problems[1])
+                self.assertIn("GdUnit4 6.2.4 is in addons/gdUnit4", problems[2])
+                answers.update({"--godot": "4.7.2.stable.official.abc", "--gdlint": "gdlint 4.5.0"})
+                cfg.write_text('[plugin]\nversion="6.2.3"\n', encoding="utf-8")
+                with redirect_stdout(io.StringIO()) as printed:
+                    self.assertEqual(check_versions.check(pins), [])
+                self.assertIn("GdUnit4 6.2.3, as pinned", printed.getvalue())
 
     def test_missing_tool_and_missing_pin(self) -> None:
         with mock.patch.object(check_versions, "_first_line", return_value=None):
             problems = check_versions.check({})
         self.assertIn("tools/versions.json has no godot pin", problems)
         self.assertIn("tools/versions.json has no gdtoolkit pin", problems)
+        self.assertIn("tools/versions.json has no gdunit4 pin", problems)
+        with mock.patch.object(check_versions, "_first_line", return_value=None), \
+                mock.patch.dict(os.environ, {"FREDS_GDUNIT_CFG": "no-such-plugin.cfg"}):
+            problems = check_versions.check({"gdunit4": "6.2.3"})
+        self.assertTrue(any("could not read the GdUnit4 version" in p for p in problems))
 
 
 class SessionLogTest(RepoTestCase):

@@ -157,6 +157,20 @@ class HistoryModeTest(AuditTestCase):
         code, output = self.audit()
         self.assertEqual(code, 0, output)
 
+    def test_godot_class_reference_url_is_accepted(self) -> None:
+        url = "https://docs.godotengine.org/en/stable/classes/class_" + AT + "globalscope.html"
+        self.write("addons/x/a.gd", f"## See {url}\n")
+        self.commit()
+        code, output = self.audit()
+        self.assertEqual(code, 0, output)
+
+    def test_similar_addresses_are_still_reported(self) -> None:
+        self.write("a.gd", "## class_" + AT + "globalscope.htm and class" + AT + "globalscope.html\n")
+        self.commit()
+        code, output = self.audit()
+        self.assertEqual(code, 1)
+        self.assertIn("2 finding(s)", output)
+
     def test_other_github_addresses_in_content_are_still_reported(self) -> None:
         self.write("docs/remote.md", "Mail gitbot" + AT + "github.com or git" + AT + "github.community\n")
         self.commit()

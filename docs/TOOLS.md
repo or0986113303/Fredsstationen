@@ -44,7 +44,7 @@
 | Survival building | GLoot (inventory) + built-in TileMapLayer (placement) | No mature open-source building framework; the building system is our own |
 | Camera | Phantom Camera | Follow, switching, shake |
 | Localization | Built-in TranslationServer (key-based CSV) | `translations/`, fallback locale `zh_TW` during development |
-| Testing | GdUnit4 + GdUnit4 GitHub Action | GdUnit4 v6 needs Godot 4.5+ |
+| Testing | GdUnit4 v6.2.3 (`addons/gdUnit4/`, MIT, pinned in `tools/versions.json`) + GdUnit4 GitHub Action | GdUnit4 v6 needs Godot 4.5+; run with `py -3.15 tools/run_gdunit.py` |
 | Code quality | gdtoolkit (gdlint / gdformat) | |
 
 ---
