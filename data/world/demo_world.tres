@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="WorldResource" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/world_resource.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/core/world_map_resource.gd" id="2_map"]
+[ext_resource type="Resource" path="res://data/maps/world/station.tres" id="3_station"]
+[ext_resource type="Resource" path="res://data/maps/world/woods.tres" id="4_woods"]
+[ext_resource type="Resource" path="res://data/maps/world/marsh.tres" id="5_marsh"]
+[ext_resource type="Resource" path="res://data/maps/world/ruins.tres" id="6_ruins"]
+
+[sub_resource type="Resource" id="Resource_station"]
+script = ExtResource("2_map")
+id = &"station"
+name_key = "map.demo.station.name"
+grid_cell = Vector2i(0, 0)
+layout = ExtResource("3_station")
+
+[sub_resource type="Resource" id="Resource_woods"]
+script = ExtResource("2_map")
+id = &"woods"
+name_key = "map.demo.woods.name"
+grid_cell = Vector2i(1, 0)
+layout = ExtResource("4_woods")
+
+[sub_resource type="Resource" id="Resource_marsh"]
+script = ExtResource("2_map")
+id = &"marsh"
+name_key = "map.demo.marsh.name"
+grid_cell = Vector2i(0, 1)
+layout = ExtResource("5_marsh")
+
+[sub_resource type="Resource" id="Resource_ruins"]
+script = ExtResource("2_map")
+id = &"ruins"
+name_key = "map.demo.ruins.name"
+grid_cell = Vector2i(1, 1)
+layout = ExtResource("6_ruins")
+
+[resource]
+script = ExtResource("1_world")
+pursuit_distance = 6
+maps = Array[ExtResource("2_map")]([SubResource("Resource_station"), SubResource("Resource_woods"), SubResource("Resource_marsh"), SubResource("Resource_ruins")])

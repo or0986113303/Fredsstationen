@@ -1,0 +1,8 @@
+class_name WorldResource
+extends Resource
+## The world data file (data/world/*.tres): the maps of a world and how far enemies pursue.
+## Format: specs/002-linked-maps/contracts/world-format.md. Only WorldParser reads it.
+
+## Largest distance (cells to the crossed edge) at which an enemy still pursues; >= 0.
+@export var pursuit_distance: int = 6
+@export var maps: Array[WorldMapResource] = []

@@ -187,7 +187,7 @@ change goes through a pull request.
   `docs/SESSION_LOG.md`, titled with the date and topic, always with three items: **Done**, **Status** (including
   whether the checks pass, once they exist) and **Next**.
 
-## Current status (2026-12-12)
+## Current status (2026-12-13)
 
 - Stage 0.5 is done; stage 1 is mostly done (Godot 4.7.2, uv, gh, specify-cli, gdtoolkit, VS Code extensions,
   Node LTS, `gh auth login`, `git init`, the empty public GitHub repository). Godot's external editor points to VS Code.
@@ -212,3 +212,6 @@ change goes through a pull request.
 - Stage 5 (2026-12-13): Spec 001 grid map and turn-based movement, the first spec through every Spec Kit step; the
   main scene is the demo `scenes/demo/grid_demo.tscn`. Player and NPC field of view is its own Spec 004 (owner
   decision); later specs were renumbered by one.
+- Spec 002 (2026-12-13): joined maps and switching (`WorldEngine`, pursuit across edges, walk home); the main scene is
+  now `scenes/demo/world_demo.tscn` (`grid_demo.tscn` kept). Map tools only evaluated (`specs/002-linked-maps/research.md`
+  R8).

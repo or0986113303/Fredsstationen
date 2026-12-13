@@ -99,8 +99,8 @@
 ## Stage 5: Specs (each spec = specify → plan → tasks → implement → demo)
 
 - [x] 🤖 **Spec 001 Grid map and turn-based movement**: one small map, player grid movement, turn advance, simple enemies acting in turn (placeholder art) → demo (`specs/001-grid-turn-movement/`, demo `scenes/demo/grid_demo.tscn`, 2026-12-13)
-- [ ] 🤖 **Spec 002 Joined maps and switching**: a world of several small maps, moving across map edges, loading / unloading maps (evaluate LDtk + LDtk Importer on 4.7) → demo
-- [ ] 🤖 **Spec 003 Turn-based combat**: melee, ranged, hit and damage formulas (values in data/) → demo
+- [x] 🤖 **Spec 002 Joined maps and switching**: a world of several small maps, moving across map edges, enemies pursuing across edges and walking home, the whole world simulated every turn → demo (`specs/002-linked-maps/`, demo `scenes/demo/world_demo.tscn`, 2026-12-13). Map tools only evaluated (LDtk, Tiled + YATI, TileMapLayer: `specs/002-linked-maps/research.md` R8); adopting one is a later spec that starts with a spike on 4.7.2
+- [ ] 🤖 **Spec 003 Turn-based combat**: melee, ranged, hit and damage formulas (values in data/) → demo. Without combat, two or three enemies corner the player in the Spec 002 demo (found by its replay test); revisit enemy density there
 - [ ] 🤖 **Spec 004 Field of view**: player field of view (visible cells, fog of war, remembered terrain) and NPC perception (sight ranges, line of sight through walls), one symmetric visibility rule in `scripts/core/` → demo
 - [ ] 🤖 **Spec 005 Enemy AI**: LimboAI behavior trees (patrol, chase, flee), pathfinding around walls (BFS or A*; the greedy step of Spec 001 stops behind walls, seen in its playtest) → demo
 - [ ] 🤖 **Spec 006 Data layer**: item, skill and monster data formats (Pandora or native Resources, evaluate first) → demo

@@ -11,7 +11,9 @@ const PLAYER := "@"
 const ENEMY := "E"
 
 
-static func parse(rows: PackedStringArray) -> MapLayoutParseResult:
+## With require_player = false a missing '@' is not an error (maps of a world, Spec 002);
+## a second '@' always is.
+static func parse(rows: PackedStringArray, require_player: bool = true) -> MapLayoutParseResult:
 	var result := MapLayoutParseResult.new()
 	if rows.is_empty():
 		result.errors.append("the map has no rows")
@@ -62,7 +64,7 @@ static func parse(rows: PackedStringArray) -> MapLayoutParseResult:
 					"row %d, column %d: unknown character '%s' (use # . @ E)" % [y, x, character]
 				)
 
-	if not player_found:
+	if not player_found and require_player:
 		result.errors.append("the map has no player start '@'")
 	if width > MAX_WIDTH or height > MAX_HEIGHT:
 		result.errors.append(
@@ -72,5 +74,5 @@ static func parse(rows: PackedStringArray) -> MapLayoutParseResult:
 			)
 		)
 	if result.errors.is_empty():
-		result.layout = MapLayout.new(width, height, walls, player, enemies)
+		result.layout = MapLayout.new(width, height, walls, player, enemies, player_found)
 	return result

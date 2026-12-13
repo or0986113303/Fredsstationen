@@ -32,7 +32,7 @@
 
 | Game system | Plugin / built-in feature | Notes |
 |---|---|---|
-| Open world (joined small maps) | LDtk + LDtk Importer | LDtk is designed around "a World made of many Levels"; the Importer imports .ldtk files as Godot scenes. ⚠ The Asset Library lists Godot 4.3; test on 4.7 before adopting |
+| Open world (joined small maps) | Our own `WorldEngine` (Spec 002); map editing: LDtk + LDtk Importer or Tiled + YATI (evaluated, not adopted) | Map switching is a core system of ours. Tool evaluation in `specs/002-linked-maps/research.md` R8: LDtk fits a world grid of small maps best (the Importer lists Godot 4.3, no 4.7 statement); YATI states a test with Godot 4.7.2 and Tiled 1.12.2. Adopting one is a later spec that starts with a spike on 4.7.2 |
 | Fully turn-based | Built-in TileMapLayer + AStarGrid2D | Grid maps, pathfinding |
 | Turn / state flow | Godot State Charts v0.22.5 (`addons/godot_state_charts/`, MIT, enabled) | Player turn, enemy turn, animating, in event |
 | Enemy AI | LimboAI | Behavior trees + state machines |
@@ -96,7 +96,7 @@
 | Category | Free | Recommended paid |
 |---|---|---|
 | Pixel drawing | Pixelorama, LibreSprite | ⭐ Aseprite (one-time about US$20, or build from source). Aseprite MCP and Retro Diffusion both need it |
-| Map editing | LDtk | — |
+| Map editing | LDtk (candidate, see section 2) | Tiled + YATI (candidate) |
 | AI pixel art | MakePixel (image to pixel art, free) | Retro Diffusion Lite ($20 one-time, runs locally) or PixelLab (subscription / credits) |
 | Sound effects (optional) | jsfxr / Bfxr, LMMS | — |
 | Fonts | Freely licensed only (for example SIL OFL); CJK pixel candidates: Cubic 11, Fusion Pixel Font | — |
