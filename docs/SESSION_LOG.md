@@ -279,3 +279,23 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 
 **Next**
 - Stage 4 batch 5: Godot State Charts and VS Code debugging.
+
+## 2026-12-13 — Stage 4 batch 5: Godot State Charts and VS Code launch configurations
+
+**Done**
+- Godot State Charts v0.22.5 (tag archive sha256 `8124286e...`, MIT) in `addons/godot_state_charts/`, unchanged
+  (its `csharp/` wrappers included; unused in a GDScript project), enabled in `project.godot`; the examples of the
+  archive are left out. Checked before adding: no CJK, no addresses, licence file included.
+- `tests/smoke/state_charts_test.gd`: a chart built in code enters its initial state and an event takes a transition
+  (4 GdUnit4 tests pass).
+- `.vscode/launch.json` (run the main scene, run the current scene; godot-tools 2.7.1) and `.vscode/extensions.json`.
+  The Godot path stays in the owner's user settings (`godotTools.editorPath.godot4`), since it holds a personal path.
+
+**Status**
+- On branch `setup-state-charts`; `py -3.15 tools/check.py` passes.
+- The owner set `godotTools.editorPath.godot4` and ran the main scene from VS Code (F5): the "Fredsstationen (DEBUG)"
+  window showed the Chinese placeholder text, the debug toolbar appeared and the Debug Console showed Godot's output.
+  Breakpoints wait for game scripts (the test file is not run by the main scene). Stage 4 is done.
+
+**Next**
+- Stage 5: the first game spec through Spec Kit (`/speckit-specify` from an up-to-date `develop`).
