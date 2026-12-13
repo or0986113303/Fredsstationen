@@ -44,7 +44,7 @@ The full list of tools, plugins, AI agents and MCP servers is in [docs/TOOLS.md]
   [CC BY-NC-ND 4.0](LICENSE-ASSETS.md)
 - Third-party plugins and fonts keep their own licences (see [LICENSE-ASSETS.md](LICENSE-ASSETS.md))
 
-## Planned directory layout (after the Godot project is created)
+## Directory layout
 
 ```
 Fredsstationen/

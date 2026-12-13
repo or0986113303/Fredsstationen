@@ -75,7 +75,7 @@ Tools installed in WSL (uv, gh, specify, Claude Code, git settings) do **not** c
 ### Other notes
 
 - `.gitignore` ignores `export_presets.cfg`; to export the game automatically in CI it has to be versioned.
-- The project folder is a git repository since 2026-12-12 (no commit yet) and has no `project.godot`.
+- The project folder is a git repository since 2026-12-12 (no commit yet) and has no `project.godot` (created in stage 4 batch 1, 2026-12-13).
 - Tools installed by uv run on Python 3.15.2; new terminals pick up the updated `PATH` (restart VS Code once).
 
 ---
