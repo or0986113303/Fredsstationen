@@ -1,9 +1,44 @@
 #!/bin/sh
-# Refuse a commit when the files about to be committed contain keys, tokens, passwords,
-# sensitive file names or personal e-mail addresses (tools/publish_audit.py --worktree).
+# Git pre-commit hook: runs the check (tools/check.py, every local item of tools/check_items.py, the publish audit
+# included) for every commit and cancels the commit when an item that runs fails (constitution, section "Checks").
 # Enabled by tools/setup_git.ps1 (core.hooksPath = tools/githooks).
-cd "$(git rev-parse --show-toplevel)" || exit 1
-py -3.15 tools/publish_audit.py --worktree || {
-  echo "[pre-commit] publish audit failed; commit cancelled" >&2
+#
+# The results belong to the tree being committed: computed here with the environment git gives the hook (a
+# `git commit -a` uses a temporary index through GIT_INDEX_FILE), handed over as FREDS_RECORD_TREE, and the check
+# runs without git's repository variables, so tests that create repositories of their own never use the commit's
+# index. The tree of HEAD before the commit (empty for a first commit) is handed over as FREDS_PARENT_TREE: the
+# check runs the items the commit's kind of change needs and carries the parent tree's recorded successes for the
+# others, only when the checked content is the committed tree.
+#
+# FREDS_CHECK_SCRIPT replaces the check for the hook tests only; nothing skips it (Constitution III).
+root="$(git rev-parse --show-toplevel)" || exit 1
+cd "$root" || exit 1
+check_script="${FREDS_CHECK_SCRIPT:-$root/tools/check.py}"
+
+if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+  record_tree="$(git write-tree)"
+else
+  record_tree="none:the working tree has changes this commit leaves out (unstaged or untracked files)"
+fi
+parent_tree="$(git rev-parse -q --verify 'HEAD^{tree}' 2> /dev/null || true)"
+
+if command -v py > /dev/null 2>&1; then
+  python="py -3.15"
+else
+  python="python3"
+fi
+
+echo "[pre-commit] Running tools/check.py (the check items this commit's changes need)..."
+if ! env -u GIT_INDEX_FILE -u GIT_DIR -u GIT_WORK_TREE -u GIT_PREFIX -u GIT_REFLOG_ACTION \
+  -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES \
+  FREDS_RECORD_TREE="$record_tree" FREDS_PARENT_TREE="$parent_tree" $python "$check_script"; then
+  cat >&2 << 'EOF'
+
+[pre-commit] Checks failed; the commit was cancelled.
+  The result table above names each failing item and its log in .dev/logs/.
+Fix the problems and commit again.
+EOF
   exit 1
-}
+fi
+echo "[pre-commit] Checks passed."
+exit 0

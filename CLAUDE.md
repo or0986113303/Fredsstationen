@@ -45,6 +45,8 @@ Python tools use the standard library only and run with `py -3.15`.
 
 | Purpose | Command |
 |---|---|
+| The check: every local item / one item (each GitHub job `ci/<item>` runs this) / the item list | `py -3.15 tools/check.py`, `--only <item>`, `--list` |
+| Assertion report since `develop` (report only; printed by every full check) | `py -3.15 tools/assertion_report.py` |
 | Repository-local git setup (hooks path, line endings, fast-forward pulls, LFS filters, noreply check); run once per clone | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup_git.ps1` |
 | Publish audit of the history (every ref) / of the files about to be committed / of another repository | `py -3.15 tools/publish_audit.py`, `--worktree`, `--repo <path\|URL>` |
 | Tests of the tools (throwaway repositories, fake transcripts) | `py -3.15 -m unittest discover -s tools/tests` |
@@ -59,7 +61,8 @@ MCP servers (`.mcp.json`): `godot` (Coding-Solo/godot-mcp, built from source; se
 take an absolute `projectPath`. There is no GitHub MCP server: GitHub work goes through `gh` (`gh pr`, not `gh api`).
 
 Git hooks (`tools/githooks/`, enabled by `tools/setup_git.ps1`):
-- `pre-commit`: publish audit of the working tree; a finding cancels the commit.
+- `pre-commit`: the check (`tools/check.py`) with the commit's kind of change and carried parent-tree successes;
+  a failing item cancels the commit. The publish audit is one of its items.
 - `pre-push`: publish audit of the history, then Git LFS; a finding cancels the push. Author / committer addresses
   must be GitHub noreply addresses; GitHub's own `noreply@github.com` (committer of merge commits made on GitHub) is
   accepted.
@@ -119,10 +122,20 @@ Spec Kit setup: `specify init --here --integration claude --script py --extensio
 
 The rules are in the constitution section "Checks" (one item list, the same command locally and on GitHub, every
 commit checked with change kinds and carried successes, pinned tool versions, assertion report, `ci/session-log`);
-stage 4 implements them. "The checks listed in CLAUDE.md" (constitution, tasks template) are, until then:
+implemented in stage 4. "The checks listed in CLAUDE.md" (constitution, tasks template) are the check:
+`py -3.15 tools/check.py`.
 
-- `py -3.15 -m unittest discover -s tools/tests`
-- `py -3.15 tools/publish_audit.py --worktree`
+- The item list is `ITEMS` in `tools/check_items.py`: name, where (`local`, `ci`, `both`, `ci-pr-develop`), whether
+  `ci/<name>` is required, the kinds of change it checks (`documents` = `.md` files, `code` = every other file) and the
+  command. Add a check there once; the check, the GitHub workflow and branch protection read it.
+- Items: `tool-tests` (the tool tests), `publish-audit` (`--worktree`), `language` (CJK outside `translations/`;
+  translation rows: header, key format, duplicates, missing English, `_source_hash`; keys used in `.gd` / `.tscn` /
+  `.tres` but missing), `versions` (Godot and gdtoolkit against `tools/versions.json`), `session-log` (GitHub only,
+  pull requests into `develop`). GdUnit4, gdlint and gdformat arrive in stage 4 batch 3.
+- Logs: `.dev/logs/<item>-latest.log` (printed when the item fails). Results of a full run are recorded per tree in
+  `.dev/checks/<tree>.tsv`, only when the checked content is that tree; the pre-commit hook uses them to carry the
+  parent tree's successes for items whose kinds the commit leaves unchanged.
+- On a failure, read the log before changing code; never weaken an item to pass (Constitution III).
 
 ## Git Branches
 

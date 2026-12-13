@@ -200,3 +200,30 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 
 **Next**
 - Stage 4 batch 2: the check framework of the constitution section "Checks".
+
+## 2026-12-13 — Stage 4 batch 2: check framework
+
+**Done**
+- `tools/check_items.py`: the one item list (`ITEMS`: name, where, required, kinds of change, command) with
+  `--list`, `--ci-json` and `--required develop|main` for the workflow and branch protection of batch 4.
+- `tools/check.py` (ported from fin_chart's `check.sh`): every local item, or `--only <item>`; logs in
+  `.dev/logs/<item>-latest.log`; results recorded per tree in `.dev/checks/<tree>.tsv`; kinds of change from the
+  trees the pre-commit hook hands over (`FREDS_RECORD_TREE`, `FREDS_PARENT_TREE`), carried parent-tree successes
+  only when the checked content is the committed tree; the assertion report after a full run.
+- Items: `tool-tests`, `publish-audit`, `language` (new `tools/check_language.py`: CJK outside `translations/` named by
+  file, line, column and code point; translation rows; keys used in code), `versions` (new `tools/check_versions.py`
+  and `tools/versions.json`: Godot `4.7.2-stable`, gdtoolkit `4.5.0`), `session-log` (new
+  `tools/check_session_log.py`, GitHub only).
+- `tools/assertion_report.py`: changed or removed assertions, removed test cases and added skips in `tests/*.gd` and
+  `tools/tests/*.py` since the fork from `develop` (report only).
+- `tools/githooks/pre-commit` now runs the check (the publish audit is one of its items).
+- 33 tests added (`test_check.py`, `test_check_scripts.py`; 123 pass). The new language check found real CJK in one of
+  the new test files on its first run (escapes decoded by the editing tool); fixed to `\u` escapes.
+
+**Status**
+- On branch `setup-check-framework`; `py -3.15 tools/check.py` passes. `REQUIRED_CHECKS` in
+  `tools/github_protection.py` stays empty until the workflow exists (batch 4), so pull requests are not blocked by
+  checks nothing reports yet.
+
+**Next**
+- Stage 4 batch 3: GdUnit4 (pinned), gdlint and gdformat items, the `.gd` post-edit hook.
