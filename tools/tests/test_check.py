@@ -264,6 +264,8 @@ class PreCommitHookTest(CheckTestCase):
         hooks.mkdir()
         source = (TOOLS / "githooks" / "pre-commit").read_bytes().replace(b"\r\n", b"\n")
         (hooks / "pre-commit").write_bytes(source)
+        # Git on Linux and macOS skips a hook without the executable bit (Windows does not look at it).
+        (hooks / "pre-commit").chmod(0o755)
         git(self.repo, "config", "core.hooksPath", str(hooks))
         git(self.repo, "config", "core.autocrlf", "false")
         (self.repo / ".gitignore").write_text("hooks/\n", encoding="utf-8")

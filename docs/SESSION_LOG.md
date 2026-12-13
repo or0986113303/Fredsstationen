@@ -254,3 +254,28 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 **Next**
 - Stage 4 batch 4: GitHub Actions (one job `ci/<item>` per item, pinned tools, `ci/session-log`) and the required
   checks in `tools/github_protection.py`.
+
+## 2026-12-13 — Stage 4 batch 4: GitHub Actions and required checks
+
+**Done**
+- `.github/workflows/checks.yml`: an `items` job lists the items (`tools/check_items.py --ci-json`), then one job
+  `ci/<item>` per item runs `tools/ci_setup.py --item <item>` (the pinned tools the item needs) and
+  `tools/check.py --only <item>`, the local command; logs uploaded as artifacts. `.github/workflows/session-log.yml`:
+  `ci/session-log` on pull requests into `develop`. Actions pinned by SHA (checkout v7.0.1, setup-python v7.1.0,
+  upload-artifact v7.0.2), read-only permissions, the item passed to the shell through `env`.
+- Items name the pinned tools they need (`tools` field: `godot`, `gdtoolkit`); `tools/versions.json` gained
+  `godot_linux_sha512` (from Godot's `SHA512-SUMS.txt` of `4.7.2-stable`), checked before the download is used.
+- `REQUIRED_CHECKS` in `tools/github_protection.py` is derived from the item list (`develop`: 8 contexts including
+  `ci/session-log`; `main`: 7).
+- 10 tests added (`test_ci.py`; 142 pass), no network: a local zip stands in for the Godot download.
+
+**Status**
+- On branch `setup-ci`; `py -3.15 tools/check.py` passes locally. First run on GitHub: every job green except
+  `ci/tool-tests`: the hook tests copied the pre-commit hook without the executable bit, which Git on Linux skips
+  (Windows does not look at it); fixed in the test, then all 8 `ci/*` checks green. The repository's own hooks are
+  `100755`.
+- Owner decision: merge and apply the required checks to `develop` and `main` (`tools/github_protection.py --apply`,
+  then `--check`) right after the merge.
+
+**Next**
+- Stage 4 batch 5: Godot State Charts and VS Code debugging.

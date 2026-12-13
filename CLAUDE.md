@@ -55,7 +55,7 @@ Python tools use the standard library only and run with `py -3.15`.
 | Judge a reply draft like the Stop hook (`pass` or `send back`); `--min 10` judges like a command description | `py -3.15 tools/reply_language.py --file <path> [--min <letters>]` |
 | Count language verdicts over session transcripts (counts and ids only, never text) | `py -3.15 tools/reply_language.py --calibrate <transcript.jsonl>...` |
 | Show where the previous session stopped | `py -3.15 tools/session_hooks.py show` |
-| Branch protection of `develop` and `main` (show, apply, compare); required checks are listed in `REQUIRED_CHECKS` | `py -3.15 tools/github_protection.py [--show]`, `--apply`, `--check` |
+| Branch protection of `develop` and `main` (show, apply, compare); required checks (`REQUIRED_CHECKS`) are derived from the check item list | `py -3.15 tools/github_protection.py [--show]`, `--apply`, `--check` |
 | Import the project once after a clone (generates `.godot/` and the `.translation` files) | `& $env:GODOT_BIN --headless --import` |
 | Build the Godot MCP server from its pinned commit (outside the repository); run once per machine and after moving the pin | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup_godot_mcp.ps1` |
 
@@ -141,13 +141,19 @@ implemented in stage 4. "The checks listed in CLAUDE.md" (constitution, tasks te
 - Logs: `.dev/logs/<item>-latest.log` (printed when the item fails). Results of a full run are recorded per tree in
   `.dev/checks/<tree>.tsv`, only when the checked content is that tree; the pre-commit hook uses them to carry the
   parent tree's successes for items whose kinds the commit leaves unchanged.
+- GitHub: `.github/workflows/checks.yml` runs one job `ci/<item>` per item whose `where` is `ci` or `both`
+  (`tools/check.py --only <item>`, after `tools/ci_setup.py --item <item>` installs the pinned tools it needs; Godot
+  is checked against `godot_linux_sha512`), on pull requests into and pushes to `develop` and `main`; logs are kept as
+  artifacts for 14 days. `.github/workflows/session-log.yml` runs `ci/session-log` on pull requests into `develop`.
+  Actions are pinned by commit SHA (the tag in a comment); permissions are read-only.
 - On a failure, read the log before changing code; never weaken an item to pass (Constitution III).
 
 ## Git Branches
 
 The repository is **public** on GitHub (`origin` = https://github.com/or0986113303/Fredsstationen, default branch
-`develop`). Since 2026-12-12 `develop` and `main` are protected (`tools/github_protection.py`); no required checks
-yet, added to `REQUIRED_CHECKS` when CI exists (stage 4). Every change now goes through a pull request.
+`develop`). Since 2026-12-12 `develop` and `main` are protected (`tools/github_protection.py`); since stage 4 batch 4
+the required checks are the `ci/<item>` jobs of `.github/workflows/` (derived from `tools/check_items.py`). Every
+change goes through a pull request.
 
 - **Author privacy**: commits use the owner's GitHub noreply address, set in the repository's local config
   (`git config user.email`, the same value as fin_chart's); the global address is not a noreply one, so never commit

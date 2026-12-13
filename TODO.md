@@ -86,9 +86,9 @@
       parent tree's recorded successes for unaffected items, only for identical content (2026-12-13)
 - [x] 🤖 Pinned versions (Godot, GdUnit4, gdtoolkit) with a local version item (`tools/versions.json`, 2026-12-13)
 - [x] 🤖 Assertion report (changed / removed assertions and added skips since `develop`; report only) (2026-12-13)
-- [ ] 🤖 GitHub Actions: one job `ci/<item>` per item running `--only <item>` (actions pinned by SHA, read-only
+- [x] 🤖 GitHub Actions: one job `ci/<item>` per item running `--only <item>` (actions pinned by SHA, read-only
       permissions, logs as artifacts) and `ci/session-log` for pull requests into `develop`; required checks in
-      `tools/github_protection.py` derived from the item list
+      `tools/github_protection.py` derived from the item list (2026-12-13, applied to `develop` and `main`)
 - [x] 🤖 Post-edit hook for `.gd` files: `gdformat` + `gdlint`, blocking on errors (replaces fin_chart's Dart analyzer hook) (2026-12-13, `tools/gdscript_hook.py`)
 - [x] 🤖 Git hooks: pre-commit runs gdlint, gdformat `--check`, GdUnit4 headless tests (2026-12-13, check items)
 - [x] 🤖 Language check for repository files (CJK in every text file; `translations/` is the only exception), part of the checks and CI (2026-12-13, `tools/check_language.py`)
