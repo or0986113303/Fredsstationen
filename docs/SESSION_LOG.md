@@ -227,3 +227,30 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 
 **Next**
 - Stage 4 batch 3: GdUnit4 (pinned), gdlint and gdformat items, the `.gd` post-edit hook.
+
+## 2026-12-13 — Stage 4 batch 3: GdUnit4, gdlint, gdformat, `.gd` post-edit hook
+
+**Done**
+- GdUnit4 v6.2.3 (release archive sha256 `8fb1a298...`, MIT) in `addons/gdUnit4/`, enabled in `project.godot`;
+  checked before adding: no CJK, licence file included. The import created 237 `.uid` files, committed as Godot
+  recommends.
+- The publish audit reported `class_@globalscope.html` (a Godot class reference URL in GdUnit4) as an address. Owner
+  decision: accept exactly that string in content (`ALLOWED_EMAILS`), tests first; similar strings are still reported.
+- `tests/smoke/translation_test.gd`: the first GdUnit4 tests (keys resolve for `en` and `zh_TW`, `fr` falls back to
+  `zh_TW`). Verified that a failing test makes the run exit non-zero (100).
+- `tools/run_gdunit.py` (import, then GdUnit4 headless with reports in `.dev/reports/gdunit/`),
+  `tools/check_gdscript.py` (gdlint, gdformat `--check` on the project's `.gd` files, not `addons/`), GdUnit4 pinned
+  in `tools/versions.json` (checked against `addons/gdUnit4/plugin.cfg`). New items `gdlint`, `gdformat`, `gdunit`.
+- `tools/gdscript_hook.py`: Claude Code PostToolUse hook for `Write|Edit|MultiEdit` on project `.gd` files (gdformat,
+  then gdlint; blocks on parse errors and lint problems). Verified live: an extra blank line was reformatted and
+  reported.
+- The CJK escape problem happened again (a GDScript test); memory `cjk-escapes-via-python` records the remedy.
+- 9 tests added (132 pass).
+
+**Status**
+- On branch `setup-gdunit4`; `py -3.15 tools/check.py` passes (7 items). The assertion report lists the rewritten
+  version-check assertions (now expecting the GdUnit4 pin as well).
+
+**Next**
+- Stage 4 batch 4: GitHub Actions (one job `ci/<item>` per item, pinned tools, `ci/session-log`) and the required
+  checks in `tools/github_protection.py`.

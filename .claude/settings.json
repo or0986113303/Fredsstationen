@@ -17,7 +17,9 @@
     ]
   },
   "outputStyle": "Fredsstationen",
-  "enabledMcpjsonServers": ["godot"],
+  "enabledMcpjsonServers": [
+    "godot"
+  ],
   "hooks": {
     "SessionStart": [
       {
@@ -72,6 +74,16 @@
             "type": "command",
             "command": "py -3.15 \"$CLAUDE_PROJECT_DIR/tools/reply_language.py\" --hook post-tool",
             "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 \"$CLAUDE_PROJECT_DIR/tools/gdscript_hook.py\"",
+            "timeout": 60
           }
         ]
       }

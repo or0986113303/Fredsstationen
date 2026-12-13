@@ -1,4 +1,5 @@
 {
   "godot": "4.7.2-stable",
-  "gdtoolkit": "4.5.0"
+  "gdtoolkit": "4.5.0",
+  "gdunit4": "6.2.3"
 }

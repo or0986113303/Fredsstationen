@@ -54,6 +54,9 @@ ITEMS: tuple[Item, ...] = (
     Item("publish-audit", "both", True, "both", ("{python}", "tools/publish_audit.py", "--worktree")),
     Item("language", "both", True, "both", ("{python}", "tools/check_language.py")),
     Item("versions", "both", True, "code", ("{python}", "tools/check_versions.py")),
+    Item("gdlint", "both", True, "code", ("{python}", "tools/check_gdscript.py", "--lint")),
+    Item("gdformat", "both", True, "code", ("{python}", "tools/check_gdscript.py", "--format")),
+    Item("gdunit", "both", True, "code", ("{python}", "tools/run_gdunit.py")),
     Item("session-log", "ci-pr-develop", True, "documents", ("{python}", "tools/check_session_log.py")),
 )
 

@@ -78,20 +78,19 @@
 
 - [x] 🤖 Create the Godot project (project.godot) and the directory layout of the README (2026-12-13)
 - [x] 🤖 i18n setup: `translations/` (key-based CSV with `_source_hash`, glossary, `drafts/`), fallback locale `zh_TW` (2026-12-13); the pixel font is an open decision
-- [ ] 🤖 Install GdUnit4 and write a first example test
+- [x] 🤖 Install GdUnit4 and write a first example test (2026-12-13, v6.2.3 in `addons/gdUnit4/`, `tests/smoke/translation_test.gd`)
 - [x] 🤖 Checks as in the constitution section "Checks" (ported from fin_chart's `check.sh` / `check_items.sh`):
       one item list under `tools/`, a check command with `--only <item>` / `--list`, logs in
       `.dev/logs/<item>-latest.log`, results recorded per tree (2026-12-13, `tools/check.py`, `tools/check_items.py`)
 - [x] 🤖 Pre-commit hook runs the check with change kinds (documents = `.md`, code = the rest) and carries the
       parent tree's recorded successes for unaffected items, only for identical content (2026-12-13)
-- [~] 🤖 Pinned versions (Godot, GdUnit4, gdtoolkit) with a local version item: Godot and gdtoolkit in
-      `tools/versions.json` (2026-12-13); GdUnit4 with batch 3
+- [x] 🤖 Pinned versions (Godot, GdUnit4, gdtoolkit) with a local version item (`tools/versions.json`, 2026-12-13)
 - [x] 🤖 Assertion report (changed / removed assertions and added skips since `develop`; report only) (2026-12-13)
 - [ ] 🤖 GitHub Actions: one job `ci/<item>` per item running `--only <item>` (actions pinned by SHA, read-only
       permissions, logs as artifacts) and `ci/session-log` for pull requests into `develop`; required checks in
       `tools/github_protection.py` derived from the item list
-- [ ] 🤖 Post-edit hook for `.gd` files: `gdformat` + `gdlint`, blocking on errors (replaces fin_chart's Dart analyzer hook)
-- [ ] 🤖 Git hooks: pre-commit runs gdlint, gdformat `--check`, GdUnit4 headless tests
+- [x] 🤖 Post-edit hook for `.gd` files: `gdformat` + `gdlint`, blocking on errors (replaces fin_chart's Dart analyzer hook) (2026-12-13, `tools/gdscript_hook.py`)
+- [x] 🤖 Git hooks: pre-commit runs gdlint, gdformat `--check`, GdUnit4 headless tests (2026-12-13, check items)
 - [x] 🤖 Language check for repository files (CJK in every text file; `translations/` is the only exception), part of the checks and CI (2026-12-13, `tools/check_language.py`)
   - Also checks the translation files: Chinese changed but English not updated (hash comparison), missing English, keys used in code but missing in the CSV
 - [ ] 🤖 Install Godot State Charts
