@@ -47,8 +47,9 @@ Result: `tools/transcript.py`, `tools/reply_language.py`, `tools/session_hooks.p
 - No shell wrappers and no `_env.sh`: with all logic in Python the wrappers added nothing. Claude Code on Windows runs
   hook commands through Git Bash (verified: `$CLAUDE_PROJECT_DIR` expanded and the hooks fired in the same session), so
   the WSL `bash` on `PATH` is never involved.
-- Thinking blocks are never read (fin_chart's lesson about the safety classifier); visible thinking in Chinese is a
-  CLAUDE.md rule without a hook.
+- Thinking blocks are never quoted or passed on (fin_chart's lesson about the safety classifier). Since 2026-12-13
+  `tools/transcript.py` counts the thinking blocks with kana, and the `PostToolUse` and `Stop` hooks report the count
+  only; visible thinking in Chinese is also in the output style.
 - The pre-tool check also covers the PowerShell tool's `description`; the prompt reminder is `--hook prompt`.
 - The edit order guard is not ported (no Dart; reconsider with the GDScript post-edit hook in stage 4).
 

@@ -14,7 +14,10 @@ Usage:
                                                    command description once.
   py -3.15 tools/reply_language.py --hook post-tool
                                                    PostToolUse: reports English text written
-                                                   since the last step. Hook modes exit 0.
+                                                   since the last step; otherwise, after Skill,
+                                                   Write, Edit or NotebookEdit, adds a one-line
+                                                   language nudge to Claude's context. Hook
+                                                   modes exit 0.
   py -3.15 tools/reply_language.py --file <path> [--min <letters>]
                                                    judges the file content as a reply; exit 0
                                                    pass, 1 send back, 2 usage or I/O error.
@@ -36,7 +39,14 @@ from typing import Any, TextIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from transcript import AssistantBlock, current_turn_start, current_turn_texts, read_transcript  # noqa: E402
+from transcript import (  # noqa: E402
+    KANA_RANGES,
+    AssistantBlock,
+    current_turn_japanese_thinking,
+    current_turn_start,
+    current_turn_texts,
+    read_transcript,
+)
 
 # Minimum number of ASCII letters in the prose before a reply without Han ideographs is judged.
 MIN_LATIN_LETTERS = 30
@@ -47,10 +57,6 @@ MIN_DESCRIPTION_LETTERS = 10
 # Code point ranges that count as Chinese: Han ideographs only, without punctuation or
 # full-width forms.
 HAN_RANGES = ((0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF))
-
-# Kana letters: hiragana, katakana and the katakana phonetic extensions, without the marks
-# and the punctuation that Chinese text shares.
-KANA_RANGES = ((0x3041, 0x3096), (0x30A1, 0x30FA), (0x31F0, 0x31FF))
 
 # English function words: prose with Han ideographs that uses several of them reads as
 # English sentences, not as Chinese naming English tools.
@@ -73,6 +79,16 @@ MAX_DENIED = 50
 MAX_PASSAGE_LENGTH = 120
 MAX_STEP_PASSAGES = 3
 MAX_TURN_PASSAGES = 5
+
+# Tools after which replies drifted into English (a skill's English instructions, a run of English file
+# writes): the post-tool hook adds a one-line nudge to Claude's context after them, before the next message.
+NUDGE_TOOLS = frozenset({"Skill", "Write", "Edit", "NotebookEdit"})
+
+NUDGE = (
+    "Language check (CLAUDE.md \"Response Language\"): the next message to the owner, including a short "
+    "message before the next tool call, is written in Traditional Chinese, even right after English files "
+    "or skill instructions."
+)
 
 PROMPT_REMINDER = (
     'Reminder (CLAUDE.md "Response Language"): reply to the owner in Traditional Chinese, including '
@@ -343,6 +359,21 @@ def step_reason(blocks: list[AssistantBlock]) -> str:
     )
 
 
+def thinking_sentence(count: int) -> str:
+    """The sentence for thinking blocks with kana: a count only, never their text."""
+    return (
+        f"{count} thinking block(s) contained kana (Japanese). CLAUDE.md requires visible thinking in "
+        "Traditional Chinese as well; write your next thinking in Traditional Chinese."
+    )
+
+
+def thinking_turn_reason(count: int) -> str:
+    return (
+        thinking_sentence(count) + " Reply once more with one short sentence in Traditional Chinese "
+        "that you noticed it; do not repeat tool calls."
+    )
+
+
 def turn_reason(texts: list[str]) -> str:
     shown = [_prefixed(text) for text in texts[:MAX_TURN_PASSAGES]]
     return (
@@ -423,12 +454,34 @@ def pre_tool_output(stdin: str, state_dir: str) -> str | None:
         return None
 
 
+def nudge_output(tool_name: Any) -> str | None:
+    """The PostToolUse JSON that adds the language nudge to Claude's context after a tool of
+    NUDGE_TOOLS (no decision, nothing blocked), or None for other tools."""
+    if tool_name not in NUDGE_TOOLS:
+        return None
+    return json.dumps(
+        {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": NUDGE}}, ensure_ascii=False
+    )
+
+
 def post_tool_output(stdin: str, state_dir: str) -> str | None:
-    """The PostToolUse block JSON, or None when every new message passes. Never raises."""
+    """The PostToolUse block JSON when a new message fails, else the language nudge after a tool
+    of NUDGE_TOOLS, else None. Never raises."""
     try:
         data = json.loads(stdin)
-        if not isinstance(data, dict):
-            return None
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(data, dict):
+        return None
+    reported = _post_tool_report(data, state_dir)
+    if reported is not None:
+        return reported
+    return nudge_output(data.get("tool_name"))
+
+
+def _post_tool_report(data: dict[str, Any], state_dir: str) -> str | None:
+    """The block JSON for English text written since the last step, or None. Never raises."""
+    try:
         session_id, path = data.get("session_id"), data.get("transcript_path")
         if not isinstance(session_id, str) or not isinstance(path, str):
             return None
@@ -447,9 +500,14 @@ def post_tool_output(stdin: str, state_dir: str) -> str | None:
             return None
         save_hook_state(state_dir, session_id, state.with_offset(chunk.end_offset))
         failing = [block for block in chunk.blocks if reply_verdict(block.text).send_back]
-        if not failing:
+        parts = []
+        if failing:
+            parts.append(step_reason(failing))
+        if chunk.japanese_thinking:
+            parts.append(thinking_sentence(chunk.japanese_thinking))
+        if not parts:
             return None
-        return json.dumps({"decision": "block", "reason": step_reason(failing)}, ensure_ascii=False)
+        return json.dumps({"decision": "block", "reason": " ".join(parts)}, ensure_ascii=False)
     except Exception:  # noqa: BLE001
         return None
 
@@ -471,8 +529,13 @@ def _turn_send_back(data: dict[str, Any]) -> str | None:
     final_verdict = reply_verdict(final_reply) if final_reply is not None else None
     final_fails = final_verdict is not None and final_verdict.send_back
     if not failing:
-        return final_reply_reason(final_verdict.reason) if final_fails else ""
-    return turn_reason(failing + ([final_reply] if final_fails and final_reply is not None else []))
+        reason = final_reply_reason(final_verdict.reason) if final_fails else ""
+    else:
+        reason = turn_reason(failing + ([final_reply] if final_fails and final_reply is not None else []))
+    thinking = current_turn_japanese_thinking(path) or 0
+    if thinking:
+        reason = f"{reason} {thinking_sentence(thinking)}" if reason else thinking_turn_reason(thinking)
+    return reason
 
 
 def stop_hook_output(stdin: str) -> str | None:

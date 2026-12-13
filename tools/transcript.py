@@ -8,9 +8,9 @@ The transcript stores each content block of an assistant message as its own line
 the tool call that follows it. Sub-agent lines are marked `isSidechain: true`.
 Other line types are ignored.
 
-Unlike the fin_chart version, only text blocks are read: thinking blocks are never
-parsed (fin_chart's memory records that code reading them triggered the safety
-classifier).
+Unlike the fin_chart version, thinking blocks are never returned or quoted (fin_chart's
+memory records that code passing them on triggered the safety classifier): the only
+thing read from them is whether they contain kana (Japanese), as a count.
 """
 
 from __future__ import annotations
@@ -18,6 +18,9 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from typing import Any
+
+# Hiragana, katakana and katakana phonetic extensions: any of them means Japanese.
+KANA_RANGES = ((0x3041, 0x3096), (0x30A1, 0x30FA), (0x31F0, 0x31FF))
 
 
 @dataclass(frozen=True)
@@ -34,6 +37,7 @@ class TranscriptChunk:
 
     blocks: list[AssistantBlock]
     end_offset: int  # byte offset just after the last complete line that was read
+    japanese_thinking: int = 0  # non-sidechain thinking blocks with kana (count only)
 
 
 @dataclass(frozen=True)
@@ -97,6 +101,31 @@ def _assistant_blocks(entry: Any) -> list[AssistantBlock]:
     return blocks
 
 
+def has_kana(text: str) -> bool:
+    """Whether `text` contains any hiragana or katakana."""
+    return any(low <= ord(ch) <= high for ch in text for low, high in KANA_RANGES)
+
+
+def _japanese_thinking(entry: Any) -> int:
+    """The number of thinking blocks with kana in a non-sidechain assistant line.
+
+    Only a count leaves this function: the thinking text is never stored or returned.
+    """
+    if not isinstance(entry, dict) or entry.get("type") != "assistant" or entry.get("isSidechain") is True:
+        return 0
+    message = entry.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    if not isinstance(content, list):
+        return 0
+    count = 0
+    for block in content:
+        if isinstance(block, dict) and block.get("type") == "thinking":
+            value = block.get("thinking")
+            if isinstance(value, str) and has_kana(value):
+                count += 1
+    return count
+
+
 def is_user_prompt(entry: Any) -> bool:
     """Whether `entry` is a prompt typed by the user: a non-meta, non-sidechain user
     line whose content is text, not only tool results."""
@@ -125,11 +154,13 @@ def read_transcript(path: str, start: int = 0) -> TranscriptChunk | None:
     if lines is None:
         return None
     blocks: list[AssistantBlock] = []
+    japanese_thinking = 0
     end = start
     for line in lines:
         blocks.extend(_assistant_blocks(line.json))
+        japanese_thinking += _japanese_thinking(line.json)
         end = line.end
-    return TranscriptChunk(blocks=blocks, end_offset=end)
+    return TranscriptChunk(blocks=blocks, end_offset=end, japanese_thinking=japanese_thinking)
 
 
 def current_turn_start(path: str) -> int | None:
@@ -152,3 +183,13 @@ def current_turn_texts(path: str) -> list[AssistantBlock] | None:
         return None
     chunk = read_transcript(path, start)
     return None if chunk is None else chunk.blocks
+
+
+def current_turn_japanese_thinking(path: str) -> int | None:
+    """The number of thinking blocks with kana in the current turn; None when the file
+    cannot be read."""
+    start = current_turn_start(path)
+    if start is None:
+        return None
+    chunk = read_transcript(path, start)
+    return None if chunk is None else chunk.japanese_thinking

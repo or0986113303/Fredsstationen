@@ -16,6 +16,7 @@
       "Bash(git log:*)"
     ]
   },
+  "outputStyle": "Fredsstationen",
   "enabledMcpjsonServers": ["godot"],
   "hooks": {
     "SessionStart": [

@@ -73,15 +73,25 @@ Claude Code hooks (`.claude/settings.json`; Claude Code on Windows runs them thr
 - `PreToolUse` for `AskUserQuestion|Bash|PowerShell` (`--hook pre-tool`): an English question or command
   description is denied once, so it is asked or run again in Traditional Chinese; the same input again passes.
 - `PostToolUse` (`--hook post-tool`): English text written since the last step is reported back once (transcript read
-  incrementally; state per session in `.dev/hooks/<session_id>.json`).
+  incrementally; state per session in `.dev/hooks/<session_id>.json`); otherwise, after `Skill`, `Write`, `Edit` or
+  `NotebookEdit` (where replies drifted into English), a one-line language nudge is added to Claude's context
+  (`additionalContext`, nothing blocked).
+
+Output style (`.claude/output-styles/fredsstationen.md`, selected by `outputStyle` in `.claude/settings.json`):
+puts the response-language rule into the system prompt, with `keep-coding-instructions: true` so Claude Code's
+default engineering instructions stay. Changes take effect after a reload.
+
+The three layers lower the chance of English but cannot make it zero: hooks run after text is displayed, and no
+hook can stop or rewrite a reply before the owner sees it. The Stop hook makes sure the turn ends in Chinese.
 - `Stop` (`reply_language.py`): judges every text of the turn and sends the turn back once when any is English,
   Japanese or mostly English.
 
 All language hooks judge prose the same way (code, paths, URLs and identifiers removed): Japanese when it has any kana;
 English when it has no Han ideograph and at least 30 Latin letters (10 for a command description); mostly English when
 it has Han ideographs but at least 30 Latin letters, at least 5 times the Han ideographs and at least 3 English
-function words. A turn already sent back, unreadable input or a hook failure always passes. Thinking blocks and
-sub-agent lines are never read.
+function words. A turn already sent back, unreadable input or a hook failure always passes. Sub-agent lines are
+never read. Thinking blocks are only counted: `PostToolUse` (per step) and `Stop` (per turn) report how many contained
+kana, never their text (fin_chart's lesson: passing thinking text on triggered the safety classifier).
 
 ## Development Workflow
 

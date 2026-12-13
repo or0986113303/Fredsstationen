@@ -1,7 +1,7 @@
 # TODO
 
-> Icons: 👤 needs the owner (installing, buying, accounts, decisions)　🤖 can be done by the AI agent
-> Status: `[ ]` not started　`[~]` in progress　`[x]` done
+> Icons: 👤 needs the owner (installing, buying, accounts, decisions)  🤖 can be done by the AI agent
+> Status: `[ ]` not started  `[~]` in progress  `[x]` done
 
 ---
 
@@ -40,14 +40,14 @@
 - [x] 👤 Check the GitHub email settings (confirmed on 2026-12-12): "Keep my email addresses private" and "Block command line pushes that expose my email" on
 - [x] 👤 Choose the licences (2026-12-12): code MIT (`LICENSE`), assets CC BY-NC-ND 4.0 (`LICENSE-ASSETS.md`)
 - [x] 👤 Create the **public** GitHub repository `Fredsstationen` (created with `gh repo create`, empty, `origin` set)
-- [x] 👤／🤖 `git init` with `develop` as the default branch; repository-local `user.email` set to the GitHub noreply address (same value as fin_chart's local config)
+- [x] 👤/🤖 `git init` with `develop` as the default branch; repository-local `user.email` set to the GitHub noreply address (same value as fin_chart's local config)
 - [x] 🤖 Publish audit `tools/publish_audit.py` (port of fin_chart's `publish_audit.sh`): keys, tokens, passwords, sensitive files, personal e-mail addresses in content, non-noreply author addresses; run by the pre-commit and pre-push hooks
-- [ ] 👤／🤖 First commit, push to GitHub
+- [ ] 👤/🤖 First commit, push to GitHub
 - [x] 🤖 Branch protection of `develop` and `main` (`tools/github_protection.py`, port of fin_chart's `github_protection.sh`): pull requests only, required checks (none until CI), no force pushes, admins included; `main` created from `develop`
 - [x] 👤 Replace Node.js v27 alpha with the LTS (26.15.0, MSI)
 - [x] 👤 Install uv and gh; specify-cli 1.5.0 and gdtoolkit 4.5.0 installed with uv
 - [x] 👤 `gh auth login` (browser sign-in); the repository's noreply address matches the signed-in account
-- [x] 👤／🤖 Settle the Python version: 3.15 pinned in `.python-version`, hooks and scripts call `py -3.15`
+- [x] 👤/🤖 Settle the Python version: 3.15 pinned in `.python-version`, hooks and scripts call `py -3.15`
 - [ ] 👤 (Optional) turn off the `python.exe` / `python3.exe` App Execution Aliases in Windows settings
 - [x] 🤖 Port fin_chart dev setup batch 2 (done 2026-12-12; see DEV-CONFIG-PORT.md "Batch 2" for the deviations): the four reply-language hooks; `reply_language` and `transcript` rewritten in Python (standard library only, with tests); session start / end hooks (Git Bash called by full path); memory `reply-language-self-check` (tools in `tools/`, hooks in `.claude/hooks/`)
 - [x] 🤖 `tools/setup_git.ps1`: `core.hooksPath` = `tools/githooks`, `core.autocrlf false`, `pull.ff only`, LFS filters, noreply check (replaces fin_chart's install_dev_config.sh)
@@ -55,7 +55,7 @@
 ## Stage 2: AI agent and MCP
 
 - [x] 👤 Choose the AI agent: Claude Code (VS Code extension)
-- [x] 👤／🤖 Connect Godot MCP: Coding-Solo/godot-mcp built from a pinned commit (`tools/setup_godot_mcp.ps1`,
+- [x] 👤/🤖 Connect Godot MCP: Coding-Solo/godot-mcp built from a pinned commit (`tools/setup_godot_mcp.ps1`,
       `.mcp.json`; the npm release lacks a security fix)
 - [x] 👤 GitHub MCP server: not used; GitHub work goes through `gh` (the failure was an unset
       `GITHUB_PERSONAL_ACCESS_TOKEN`); the owner removed the plugin in the claude.ai plugin settings
@@ -118,7 +118,7 @@
 - [ ] 🤖 Write docs/ART_SPEC.md (sizes, palette, character / tile / item lists)
 - [ ] 👤 Buy or install Aseprite (or start with Pixelorama)
 - [ ] 👤 (Optional) Buy Retro Diffusion Lite, or sign up for PixelLab
-- [ ] 👤／🤖 Connect Aseprite MCP (diivi/aseprite-mcp)
+- [ ] 👤/🤖 Connect Aseprite MCP (diivi/aseprite-mcp)
 - [ ] 🤖 Create assets/AI_CONTENT.md (record of AI content: art, audio, translated text)
 - [ ] 🤖 First assets: player, 3 enemies, 1 dungeon tileset, 10 item icons → replace placeholders
 
