@@ -141,5 +141,5 @@ yet, added to `REQUIRED_CHECKS` when CI exists (stage 4). Every change now goes 
   starts at 001 for the first game spec), merged into `develop` through a pull request.
 - Tools: `godot` (shim in `%USERPROFILE%\.local\bin`, `GODOT_BIN`), `gdlint` / `gdformat`, `specify`, `py -3.15`.
 - No `project.godot` yet.
-- The GitHub plugin synced from the claude.ai account is disabled in `.claude/settings.json`; if it still loads,
-  the owner turns it off in the claude.ai plugin settings.
+- Stage 2 is done; next: stage 3 (Spec Kit). The GitHub plugin synced from the claude.ai account was removed in the
+  claude.ai plugin settings (project settings cannot disable synced plugins).

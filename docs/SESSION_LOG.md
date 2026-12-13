@@ -63,7 +63,8 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 **Done**
 - GitHub MCP: the HTTP 400 came from the plugin synced from the claude.ai account, which sends
   `Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}` with the variable unset. Owner decision: no GitHub MCP; GitHub work goes
-  through `gh`. The plugin (`github@anthropic-plugin-directory`) is disabled in `.claude/settings.json`.
+  through `gh`. Disabling the plugin (`github@anthropic-plugin-directory`) in `.claude/settings.json` had no effect;
+  see the close-out section below.
 - Godot MCP: owner chose Coding-Solo/godot-mcp built from source, because the npm release 0.1.1 predates the fix for
   arbitrary script instantiation (merged 2026-04-16). Read `src/index.ts` and the relevant parts of
   `godot_operations.gd` (stdio only, no network, `execFile` with argument arrays); checked the lockfile (44 packages,
@@ -82,3 +83,20 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 - After the restart: check that the `godot` MCP tools are available and that the GitHub plugin no longer loads (if it
   does, the owner turns it off in the claude.ai plugin settings); tick the last stage 2 item in TODO.md.
 - Then stage 3: Spec Kit.
+
+## 2026-12-13 — Stage 2 close-out
+
+**Done**
+- PR #3 merged (Godot MCP from a pinned source build).
+- Verified inside Claude Code after a reload: the `godot` MCP server connects; `get_godot_version`, `run_project`,
+  `get_debug_output` (stdout and `push_error` with the GDScript backtrace) and `stop_project` work.
+- The GitHub plugin kept loading: `enabledPlugins` in the project settings does not override a plugin synced from the
+  claude.ai account, and "not enabled" in the claude.ai plugin page still syncs it. The owner removed it there; after
+  two more reloads the sync manifest and the local copy under `~/.claude/plugins/synced/` were gone and the HTTP 400
+  stopped. The useless `enabledPlugins` entry was removed from `.claude/settings.json`.
+
+**Status**
+- Stage 2 is done. Tool tests and the publish audit pass.
+
+**Next**
+- Stage 3: Spec Kit (`specify init`, constitution from `docs/constitution-draft.md`).

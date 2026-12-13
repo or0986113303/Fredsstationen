@@ -58,9 +58,9 @@
 - [x] 👤／🤖 Connect Godot MCP: Coding-Solo/godot-mcp built from a pinned commit (`tools/setup_godot_mcp.ps1`,
       `.mcp.json`; the npm release lacks a security fix)
 - [x] 👤 GitHub MCP server: not used; GitHub work goes through `gh` (the failure was an unset
-      `GITHUB_PERSONAL_ACCESS_TOKEN`); the plugin is disabled in `.claude/settings.json`
+      `GITHUB_PERSONAL_ACCESS_TOKEN`); the owner removed the plugin in the claude.ai plugin settings
 - [x] 🤖 Test over stdio: `run_project` on a throwaway project, `get_debug_output` shows `print` and `push_error`
-- [ ] 🤖 Test from Claude Code after a restart: the `godot` server is connected and its tools are callable; the
+- [x] 🤖 Test from Claude Code after a restart: the `godot` server is connected and its tools are callable; the
       GitHub plugin no longer loads
 
 ## Stage 3: Spec Kit
