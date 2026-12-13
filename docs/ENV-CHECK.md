@@ -108,16 +108,16 @@ claude plugin install workflows@awesome-gamedev-agent-skills
 | Godot | `godot-nodes-scenes` | Stage 4 skeleton, autoloads, small-map scenes |
 | Godot | `godot-signals-groups` | Signals and the event bus (principle 2.4) |
 | Godot | `godot-tilemap` | Specs 001 / 002 / 008 / 010 |
-| Godot | `godot-resources` | Spec 005 data layer (`.tres` in `data/`) |
+| Godot | `godot-resources` | Spec 006 data layer (`.tres` in `data/`) |
 | Godot | `godot-ui-control` | Specs 006, 013 |
 | Godot | `godot-animation` | Tweens for turn-based movement and attacks |
 | Godot | `godot-gdscript-headless-testing` | Headless tests and CI (principles 2.2, 4.3) |
 | Godot | `godot-export` | PC / Steam Deck export |
-| Concept | `game-ai`, `ai-behavior-trees-utility-ai` | Spec 004 enemy AI, A* pathfinding |
+| Concept | `game-ai`, `ai-behavior-trees-utility-ai` | Spec 005 enemy AI, A* pathfinding |
 | Concept | `procedural-gen` | Specs 007 / 008: seeded RNG, rooms and corridors, WFC, loot tables |
-| Concept | `save-systems` | Spec 012 three-layer saves |
-| Concept | `dialogue-systems` | Spec 011 dialogue |
-| Concept | `game-ui-ux` | Spec 013 |
+| Concept | `save-systems` | Spec 013 three-layer saves |
+| Concept | `dialogue-systems` | Spec 012 dialogue |
+| Concept | `game-ui-ux` | Spec 014 |
 | Concept | `create-game-assets` | Stage 6 art spec and asset QA (matches `assets/AI_CONTENT.md`) |
 | Concept | `camera-systems` | 2D camera follow |
 | Concept | `level-design` | Key / ability gating between small maps, soft-lock checks |

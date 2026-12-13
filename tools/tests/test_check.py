@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
@@ -256,7 +258,44 @@ class ChangeKindTest(CheckTestCase):
         self.assertEqual(self.hand_over(committed).returncode, 0)
 
 
-@unittest.skipUnless(subprocess.run(["sh", "-c", "exit 0"], capture_output=True).returncode == 0, "needs sh")
+def find_sh() -> str | None:
+    """sh on PATH, else the sh that ships with git (Git for Windows: bin/sh.exe or usr/bin/sh.exe above
+    `git --exec-path`). Git runs hooks with its own sh even when PATH has none, for example in PowerShell."""
+    found = shutil.which("sh")
+    if found:
+        return found
+    try:
+        exec_path = subprocess.run(["git", "--exec-path"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return None
+    if not exec_path:
+        return None
+    for parent in Path(exec_path).parents:
+        for candidate in (parent / "bin", parent / "usr" / "bin"):
+            for name in ("sh.exe", "sh"):
+                if (candidate / name).is_file():
+                    return str(candidate / name)
+    return None
+
+
+def sh_runs() -> bool:
+    sh = find_sh()
+    return sh is not None and subprocess.run([sh, "-c", "exit 0"], capture_output=True).returncode == 0
+
+
+class FindShTest(unittest.TestCase):
+    def test_finds_the_sh_of_git_without_sh_on_path(self) -> None:
+        with mock.patch.object(shutil, "which", return_value=None):
+            found = find_sh()
+        self.assertIsNotNone(found, "git is installed for these tests, so its sh must be found")
+        self.assertEqual(subprocess.run([found, "-c", "exit 3"], capture_output=True).returncode, 3)
+
+    def test_prefers_sh_on_path(self) -> None:
+        with mock.patch.object(shutil, "which", return_value="/somewhere/sh"):
+            self.assertEqual(find_sh(), "/somewhere/sh")
+
+
+@unittest.skipUnless(sh_runs(), "needs sh")
 class PreCommitHookTest(CheckTestCase):
     def setUp(self) -> None:
         super().setUp()
