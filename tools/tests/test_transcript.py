@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import transcript  # noqa: E402
-from hook_fixtures import CHINESE, ENGLISH, FakeTranscript  # noqa: E402
+from hook_fixtures import CHINESE, ENGLISH, JAPANESE, FakeTranscript  # noqa: E402
 
 
 class TranscriptTest(unittest.TestCase):
@@ -71,11 +71,31 @@ class TranscriptTest(unittest.TestCase):
         self.t.assistant_text(CHINESE)
         self.assertEqual(len(transcript.read_transcript(self.path).blocks), 1)
 
+    def test_thinking_with_kana_is_counted_but_never_returned(self) -> None:
+        self.t.assistant_thinking(JAPANESE)
+        self.t.assistant_thinking(CHINESE)
+        self.t.assistant_thinking(ENGLISH)
+        self.t.assistant_thinking(JAPANESE, sidechain=True)
+        chunk = transcript.read_transcript(self.path)
+        self.assertEqual(chunk.japanese_thinking, 1)
+        self.assertEqual(chunk.blocks, [])
+
+    def test_current_turn_japanese_thinking(self) -> None:
+        self.t.user("first")
+        self.t.assistant_thinking(JAPANESE)
+        self.t.user("second")
+        self.assertEqual(transcript.current_turn_japanese_thinking(self.path), 0)
+        self.t.assistant_thinking(JAPANESE)
+        self.t.tool_result()
+        self.t.assistant_thinking(JAPANESE)
+        self.assertEqual(transcript.current_turn_japanese_thinking(self.path), 2)
+
     def test_missing_file(self) -> None:
         missing = str(self.t.path.with_name("missing.jsonl"))
         self.assertIsNone(transcript.read_transcript(missing))
         self.assertIsNone(transcript.current_turn_start(missing))
         self.assertIsNone(transcript.current_turn_texts(missing))
+        self.assertIsNone(transcript.current_turn_japanese_thinking(missing))
 
 
 if __name__ == "__main__":

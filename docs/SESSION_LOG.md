@@ -138,3 +138,38 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
   hook with change kinds and carried parent-tree successes, the full fin_chart version; pinned Godot / GdUnit4 /
   gdtoolkit versions; assertion report; `ci/session-log`). Not taken: reporting local-only results as commit
   statuses (no local-only item yet), emulator / Chrome items, the lock file report. Stage 4 items added to TODO.md.
+
+## 2026-12-13 — Language nudge and output style
+
+**Done**
+- Every English slip of the day (three messages between tool calls, one final reply) came right after English
+  work (a skill run, a batch of English file writes); the hooks caught all four, but only after the owner saw them.
+  The owner asked whether 100 % prevention exists: no, hooks run after text is displayed and none can stop or
+  rewrite a reply (documented by claude-code-guide; `MessageDisplay` can only replace displayed text, is aimed at
+  Agent SDK apps and was not adopted).
+- Layer 1, system prompt: output style `.claude/output-styles/fredsstationen.md` (`keep-coding-instructions: true`,
+  so the default engineering instructions stay), selected by `outputStyle` in `.claude/settings.json`.
+- Layer 2, timing: `tools/reply_language.py --hook post-tool` adds a one-line nudge (`additionalContext`) after
+  `Skill`, `Write`, `Edit` and `NotebookEdit` when nothing is reported; English text is still reported first. Four
+  tests added (81 pass); seen working live in this session right after the change.
+- Layer 3, after the fact: the existing PostToolUse and Stop checks, unchanged.
+- Memory `reply-language-self-check` records the trigger.
+- Japanese thinking: one visible thinking block drifted into Japanese, which no hook read. Owner decision "A+B":
+  (A) the output style also requires visible thinking in Traditional Chinese; (B) `tools/transcript.py` counts
+  non-sidechain thinking blocks with kana (`has_kana`, `TranscriptChunk.japanese_thinking`,
+  `current_turn_japanese_thinking`) and never returns their text; `PostToolUse` (per step) and `Stop` (per turn)
+  report the count only. Tests check that the reason never contains the thinking text or any kana.
+- Pre-existing CJK in repository files fixed: the samples in `tools/tests/hook_fixtures.py` are now `\u` escapes;
+  full-width slash and space in `TODO.md` replaced by ASCII.
+- `MessageDisplay` experiment (probe hook in `.claude/settings.local.json`, not committed): in VS Code the hook fired
+  once per message (index 0, final) but only for some messages; whether `displayContent` replaced the text was not
+  confirmed. Not adopted.
+
+**Status**
+- On branch `setup-language-nudge`; tool tests (90) and the publish audit pass. The output style takes effect after
+  a reload.
+
+**Next**
+- After the reload: check that the output style is active (`/` → Output styles shows Fredsstationen).
+- Remove the `MessageDisplay` probe hook from `.claude/settings.local.json`.
+- Stage 4: Godot project skeleton and the checks of the constitution section "Checks".

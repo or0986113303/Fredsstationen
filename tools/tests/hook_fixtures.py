@@ -11,11 +11,11 @@ from pathlib import Path
 from typing import Any
 
 # "This is a Chinese reply, the tests passed."
-CHINESE = "這是中文回覆，測試都通過了。"
+CHINESE = "\u9019\u662f\u4e2d\u6587\u56de\u8986\uff0c\u6e2c\u8a66\u90fd\u901a\u904e\u4e86\u3002"
 # "Chinese"
-TWO_HAN = "中文"
+TWO_HAN = "\u4e2d\u6587"
 # Japanese with kanji and kana: "The real device test passed."
-JAPANESE = "実機テストは通過しました。"
+JAPANESE = "\u5b9f\u6a5f\u30c6\u30b9\u30c8\u306f\u901a\u904e\u3057\u307e\u3057\u305f\u3002"
 ENGLISH = "The tests passed and the build is ready for the next step of the plan."
 SHORT_ENGLISH = "Done here."
 
@@ -72,6 +72,17 @@ class FakeTranscript:
                     "role": "assistant",
                     "content": [{"type": "tool_use", "id": f"tool-{self._count}", "name": name, "input": tool_input}],
                 },
+            }
+        )
+
+    def assistant_thinking(self, text: str, sidechain: bool = False) -> None:
+        """A thinking block; the readers only count kana in it and never return its text."""
+        self._append(
+            {
+                "type": "assistant",
+                "uuid": self._uuid(),
+                "isSidechain": sidechain,
+                "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": text}]},
             }
         )
 

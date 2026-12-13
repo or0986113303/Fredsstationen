@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import reply_language as rl  # noqa: E402
+from transcript import has_kana  # noqa: E402
 from hook_fixtures import CHINESE, ENGLISH, JAPANESE, SHORT_ENGLISH, TWO_HAN, FakeTranscript  # noqa: E402
 
 R = rl.Reason
@@ -157,10 +158,41 @@ class PostToolTest(unittest.TestCase):
         self.t.cleanup()
         self._tmp.cleanup()
 
-    def run_hook(self) -> dict | None:
-        stdin = json.dumps({"session_id": "s1", "transcript_path": str(self.t.path)})
+    def run_hook(self, tool_name: str = "Bash") -> dict | None:
+        stdin = json.dumps({"session_id": "s1", "transcript_path": str(self.t.path), "tool_name": tool_name})
         output = rl.post_tool_output(stdin, self.state_dir)
         return None if output is None else json.loads(output)
+
+    def test_skill_and_file_tools_get_the_language_nudge(self) -> None:
+        self.t.user("go")
+        self.t.assistant_text(CHINESE)
+        for tool in ("Skill", "Write", "Edit"):
+            with self.subTest(tool=tool):
+                result = self.run_hook(tool)
+                self.assertNotIn("decision", result)
+                context = result["hookSpecificOutput"]
+                self.assertEqual(context["hookEventName"], "PostToolUse")
+                self.assertIn("Traditional Chinese", context["additionalContext"])
+
+    def test_other_tools_get_no_nudge(self) -> None:
+        self.t.user("go")
+        self.t.assistant_text(CHINESE)
+        for tool in ("Bash", "Read", "Grep"):
+            with self.subTest(tool=tool):
+                self.assertIsNone(self.run_hook(tool))
+
+    def test_english_message_is_reported_before_the_nudge(self) -> None:
+        self.t.user("go")
+        self.t.assistant_text(ENGLISH)
+        result = self.run_hook("Write")
+        self.assertEqual(result["decision"], "block")
+        self.assertIn(ENGLISH[:40], result["reason"])
+
+    def test_nudge_without_a_readable_transcript(self) -> None:
+        stdin = json.dumps({"session_id": "s1", "transcript_path": str(self.t.path.with_name("none.jsonl")),
+                            "tool_name": "Skill"})
+        result = json.loads(rl.post_tool_output(stdin, self.state_dir))
+        self.assertIn("Traditional Chinese", result["hookSpecificOutput"]["additionalContext"])
 
     def test_english_message_between_tool_calls_is_reported_once(self) -> None:
         self.t.user("go")
@@ -196,6 +228,39 @@ class PostToolTest(unittest.TestCase):
     def test_missing_transcript_passes(self) -> None:
         stdin = json.dumps({"session_id": "s1", "transcript_path": str(self.t.path.with_name("none.jsonl"))})
         self.assertIsNone(rl.post_tool_output(stdin, self.state_dir))
+
+    def test_japanese_thinking_is_counted_once_and_never_quoted(self) -> None:
+        self.t.user("go")
+        self.t.assistant_thinking(JAPANESE)
+        self.t.assistant_thinking(JAPANESE)
+        self.t.assistant_text(CHINESE)
+        result = self.run_hook()
+        self.assertEqual(result["decision"], "block")
+        self.assertIn("2 thinking block(s)", result["reason"])
+        self.assertNotIn(JAPANESE, result["reason"])
+        self.assertFalse(has_kana(result["reason"]))
+        self.assertIsNone(self.run_hook())
+
+    def test_chinese_and_english_thinking_pass(self) -> None:
+        self.t.user("go")
+        self.t.assistant_thinking(CHINESE)
+        self.t.assistant_thinking(ENGLISH)
+        self.t.assistant_text(CHINESE)
+        self.assertIsNone(self.run_hook())
+
+    def test_english_message_and_japanese_thinking_are_reported_together(self) -> None:
+        self.t.user("go")
+        self.t.assistant_thinking(JAPANESE)
+        self.t.assistant_text(ENGLISH)
+        reason = self.run_hook()["reason"]
+        self.assertIn(ENGLISH[:40], reason)
+        self.assertIn("1 thinking block(s)", reason)
+        self.assertNotIn(JAPANESE, reason)
+
+    def test_sidechain_thinking_is_not_checked(self) -> None:
+        self.t.user("go")
+        self.t.assistant_thinking(JAPANESE, sidechain=True)
+        self.assertIsNone(self.run_hook())
 
 
 class StopTest(unittest.TestCase):
@@ -245,6 +310,30 @@ class StopTest(unittest.TestCase):
     def test_without_transcript_judges_final_reply(self) -> None:
         self.assertIsNotNone(self.stop(ENGLISH, transcript=False))
         self.assertIsNone(self.stop(CHINESE, transcript=False))
+
+    def test_japanese_thinking_in_turn_is_sent_back_without_quotes(self) -> None:
+        self.t.user("go")
+        self.t.assistant_thinking(JAPANESE)
+        self.t.assistant_text(CHINESE)
+        reason = self.stop(CHINESE)["reason"]
+        self.assertIn("1 thinking block(s)", reason)
+        self.assertNotIn(JAPANESE, reason)
+        self.assertFalse(has_kana(reason))
+
+    def test_japanese_thinking_in_an_earlier_turn_passes(self) -> None:
+        self.t.user("old")
+        self.t.assistant_thinking(JAPANESE)
+        self.t.user("new")
+        self.t.assistant_text(CHINESE)
+        self.assertIsNone(self.stop(CHINESE))
+
+    def test_english_reply_and_japanese_thinking_are_sent_back_together(self) -> None:
+        self.t.user("go")
+        self.t.assistant_thinking(JAPANESE)
+        self.t.assistant_text(ENGLISH)
+        reason = self.stop(ENGLISH)["reason"]
+        self.assertIn(rl.SEND_BACK_REASON, reason)
+        self.assertIn("1 thinking block(s)", reason)
 
     def test_invalid_input_passes(self) -> None:
         self.assertIsNone(rl.stop_hook_output("not json"))
