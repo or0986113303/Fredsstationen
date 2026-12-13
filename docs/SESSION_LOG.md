@@ -270,8 +270,12 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 - 10 tests added (`test_ci.py`; 142 pass), no network: a local zip stands in for the Godot download.
 
 **Status**
-- On branch `setup-ci`; `py -3.15 tools/check.py` passes locally. The workflows run for the first time on this pull
-  request; branch protection is applied (`--apply`) only after they are green and the owner agrees.
+- On branch `setup-ci`; `py -3.15 tools/check.py` passes locally. First run on GitHub: every job green except
+  `ci/tool-tests`: the hook tests copied the pre-commit hook without the executable bit, which Git on Linux skips
+  (Windows does not look at it); fixed in the test, then all 8 `ci/*` checks green. The repository's own hooks are
+  `100755`.
+- Owner decision: merge and apply the required checks to `develop` and `main` (`tools/github_protection.py --apply`,
+  then `--check`) right after the merge.
 
 **Next**
 - Stage 4 batch 5: Godot State Charts and VS Code debugging.
