@@ -1,5 +1,8 @@
 # Fredsstationen Project Principles (Constitution Draft)
 
+> **Superseded** on 2026-12-13 by the constitution 1.0.0 in `.specify/memory/constitution.md`, generated from this
+> draft with `/speckit-constitution`. Kept for history; change the constitution, not this file.
+
 > Purpose: the Spec Kit constitution. After `specify init --here`, move this content to
 > `.specify/memory/constitution.md`, or let the AI agent generate the official version from it with
 > `/speckit-constitution`.

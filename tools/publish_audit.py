@@ -3,7 +3,8 @@
 Scans what must not become public:
   - private key headers, GitHub / AWS / Slack / OpenAI-style tokens, and password / secret /
     token / api key assignments with a literal value (only the first 4 characters are shown);
-  - e-mail addresses in file content that are not GitHub noreply or example addresses;
+  - e-mail addresses in file content that are not GitHub noreply or example addresses (the GitHub
+    SSH login git@github.com is accepted in content);
   - files named .env, .env.*, *.jks, *.keystore, *.pem, *.p12, key.properties,
     google-services.json, credentials.json;
   - author and committer addresses that are not GitHub noreply addresses (history modes only);
@@ -55,6 +56,9 @@ ALLOWED_EMAIL_SUFFIXES = (
 ALLOWED_EMAILS = {
     "noreply@anthropic.com",  # Co-Authored-By trailer address of Claude
     "noreply@github.com",
+    # The fixed login of GitHub SSH remotes (git@github.com:owner/repo.git), not a person; it appears in
+    # Spec Kit's git extension documents (owner decision, 2026-12-13). Content only, never as a commit address.
+    "git@github.com",
 }
 
 # Author / committer addresses accepted besides personal GitHub noreply addresses: GitHub's own

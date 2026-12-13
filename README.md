@@ -33,7 +33,8 @@ The full list of tools, plugins, AI agents and MCP servers is in [docs/TOOLS.md]
 | [docs/TOOLS.md](docs/TOOLS.md) | Tools, AI agents, MCP servers, costs |
 | [docs/ENV-CHECK.md](docs/ENV-CHECK.md) | Development environment check results and the recommended AI agent skills |
 | [docs/DEV-CONFIG-PORT.md](docs/DEV-CONFIG-PORT.md) | Porting the development setup from fin_chart, Windows alternatives, English-only rule, translation workflow |
-| [docs/constitution-draft.md](docs/constitution-draft.md) | Draft project principles for Spec Kit (moved to `.specify/memory/constitution.md` after `specify init`) |
+| [.specify/memory/constitution.md](.specify/memory/constitution.md) | Project principles (Spec Kit constitution) |
+| [docs/constitution-draft.md](docs/constitution-draft.md) | Draft the constitution was generated from (kept for history) |
 | [docs/SESSION_LOG.md](docs/SESSION_LOG.md) | Handoff notes between work sessions |
 
 ## Licence

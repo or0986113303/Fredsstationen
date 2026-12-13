@@ -66,17 +66,29 @@
 ## Stage 3: Spec Kit
 
 - [x] 👤 Install `specify-cli` 1.5.0 (done in stage 1)
-- [ ] 👤 Run `specify init --here` in the project root and choose the AI agent
-- [ ] 🤖 Merge fin_chart's override templates (`.specify/templates/overrides/`: Design Delta, dual design documents) into the 1.5.0 built-ins by hand
-- [ ] 🤖 Generate the official constitution from docs/constitution-draft.md with `/speckit-constitution`
-- [ ] 👤 Review and confirm the constitution
+- [x] 🤖 `specify init --here --integration claude --script py --extension git` (Claude Code, Python scripts, git
+      extension with the auto-commit hooks disabled)
+- [x] 🤖 Port fin_chart's override templates to Godot (`.specify/templates/overrides/`: plan with Design Delta, tasks,
+      legacy-design, format-comparison); the 1.5.0 built-ins equal fin_chart's 1.4.3 ones, so no upstream merge
+- [x] 👤 Dual Design Documents adopted permanently (2026-12-13)
+- [x] 🤖 Generate the official constitution 1.0.0 from docs/constitution-draft.md with `/speckit-constitution`
+- [x] 👤 Review and confirm the constitution (1.0.0, 2026-12-13)
 
 ## Stage 4: Godot project skeleton
 
 - [ ] 🤖 Create the Godot project (project.godot) and the directory layout of the README
 - [ ] 🤖 i18n setup: `translations/` (key-based CSV, glossary, `drafts/`), fallback locale `zh_TW`, a freely licensed CJK pixel font (licence recorded)
 - [ ] 🤖 Install GdUnit4 and write a first example test
-- [ ] 🤖 GitHub Actions: GdUnit4 tests + gdlint
+- [ ] 🤖 Checks as in the constitution section "Checks" (ported from fin_chart's `check.sh` / `check_items.sh`):
+      one item list under `tools/`, a check command with `--only <item>` / `--list`, logs in
+      `.dev/logs/<item>-latest.log`, results recorded per tree
+- [ ] 🤖 Pre-commit hook runs the check with change kinds (documents = `.md`, code = the rest) and carries the
+      parent tree's recorded successes for unaffected items, only for identical content
+- [ ] 🤖 Pinned versions (Godot, GdUnit4, gdtoolkit) with a local version item
+- [ ] 🤖 Assertion report (changed / removed assertions and added skips since `develop`; report only)
+- [ ] 🤖 GitHub Actions: one job `ci/<item>` per item running `--only <item>` (actions pinned by SHA, read-only
+      permissions, logs as artifacts) and `ci/session-log` for pull requests into `develop`; required checks in
+      `tools/github_protection.py` derived from the item list
 - [ ] 🤖 Post-edit hook for `.gd` files: `gdformat` + `gdlint`, blocking on errors (replaces fin_chart's Dart analyzer hook)
 - [ ] 🤖 Git hooks: pre-commit runs gdlint, gdformat `--check`, GdUnit4 headless tests
 - [ ] 🤖 Language check for repository files (CJK in `.gd` / `.tscn` / `.tres` / `.md` / `.json` / `.cfg`; `translations/` is the only exception), part of the checks and CI

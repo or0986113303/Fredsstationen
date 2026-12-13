@@ -3,14 +3,15 @@
 A pixel-art, open-world, fully turn-based RPG / roguelike / survival-building game (Godot 4.7.x, GDScript).
 Development environment: native Windows + VS Code + Claude Code (VS Code extension).
 
-The principles are in [docs/constitution-draft.md](docs/constitution-draft.md) (moved to
-`.specify/memory/constitution.md` once Spec Kit is initialized). This file holds the operational rules.
+The principles are in the constitution, [.specify/memory/constitution.md](.specify/memory/constitution.md)
+(generated from [docs/constitution-draft.md](docs/constitution-draft.md), which is kept for history). This file holds
+the operational rules.
 
 ## Read first
 
 - [README.md](README.md): game design, technology, planned directory layout
 - [TODO.md](TODO.md): development stages and current progress
-- [docs/constitution-draft.md](docs/constitution-draft.md): project principles
+- [.specify/memory/constitution.md](.specify/memory/constitution.md): project principles (Spec Kit constitution)
 - [docs/DEV-CONFIG-PORT.md](docs/DEV-CONFIG-PORT.md): what is ported from fin_chart, Windows alternatives, English-only
   rule, translation workflow
 - [docs/ENV-CHECK.md](docs/ENV-CHECK.md): environment check results, Windows install list, gamedev skills
@@ -84,15 +85,33 @@ sub-agent lines are never read.
 
 ## Development Workflow
 
-Until Spec Kit, the checks and the hooks exist (TODO stages 1–4), work directly and keep the documents up to date.
-From then on:
+Spec Kit exists since stage 3 (2026-12-13). Until the checks and the Godot project skeleton exist (TODO stage 4),
+setup work is done directly on `setup-<slug>` branches and keeps the documents up to date. From then on:
 
 1. Every change goes through the Spec Kit skills (`/speckit-specify` → `/speckit-plan` → `/speckit-tasks` →
    `/speckit-analyze` → `/speckit-implement`), bug fixes included; name the next skill at every step.
-2. Summarize the design to the owner and wait for confirmation before implementing.
-3. Tests first for `scripts/core/`; run the checks after every change and read the logs on failure before changing code.
-4. Never weaken checks to pass (constitution 4.4). After three rounds on the same problem, stop and report what was
+2. Before `/speckit-specify`: `git switch develop` and `git pull --ff-only`; the git extension creates the
+   `NNN-slug` branch from the current `HEAD`.
+3. Every plan has a Design Delta; every feature directory has `legacy-design.md` and `format-comparison.md`
+   (constitution "Dual Design Documents"). The overrides in `.specify/templates/overrides/` define them.
+4. Summarize the design to the owner and wait for confirmation before implementing.
+5. Tests first for `scripts/core/`; run the checks after every phase and read the logs on failure before changing
+   code.
+6. Never weaken checks to pass (Constitution III). After three rounds on the same problem, stop and report what was
    tried.
+
+Spec Kit setup: `specify init --here --integration claude --script py --extension git` (1.5.0; the skills call
+`python`, which is `C:\Python315`). The git extension's auto-commit hooks are disabled in `.specify/extensions.yml`
+(commits only when the owner asks); only the branch creation before `/speckit-specify` runs.
+
+## Checks
+
+The rules are in the constitution section "Checks" (one item list, the same command locally and on GitHub, every
+commit checked with change kinds and carried successes, pinned tool versions, assertion report, `ci/session-log`);
+stage 4 implements them. "The checks listed in CLAUDE.md" (constitution, tasks template) are, until then:
+
+- `py -3.15 -m unittest discover -s tools/tests`
+- `py -3.15 tools/publish_audit.py --worktree`
 
 ## Git Branches
 
@@ -137,9 +156,12 @@ yet, added to `REQUIRED_CHECKS` when CI exists (stage 4). Every change now goes 
   `tools/setup_git.ps1` and `tools/publish_audit.py` with the git hooks are in place; dev setup batch 2 (language and
   session hooks in Python) is active; `develop` and `main` are protected. Stage 1 is done. Stage 2 (2026-12-13): Godot MCP set up
   (`.mcp.json`, `tools/setup_godot_mcp.ps1`); GitHub MCP not used (owner decision; `gh` instead).
-- Until Spec Kit exists (stage 3), setup work uses branches named `setup-<slug>` (no number, so Spec Kit's numbering
-  starts at 001 for the first game spec), merged into `develop` through a pull request.
+- Setup work (until stage 4 is done) uses branches named `setup-<slug>` (no number, so Spec Kit's numbering starts
+  at 001 for the first game spec), merged into `develop` through a pull request.
 - Tools: `godot` (shim in `%USERPROFILE%\.local\bin`, `GODOT_BIN`), `gdlint` / `gdformat`, `specify`, `py -3.15`.
 - No `project.godot` yet.
-- Stage 2 is done; next: stage 3 (Spec Kit). The GitHub plugin synced from the claude.ai account was removed in the
-  claude.ai plugin settings (project settings cannot disable synced plugins).
+- Stage 2 is done. The GitHub plugin synced from the claude.ai account was removed in the claude.ai plugin settings
+  (project settings cannot disable synced plugins).
+- Stage 3 (2026-12-13): Spec Kit 1.5.0 initialized with the git extension; constitution 1.0.0 generated from the
+  draft and confirmed by the owner; fin_chart's overrides ported to Godot; Dual Design Documents adopted permanently.
+  Next: stage 4 (Godot project skeleton, GdUnit4, CI).
