@@ -203,3 +203,7 @@ change goes through a pull request.
 - Stage 3 (2026-12-13): Spec Kit 1.5.0 initialized with the git extension; constitution 1.0.0 generated from the
   draft and confirmed by the owner; fin_chart's overrides ported to Godot; Dual Design Documents adopted permanently.
   Next: stage 4 (Godot project skeleton, GdUnit4, CI).
+- Stage 4 (2026-12-13), five batches: project skeleton and translations; the check framework (`tools/check.py`);
+  GdUnit4, gdlint, gdformat and the `.gd` post-edit hook; GitHub Actions with required checks on `develop` and
+  `main`; Godot State Charts and the VS Code launch configurations (`.vscode/launch.json`). Running and debugging
+  from VS Code needs `godotTools.editorPath.godot4` in the owner's user settings (not in the repository).

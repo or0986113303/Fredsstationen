@@ -34,7 +34,7 @@
 |---|---|---|
 | Open world (joined small maps) | LDtk + LDtk Importer | LDtk is designed around "a World made of many Levels"; the Importer imports .ldtk files as Godot scenes. ⚠ The Asset Library lists Godot 4.3; test on 4.7 before adopting |
 | Fully turn-based | Built-in TileMapLayer + AStarGrid2D | Grid maps, pathfinding |
-| Turn / state flow | Godot State Charts | Player turn, enemy turn, animating, in event |
+| Turn / state flow | Godot State Charts v0.22.5 (`addons/godot_state_charts/`, MIT, enabled) | Player turn, enemy turn, animating, in event |
 | Enemy AI | LimboAI | Behavior trees + state machines |
 | Dialogue / story | Dialogic or Dialogue Manager | Main and side quest dialogue branches; chosen in Spec 011 by key-based translation support |
 | RPG data | Pandora | Items, spells, monsters, quests, NPCs |

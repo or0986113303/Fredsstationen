@@ -74,7 +74,7 @@
 - [x] 🤖 Generate the official constitution 1.0.0 from docs/constitution-draft.md with `/speckit-constitution`
 - [x] 👤 Review and confirm the constitution (1.0.0, 2026-12-13)
 
-## Stage 4: Godot project skeleton
+## Stage 4: Godot project skeleton (done)
 
 - [x] 🤖 Create the Godot project (project.godot) and the directory layout of the README (2026-12-13)
 - [x] 🤖 i18n setup: `translations/` (key-based CSV with `_source_hash`, glossary, `drafts/`), fallback locale `zh_TW` (2026-12-13); the pixel font is an open decision
@@ -93,8 +93,8 @@
 - [x] 🤖 Git hooks: pre-commit runs gdlint, gdformat `--check`, GdUnit4 headless tests (2026-12-13, check items)
 - [x] 🤖 Language check for repository files (CJK in every text file; `translations/` is the only exception), part of the checks and CI (2026-12-13, `tools/check_language.py`)
   - Also checks the translation files: Chinese changed but English not updated (hash comparison), missing English, keys used in code but missing in the CSV
-- [ ] 🤖 Install Godot State Charts
-- [ ] 👤 Confirm the project can be run and debugged from VS Code
+- [x] 🤖 Install Godot State Charts (2026-12-13, v0.22.5 in `addons/godot_state_charts/`, smoke test `tests/smoke/state_charts_test.gd`)
+- [x] 👤 Confirm the project can be run and debugged from VS Code (2026-12-13, confirmed by the owner)
 
 ## Stage 5: Specs (each spec = specify → plan → tasks → implement → demo)
 
