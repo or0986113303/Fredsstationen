@@ -2,3 +2,6 @@ keys,zh_TW,en,_source_hash
 ui.common.ok,確定,OK,20db9f87b860
 ui.common.cancel,取消,Cancel,2cd0f3be8738
 ui.common.loading,載入中…,Loading…,1145661d74ca
+ui.hud.turn,回合：{turn},Turn: {turn},1fa50e9a3238
+ui.demo.keys,方向鍵/WASD 移動　空白鍵/句號 等待　R 重來,Arrows/WASD: move   Space/period: wait   R: restart,3f5f618bfa52
+ui.demo.map_error,地圖資料有誤，請查看輸出紀錄。,The map data is invalid; see the output log.,bc7d4945923c

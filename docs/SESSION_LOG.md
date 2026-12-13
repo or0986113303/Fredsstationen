@@ -299,3 +299,34 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 
 **Next**
 - Stage 5: the first game spec through Spec Kit (`/speckit-specify` from an up-to-date `develop`).
+
+## 2026-12-13 — Stage 5: Spec 001 grid map and turn-based movement
+
+**Done**
+- The first spec through every Spec Kit step: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`,
+  `/speckit-analyze` (three rounds; the first found two untested input edge cases, a late-tested `reset()` and
+  count mismatches, all fixed), `/speckit-implement`. Documents in `specs/001-grid-turn-movement/` with both design
+  formats; `specs/architecture.md` created.
+- Owner decision: player and NPC field of view become their own Spec 004; Spec 004-013 renumbered to 005-014 in
+  `TODO.md`, `docs/` and the Spec 001 documents.
+- Rules in `scripts/core/`: `MapLayoutResource`, `MapLayout`, `MapLayoutParser`, `MapLayoutParseResult` (own file:
+  one `class_name` per file), `GameState`, `EnemyStep`, `TurnEngine`. Demo `scenes/demo/grid_demo.tscn` with
+  `GridDemo` and `MapView` is the main scene (`scenes/main.tscn` removed); map `data/maps/demo_map.tres` (24 x 14,
+  four enemies); six input actions; translation keys `ui.hud.turn`, `ui.demo.keys`, `ui.demo.map_error`.
+- Tests first for every phase: 58 new GdUnit4 tests (62 in all) in `tests/core/`, `tests/data/`, `tests/scenes/`,
+  including the input path (one action per frame, echo ignored, held-key repeat timing) and a 200-action seeded
+  replay with the invariant checked after every turn.
+- Owner request: `tools/tests/test_check.py` finds git's own `sh` when PATH has none, so `tools/check.py` passes
+  in PowerShell too (before, `tool-tests` failed to import there); the pre-commit hook tests run in both shells.
+
+**Status**
+- On branch `001-grid-turn-movement`, nothing committed yet; `py -3.15 tools/check.py` passes in PowerShell and in
+  Git Bash. The assertion report shows "1 added skip": the rewritten `skipUnless` line of the hook tests, whose
+  condition now skips less often.
+- The owner played US1 and US2 from VS Code. Playtest finding: enemies stop behind walls when both steps toward the
+  player are blocked; expected by the Spec 001 rule, pathfinding added to Spec 005 in `TODO.md`. Wait and restart
+  (US3) still to be tried in the window.
+
+**Next**
+- Owner playtest of wait (Space / period) and restart (R); then commit, push and a pull request into `develop`.
+- Next spec: Spec 002 joined maps and switching (`/speckit-specify` from an up-to-date `develop`).

@@ -6,3 +6,4 @@ translation workflow in `CLAUDE.md`. One row per batch; "Editing" says how much 
 | Date | Tool | Content | Editing |
 |---|---|---|---|
 | 2026-12-13 | Claude Code (Claude Opus 5.5) | `translations/strings.csv`: sample keys `ui.common.ok`, `ui.common.cancel`, `ui.common.loading` (both `zh_TW` and `en`), placeholders of the project skeleton | None |
+| 2026-12-13 | Claude Code (Claude Opus 5.5) | `translations/strings.csv`: `ui.hud.turn`, `ui.demo.keys`, `ui.demo.map_error` (both `zh_TW` and `en`), Spec 001 demo HUD | None |

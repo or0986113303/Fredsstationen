@@ -36,7 +36,7 @@
 | Fully turn-based | Built-in TileMapLayer + AStarGrid2D | Grid maps, pathfinding |
 | Turn / state flow | Godot State Charts v0.22.5 (`addons/godot_state_charts/`, MIT, enabled) | Player turn, enemy turn, animating, in event |
 | Enemy AI | LimboAI | Behavior trees + state machines |
-| Dialogue / story | Dialogic or Dialogue Manager | Main and side quest dialogue branches; chosen in Spec 011 by key-based translation support |
+| Dialogue / story | Dialogic or Dialogue Manager | Main and side quest dialogue branches; chosen in Spec 012 by key-based translation support |
 | RPG data | Pandora | Items, spells, monsters, quests, NPCs |
 | Roguelike map generation | Gaea 1.x (stable) | 2.0 is still in early development; not for the real project yet |
 | | WFC solver (godot-constraint-solving) | Wave function collapse dungeon generation |

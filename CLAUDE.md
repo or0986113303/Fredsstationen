@@ -17,6 +17,8 @@ the operational rules.
 - [docs/ENV-CHECK.md](docs/ENV-CHECK.md): environment check results, Windows install list, gamedev skills
 - [docs/TOOLS.md](docs/TOOLS.md): tools, plugins, MCP servers
 - [docs/SESSION_LOG.md](docs/SESSION_LOG.md): the last section says where the previous session stopped
+- [specs/architecture.md](specs/architecture.md): the current design of `develop` (layers, turn engine, data formats,
+  scenes); every plan's Design Delta compares against it
 
 ## Response Language
 
@@ -207,3 +209,6 @@ change goes through a pull request.
   GdUnit4, gdlint, gdformat and the `.gd` post-edit hook; GitHub Actions with required checks on `develop` and
   `main`; Godot State Charts and the VS Code launch configurations (`.vscode/launch.json`). Running and debugging
   from VS Code needs `godotTools.editorPath.godot4` in the owner's user settings (not in the repository).
+- Stage 5 (2026-12-13): Spec 001 grid map and turn-based movement, the first spec through every Spec Kit step; the
+  main scene is the demo `scenes/demo/grid_demo.tscn`. Player and NPC field of view is its own Spec 004 (owner
+  decision); later specs were renumbered by one.
