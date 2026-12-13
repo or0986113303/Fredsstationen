@@ -55,9 +55,13 @@
 ## Stage 2: AI agent and MCP
 
 - [x] 👤 Choose the AI agent: Claude Code (VS Code extension)
-- [ ] 👤／🤖 Connect Godot MCP (Coding-Solo/godot-mcp or godot-mcp-enhanced)
-- [ ] 👤／🤖 Connect the GitHub MCP server (currently fails: badly formatted Authorization header)
-- [ ] 🤖 Test: let the AI run the project through MCP and read the debug output
+- [x] 👤／🤖 Connect Godot MCP: Coding-Solo/godot-mcp built from a pinned commit (`tools/setup_godot_mcp.ps1`,
+      `.mcp.json`; the npm release lacks a security fix)
+- [x] 👤 GitHub MCP server: not used; GitHub work goes through `gh` (the failure was an unset
+      `GITHUB_PERSONAL_ACCESS_TOKEN`); the plugin is disabled in `.claude/settings.json`
+- [x] 🤖 Test over stdio: `run_project` on a throwaway project, `get_debug_output` shows `print` and `push_error`
+- [ ] 🤖 Test from Claude Code after a restart: the `godot` server is connected and its tools are callable; the
+      GitHub plugin no longer loads
 
 ## Stage 3: Spec Kit
 

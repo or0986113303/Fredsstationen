@@ -51,6 +51,10 @@ Python tools use the standard library only and run with `py -3.15`.
 | Count language verdicts over session transcripts (counts and ids only, never text) | `py -3.15 tools/reply_language.py --calibrate <transcript.jsonl>...` |
 | Show where the previous session stopped | `py -3.15 tools/session_hooks.py show` |
 | Branch protection of `develop` and `main` (show, apply, compare); required checks are listed in `REQUIRED_CHECKS` | `py -3.15 tools/github_protection.py [--show]`, `--apply`, `--check` |
+| Build the Godot MCP server from its pinned commit (outside the repository); run once per machine and after moving the pin | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup_godot_mcp.ps1` |
+
+MCP servers (`.mcp.json`): `godot` (Coding-Solo/godot-mcp, built from source; see `docs/TOOLS.md` section 4). Its tools
+take an absolute `projectPath`. There is no GitHub MCP server: GitHub work goes through `gh` (`gh pr`, not `gh api`).
 
 Git hooks (`tools/githooks/`, enabled by `tools/setup_git.ps1`):
 - `pre-commit`: publish audit of the working tree; a finding cancels the commit.
@@ -131,10 +135,11 @@ yet, added to `REQUIRED_CHECKS` when CI exists (stage 4). Every change now goes 
 - Stage 0.5 is done; stage 1 is mostly done (Godot 4.7.2, uv, gh, specify-cli, gdtoolkit, VS Code extensions,
   Node LTS, `gh auth login`, `git init`, the empty public GitHub repository). Godot's external editor points to VS Code.
   `tools/setup_git.ps1` and `tools/publish_audit.py` with the git hooks are in place; dev setup batch 2 (language and
-  session hooks in Python) is active; `develop` and `main` are protected. Stage 1 is done; next: stage 2 (Godot MCP,
-  GitHub MCP).
+  session hooks in Python) is active; `develop` and `main` are protected. Stage 1 is done. Stage 2 (2026-12-13): Godot MCP set up
+  (`.mcp.json`, `tools/setup_godot_mcp.ps1`); GitHub MCP not used (owner decision; `gh` instead).
 - Until Spec Kit exists (stage 3), setup work uses branches named `setup-<slug>` (no number, so Spec Kit's numbering
   starts at 001 for the first game spec), merged into `develop` through a pull request.
 - Tools: `godot` (shim in `%USERPROFILE%\.local\bin`, `GODOT_BIN`), `gdlint` / `gdformat`, `specify`, `py -3.15`.
 - No `project.godot` yet.
-- GitHub MCP fails to connect (badly formatted Authorization header); re-authenticate in stage 2.
+- The GitHub plugin synced from the claude.ai account is disabled in `.claude/settings.json`; if it still loads,
+  the owner turns it off in the claude.ai plugin settings.

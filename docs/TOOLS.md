@@ -72,11 +72,20 @@
 
 > The paid godot-mcp-pro (about $15, closed source) is not needed; the two free ones above are enough.
 
-Installation example (Claude Code):
+### In use (stage 2, 2026-12-13)
 
-```bash
-claude mcp add godot -- npx @coding-solo/godot-mcp
-```
+- **Godot MCP: Coding-Solo/godot-mcp, built from source.** The npm release 0.1.1 (2026-02-03) predates the fix for
+  arbitrary script instantiation through `add_node` / `create_scene` (merged 2026-04-16), so
+  `tools/setup_godot_mcp.ps1` clones the repository to `%USERPROFILE%\.local\share\godot-mcp`, checks out a pinned,
+  reviewed commit, installs from the lockfile with `npm ci --ignore-scripts` and builds. The project's `.mcp.json`
+  starts the build with `GODOT_PATH` = `GODOT_BIN` (the console executable; Node's `execFile` cannot run the
+  `godot.cmd` shim). Review notes: stdio only, no network calls, Godot started through `execFile` with argument
+  arrays; `npm audit` reports advisories in the MCP SDK's HTTP transports, `axios` (never imported) and `zod`, none
+  reachable over stdio. Before moving the pin, read the diff of `src/index.ts` and `src/scripts/godot_operations.gd`.
+- **GitHub MCP: not used.** The plugin synced from the claude.ai account sends `Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}`,
+  which is not set, hence the "badly formatted Authorization header". Owner decision: GitHub work goes through the
+  `gh` CLI (already signed in); the plugin is disabled in `.claude/settings.json` (`enabledPlugins`).
+- godot-mcp-enhanced was not chosen: one maintainer, and it runs dynamic GDScript by design.
 
 ---
 
