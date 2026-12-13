@@ -65,7 +65,10 @@ Tools installed in WSL (uv, gh, specify, Claude Code, git settings) do **not** c
 - [ ] (Optional, owner) turn off the `python.exe` / `python3.exe` App Execution Aliases
 - [x] VS Code extensions: godot-tools 2.7.1, GitLens 19.7.0, GitHub Pull Requests 0.186.0; Copilot Chat is built into
       VS Code 1.150
-- [ ] Godot MCP, GitHub MCP (re-authenticate) — TODO stage 2
+- [x] Godot MCP: Coding-Solo/godot-mcp built from a pinned commit by `tools/setup_godot_mcp.ps1`, started by
+      `.mcp.json` (stage 2, 2026-12-13; details in `docs/TOOLS.md` section 4)
+- [x] GitHub MCP: not used (owner decision 2026-12-13); the cause of the HTTP 400 was the unset
+      `GITHUB_PERSONAL_ACCESS_TOKEN`; GitHub work goes through `gh`
 - [x] Claude Code (VS Code extension) and gamedev skills
 - [x] `git init` (branch `develop`), repository-local noreply `user.email` (same value as fin_chart's)
 

@@ -15,6 +15,10 @@
       "Bash(git log:*)"
     ]
   },
+  "enabledMcpjsonServers": ["godot"],
+  "enabledPlugins": {
+    "github@anthropic-plugin-directory": false
+  },
   "hooks": {
     "SessionStart": [
       {

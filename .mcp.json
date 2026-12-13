@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "godot": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${USERPROFILE}/.local/share/godot-mcp/build/index.js"],
+      "env": {
+        "GODOT_PATH": "${GODOT_BIN}"
+      }
+    }
+  }
+}

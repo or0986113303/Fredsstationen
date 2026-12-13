@@ -57,3 +57,28 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 **Next**
 - Stage 2: Godot MCP and GitHub MCP (the GitHub MCP connection still fails with a badly formatted Authorization
   header). Every change now goes through a pull request into `develop`.
+
+## 2026-12-13 — Stage 2: Godot MCP, GitHub MCP decision
+
+**Done**
+- GitHub MCP: the HTTP 400 came from the plugin synced from the claude.ai account, which sends
+  `Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}` with the variable unset. Owner decision: no GitHub MCP; GitHub work goes
+  through `gh`. The plugin (`github@anthropic-plugin-directory`) is disabled in `.claude/settings.json`.
+- Godot MCP: owner chose Coding-Solo/godot-mcp built from source, because the npm release 0.1.1 predates the fix for
+  arbitrary script instantiation (merged 2026-04-16). Read `src/index.ts` and the relevant parts of
+  `godot_operations.gd` (stdio only, no network, `execFile` with argument arrays); checked the lockfile (44 packages,
+  all from the npm registry, none with install scripts); `npm audit` advisories are not reachable over stdio.
+- `tools/setup_godot_mcp.ps1` clones to `%USERPROFILE%\.local\share\godot-mcp`, pins commit `1209744`, runs
+  `npm ci --ignore-scripts` and the build; `.mcp.json` starts it with `GODOT_PATH` = `GODOT_BIN`.
+- Smoke test over stdio (throwaway project in the session scratchpad): 14 tools listed, Godot 4.7.2,
+  `run_project` + `get_debug_output` capture `print` and `push_error`, `stop_project` works.
+- Updated CLAUDE.md, TODO.md, docs/TOOLS.md, docs/ENV-CHECK.md.
+
+**Status**
+- On branch `setup-godot-mcp`; tool tests and the publish audit pass.
+- Not yet verified inside Claude Code: needs a restart (approve the project's `godot` server if asked).
+
+**Next**
+- After the restart: check that the `godot` MCP tools are available and that the GitHub plugin no longer loads (if it
+  does, the owner turns it off in the claude.ai plugin settings); tick the last stage 2 item in TODO.md.
+- Then stage 3: Spec Kit.
