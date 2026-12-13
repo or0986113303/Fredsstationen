@@ -150,6 +150,28 @@ class HistoryModeTest(AuditTestCase):
         code, output = self.audit()
         self.assertEqual(code, 0, output)
 
+    def test_github_ssh_login_in_content_is_accepted(self) -> None:
+        ssh_url = "git" + AT + "github.com:<owner>/<repo>.git"
+        self.write("docs/remote.md", f"- SSH: `{ssh_url}`\n")
+        self.commit()
+        code, output = self.audit()
+        self.assertEqual(code, 0, output)
+
+    def test_other_github_addresses_in_content_are_still_reported(self) -> None:
+        self.write("docs/remote.md", "Mail gitbot" + AT + "github.com or git" + AT + "github.community\n")
+        self.commit()
+        code, output = self.audit()
+        self.assertEqual(code, 1)
+        self.assertIn("gitb..." + AT + "github.com", output)
+        self.assertIn("git..." + AT + "github.community", output)
+
+    def test_github_ssh_login_as_author_is_still_reported(self) -> None:
+        self.write("a.txt", "a\n")
+        self.commit(email="git" + AT + "github.com")
+        code, output = self.audit()
+        self.assertEqual(code, 1)
+        self.assertIn("(author or committer, 2 times)", output)
+
     def test_not_a_repository(self) -> None:
         with tempfile.TemporaryDirectory() as other:
             os.chdir(other)

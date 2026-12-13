@@ -71,9 +71,10 @@ From `fin_chart/dev_config/claude/`:
 
 ### Batch 3: rebuild for Godot (before writing game code)
 
-- Spec Kit 1.5.0 via `specify init --here`; merge `fin_chart/.specify/templates/overrides/`
+- **Done (2026-12-13)**: Spec Kit 1.5.0 via `specify init --here` with the git extension; fin_chart's overrides
   (`plan-template.md` with Design Delta, `tasks-template.md`, `legacy-design-template.md`,
-  `format-comparison-template.md`) into the 1.5.0 built-ins.
+  `format-comparison-template.md`) ported to Godot in `.specify/templates/overrides/`; the 1.5.0 built-ins equal
+  fin_chart's 1.4.3 ones, so no upstream merge was needed.
 - Post-edit hook for `.gd` files: `gdformat` then `gdlint`, blocking on errors (replaces `post_edit_analyze.sh`).
 - Git hooks and CI: gdlint, gdformat `--check`, GdUnit4 headless tests, language check of repository files.
 

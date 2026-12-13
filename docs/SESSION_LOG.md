@@ -100,3 +100,41 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 
 **Next**
 - Stage 3: Spec Kit (`specify init`, constitution from `docs/constitution-draft.md`).
+
+## 2026-12-13 — Stage 3: Spec Kit
+
+**Done**
+- Previewed `specify init` in a scratch directory first: it only adds `.claude/skills/speckit-*` and `.specify/`.
+- `specify init --here --force --integration claude --script py --extension git --non-interactive
+  --ignore-agent-tools` (the `claude` CLI is not on `PATH`; the skills call `python`, which is `C:\Python315`).
+- Git extension: branch creation before `/speckit-specify` kept; its 16 auto-commit hooks disabled in
+  `.specify/extensions.yml` (commits only when the owner asks). It branches from the current `HEAD`, so
+  `/speckit-specify` runs from an up-to-date `develop`. The `before_constitution` initialize hook skips an existing
+  repository.
+- Owner decision: Dual Design Documents adopted permanently (as in fin_chart).
+- Constitution 1.0.0 generated with `/speckit-constitution` from the draft v0.2: Principles I Design First,
+  II Testability First, III Never Weaken Checks, IV Minimal Plugins, V Data-Driven, Reproducible Game Logic,
+  VI English Files, Keyed Text; sections Game Design Pillars, Development Workflow, Dual Design Documents, Public
+  Repository and Licences, Art Specification (TBD), Governance. The draft is marked superseded.
+- fin_chart's four overrides ported to Godot (`.specify/templates/overrides/`); the 1.5.0 built-ins equal fin_chart's
+  1.4.3 ones, so no upstream merge was needed. The resolver picks the overrides.
+- CLAUDE.md: constitution location, Spec Kit workflow, new "Checks" section (tool tests and publish audit until
+  stage 4); TODO, README, DEV-CONFIG-PORT updated; `python .specify/scripts/python/` allowed in the settings.
+
+**Status**
+- On branch `setup-speckit`; tool tests and the publish audit pass.
+- Constitution 1.0.0 confirmed by the owner (2026-12-13); stage 3 is done. The Sync Impact Report was removed
+  before the commit, as `/speckit-constitution` requires; its content is in this note.
+
+**Next**
+- Owner reviews the constitution; amendments go through `/speckit-constitution`.
+- Stage 4: Godot project skeleton, i18n setup, GdUnit4, CI, `.gd` post-edit hook (still `setup-<slug>` branches).
+- Addendum: the publish audit flagged the SSH URL example `git@github.com:<owner>/<repo>.git` in two documents of
+  the git extension. Owner decision: `tools/publish_audit.py` accepts exactly `git@github.com` in file content (not
+  as a commit address); three tests added (77 pass).
+- Addendum: compared with fin_chart's constitution 2.3.0 (same on GitHub) and its check scripts and workflows. Owner
+  decisions: a "Checks" section folded into the unmerged constitution 1.0.0 (one item list read by the local check,
+  GitHub and branch protection; the same `--only <item>` command on GitHub; every commit checked in the pre-commit
+  hook with change kinds and carried parent-tree successes, the full fin_chart version; pinned Godot / GdUnit4 /
+  gdtoolkit versions; assertion report; `ci/session-log`). Not taken: reporting local-only results as commit
+  statuses (no local-only item yet), emulator / Chrome items, the lock file report. Stage 4 items added to TODO.md.
