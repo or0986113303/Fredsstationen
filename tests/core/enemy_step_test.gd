@@ -71,3 +71,74 @@ func test_never_ends_on_a_wall_outside_or_on_the_player() -> void:
 
 func _set_char(row: String, column: int, character: String) -> String:
 	return row.substr(0, column) + character + row.substr(column + 1)
+
+
+# Spec 002: EnemyStep.step_toward, shared by chasing and walking home (research R5).
+
+
+func _layout(rows: Array[String]) -> MapLayout:
+	return MapLayoutParser.parse(PackedStringArray(rows), false).layout
+
+
+func _blocked(list: Array) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for cell: Vector2i in list:
+		cells.append(cell)
+	return cells
+
+
+func _step(layout: MapLayout, from: Vector2i, target: Vector2i, blocked: Array = []) -> Vector2i:
+	return EnemyStep.step_toward(layout, from, target, _blocked(blocked))
+
+
+func test_step_toward_a_target_cell() -> void:
+	var layout := _layout(["....", "....", "...."])
+	assert_that(_step(layout, Vector2i(3, 0), Vector2i(0, 0))).is_equal(Vector2i(2, 0))
+	assert_that(_step(layout, Vector2i(0, 0), Vector2i(1, 2))).is_equal(Vector2i(0, 1))
+
+
+func test_step_toward_prefers_horizontal_on_a_tie() -> void:
+	var layout := _layout(["...", "...", "..."])
+	assert_that(_step(layout, Vector2i(2, 2), Vector2i(0, 0))).is_equal(Vector2i(1, 2))
+
+
+func test_step_toward_falls_back_when_blocked() -> void:
+	var layout := _layout(["....", "..#."])
+	assert_that(_step(layout, Vector2i(3, 1), Vector2i(0, 0))).is_equal(Vector2i(3, 0))
+	var open := _layout(["....", "...."])
+	var blocked := [Vector2i(2, 1)]
+	assert_that(_step(open, Vector2i(3, 1), Vector2i(0, 0), blocked)).is_equal(Vector2i(3, 0))
+
+
+func test_step_toward_stays_when_blocked_and_aligned() -> void:
+	var layout := _layout(["#.#.", "...."])
+	assert_that(_step(layout, Vector2i(3, 0), Vector2i(1, 0))).is_equal(Vector2i(3, 0))
+	var open := _layout(["...."])
+	var blocked := [Vector2i(2, 0)]
+	assert_that(_step(open, Vector2i(3, 0), Vector2i(0, 0), blocked)).is_equal(Vector2i(3, 0))
+
+
+func test_step_toward_stays_on_the_target() -> void:
+	var layout := _layout(["..."])
+	assert_that(_step(layout, Vector2i(1, 0), Vector2i(1, 0))).is_equal(Vector2i(1, 0))
+
+
+func test_choose_equals_step_toward_with_the_player_as_target() -> void:
+	var rows: Array[String] = ["######", "#..#.#", "#.#..#", "#....#", "######"]
+	for player_y in 5:
+		for player_x in 6:
+			for enemy_y in 5:
+				for enemy_x in 6:
+					var player := Vector2i(player_x, player_y)
+					var enemy := Vector2i(enemy_x, enemy_y)
+					if rows[player_y][player_x] != "." or rows[enemy_y][enemy_x] != ".":
+						continue
+					if player == enemy:
+						continue
+					var grid := rows.duplicate()
+					grid[player_y] = _set_char(grid[player_y], player_x, "@")
+					grid[enemy_y] = _set_char(grid[enemy_y], enemy_x, "E")
+					var layout := MapLayoutParser.parse(PackedStringArray(grid)).layout
+					var state := GameState.initial(layout)
+					var expected := _step(layout, enemy, player, [player, enemy])
+					assert_that(EnemyStep.choose(layout, state, 0)).is_equal(expected)

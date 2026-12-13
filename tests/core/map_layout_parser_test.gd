@@ -135,3 +135,33 @@ func test_changed_row_changes_the_layout() -> void:
 	assert_bool(after.is_wall(Vector2i(2, 1))).is_true()
 	assert_array(before.enemy_starts).is_empty()
 	assert_array(after.enemy_starts).is_equal(_cells([Vector2i(3, 1)]))
+
+
+# Spec 002: maps of a world may have no player start (research R2).
+
+
+func test_without_require_player_a_missing_player_start_is_allowed() -> void:
+	var result := MapLayoutParser.parse(PackedStringArray(["#.E#", "#..#"]), false)
+	assert_array(result.errors).is_empty()
+	assert_bool(result.layout.has_player_start).is_false()
+	assert_that(result.layout.enemy_starts).is_equal(_cells([Vector2i(2, 0)]))
+
+
+func test_without_require_player_a_player_start_is_reported() -> void:
+	var result := MapLayoutParser.parse(PackedStringArray(["@.", ".."]), false)
+	assert_array(result.errors).is_empty()
+	assert_bool(result.layout.has_player_start).is_true()
+	assert_that(result.layout.player_start).is_equal(Vector2i(0, 0))
+
+
+func test_without_require_player_a_second_player_start_is_still_an_error() -> void:
+	var result := MapLayoutParser.parse(PackedStringArray(["@.@"]), false)
+	assert_array(result.errors).contains_exactly(
+		["row 0, column 2: a second player start '@' (the first is at row 0, column 0)"]
+	)
+
+
+func test_default_still_requires_a_player_start() -> void:
+	var result := _parse(["...", ".E."])
+	assert_array(result.errors).contains_exactly(["the map has no player start '@'"])
+	assert_bool(_parse(["@"]).layout.has_player_start).is_true()

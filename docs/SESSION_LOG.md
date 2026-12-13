@@ -330,3 +330,33 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 **Next**
 - Owner playtest of wait (Space / period) and restart (R); then commit, push and a pull request into `develop`.
 - Next spec: Spec 002 joined maps and switching (`/speckit-specify` from an up-to-date `develop`).
+
+## 2026-12-13 — Stage 5: Spec 002 joined maps and switching
+
+**Done**
+- Spec 001 US3 (wait and restart) passed the owner's playtest; the Spec 001 branches were merged and removed.
+- Spec 002 through every Spec Kit step: `/speckit-specify` (owner answers: pursuit within 6 cells of the crossed
+  edge with a delay by distance, enemies left behind walk home; same-size maps on a world grid; map tools only
+  evaluated), `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze` (three rounds, every finding fixed),
+  `/speckit-implement` in five phases. Documents in `specs/002-linked-maps/` with both design formats;
+  `specs/architecture.md` updated (world engine, world data format, scenes, `TurnInput`).
+- Rules in `scripts/core/`: `WorldResource`, `WorldMapResource`, `WorldParser`, `WorldParseResult`, `WorldMap`,
+  `World`, `MapState`, `Pursuer`, `WorldState`, `WorldEngine`; `MapLayoutParser` gains `require_player`,
+  `EnemyStep` gains `step_toward`. Demo `scenes/demo/world_demo.tscn` (`WorldDemo`, shared `TurnInput`) is the main
+  scene: four 24 x 14 maps (station, woods, marsh, ruins; placeholder names in `translations/strings.csv`).
+- Owner decision after the US1 playtest (enemies would park on openings): a pursuer's home lies inward from its
+  arrival cell, and a player facing an enemy arrives on the nearest free cell of the same opening.
+- Map tools evaluated in `research.md` R8 (LDtk, Tiled + YATI, TileMapLayer); nothing installed.
+- Tests first for every phase: 147 GdUnit4 tests in all; world engine tests split by topic (gdlint's 20 public
+  methods per file). The seeded 200-action replay runs on a tour world built in the test: without combat, the
+  demo's enemies corner any scripted walker (legacy-design.md "Decision Log").
+
+**Status**
+- On branch `002-linked-maps`, nothing committed yet; `py -3.15 tools/check.py` passes; the assertion report shows 0
+  changed or removed assertions. Headless smoke run: no errors or warnings.
+- The owner played US1 (crossing), US2 (pursuit, walk home) and US3 (restart) in the world demo: all passed.
+- Open design question: without combat, two or three enemies corner the player (noted under Spec 003 in `TODO.md`).
+
+**Next**
+- Commit, push and a pull request into `develop` (when the owner asks).
+- Next spec: Spec 003 turn-based combat (`/speckit-specify` from an up-to-date `develop`).

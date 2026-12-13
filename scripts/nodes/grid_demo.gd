@@ -1,7 +1,7 @@
 class_name GridDemo
 extends Node2D
 ## The grid movement demo: loads the map, owns the TurnEngine, turns input actions into
-## engine calls and shows the HUD. Input path:
+## engine calls and shows the HUD. Input path (shared through TurnInput):
 ## specs/001-grid-turn-movement/contracts/input-and-hud.md.
 
 const MOVES := {
@@ -10,10 +10,6 @@ const MOVES := {
 	&"move_left": Vector2i.LEFT,
 	&"move_right": Vector2i.RIGHT,
 }
-const ACTIONS: Array[StringName] = [
-	&"move_up", &"move_down", &"move_left", &"move_right", &"wait_turn", &"restart"
-]
-const NO_ACTION := &""
 
 @export var map: MapLayoutResource
 ## Seconds a move key is held before it repeats.
@@ -24,10 +20,7 @@ const NO_ACTION := &""
 ## Null when the map is invalid.
 var turn_engine: TurnEngine
 
-var _pending: StringName = NO_ACTION
-var _held: StringName = NO_ACTION
-var _held_time: float = 0.0
-var _next_repeat: float = 0.0
+var _input := TurnInput.new()
 
 @onready var _map_view: MapView = $MapView
 @onready var _turn_label: Label = $Hud/TurnLabel
@@ -66,34 +59,16 @@ func handle_action(action: StringName) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_echo():
-		return
-	for action in ACTIONS:
-		if event.is_action_pressed(action):
-			if _pending == NO_ACTION:
-				_pending = action
-			get_viewport().set_input_as_handled()
-			return
+	if _input.on_input(event):
+		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
-	if _pending != NO_ACTION:
-		var action := _pending
-		_pending = NO_ACTION
+	_input.repeat_delay = repeat_delay
+	_input.repeat_interval = repeat_interval
+	var action := _input.next_action(delta)
+	if action != TurnInput.NO_ACTION:
 		handle_action(action)
-		_held = action if MOVES.has(action) else NO_ACTION
-		_held_time = 0.0
-		_next_repeat = repeat_delay
-		return
-	if _held == NO_ACTION:
-		return
-	if not Input.is_action_pressed(_held):
-		_held = NO_ACTION
-		return
-	_held_time += delta
-	if _held_time >= _next_repeat:
-		_next_repeat += repeat_interval
-		handle_action(_held)
 
 
 func _on_state_changed() -> void:

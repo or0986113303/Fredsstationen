@@ -10,6 +10,9 @@ var player_start: Vector2i
 var enemy_starts: Array[Vector2i] = []
 ## Row-major, 1 = wall. Private by convention: query it through is_wall().
 var walls: PackedByteArray = PackedByteArray()
+## False only for maps parsed with require_player = false whose rows hold no '@'
+## (maps of a world: specs/002-linked-maps/research.md R2); player_start is then meaningless.
+var has_player_start: bool = true
 
 
 func _init(
@@ -18,12 +21,14 @@ func _init(
 	wall_cells: PackedByteArray,
 	player: Vector2i,
 	enemies: Array[Vector2i],
+	has_player: bool = true,
 ) -> void:
 	width = map_width
 	height = map_height
 	walls = wall_cells
 	player_start = player
 	enemy_starts = enemies
+	has_player_start = has_player
 
 
 func in_bounds(cell: Vector2i) -> bool:
