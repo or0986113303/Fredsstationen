@@ -425,3 +425,49 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 - On the owner's request: commit on `003-turn-based-combat`, push, `gh pr create --base develop`, merge on GitHub
   once the checks pass, then `git pull --ff-only` on `develop`.
 - Spec 004 field of view (`/speckit-specify` from an up-to-date `develop`).
+
+## 2026-12-14 Spec 004 Codex collaboration
+
+Writer: Claude
+Reviewer: Codex
+Findings: C01 Accepted (index in the revision digest), C02 Escalated (plugin tools in codex exec; owner accepted the risk), C03 Accepted (clean review is exit 0), C04 Accepted (one trailer per commit), C05 Accepted (author must match local user.email), C06 Accepted (trailer block only), C07 Accepted (rule against renaming history), C08 Accepted (strict Findings format), C09 Accepted (skill inventory with SKILL.md), C10 Accepted (missing evidence or hooks fails), C11 Accepted (tilde and indented code ignored), C12 Accepted (collaboration rules completed), C13 Accepted (email privacy settings restored), C14 Withdrawn (owner steps still pending)
+
+**Done**
+- `AGENTS.md` is the shared rule book; `CLAUDE.md` includes it and keeps only Claude Code specifics; skills copied to
+  `.agents/skills/`; roadmap renumbered by topic (field of view is Spec 005).
+- New checks: `agent-setup` item (`tools/agent_setup_check.py`), `commit-msg` hook (`tools/commit_trailer.py`),
+  handoff-note fields in `tools/check_session_log.py`.
+- Review call (`tools/review_call.py`, by Codex) and peer notice (`tools/peer_notice.py`, by Codex); Spec Kit
+  review points in three skills. Codex final review: three rounds.
+- Codex project hooks never ran (no hook trust in the extension): every Codex guard is manual (`evidence.md`,
+  research.md R87).
+
+**Status**
+- Uncommitted on `004-codex-collaboration`. The full check passes (8 items including `agent-setup`).
+
+**Next**
+- Owner: T043 commit-message check on a scratch branch; T046 five questions in fresh sessions.
+- Then `Status: final` in `evidence.md`, commit, push, pull request; after the merge
+  `py -3.15 tools/github_protection.py --apply`.
+
+## 2026-12-14 Spec 004 Codex collaboration (owner verification, final)
+
+Writer: Claude
+Reviewer: Codex
+Findings: C01 Accepted (index in the revision digest), C02 Escalated (plugin tools in codex exec; owner accepted the risk), C03 Accepted (clean review is exit 0), C04 Accepted (one trailer per commit), C05 Accepted (author must match local user.email), C06 Accepted (trailer block only), C07 Accepted (rule against renaming history), C08 Accepted (strict Findings format), C09 Accepted (skill inventory with SKILL.md), C10 Accepted (missing evidence or hooks fails), C11 Accepted (tilde and indented code ignored), C12 Accepted (collaboration rules completed), C13 Accepted (email privacy settings restored), C14 Withdrawn (owner steps still pending)
+
+**Done**
+- T043: the owner ran the commit-message check on a scratch branch (refused without a trailer, accepted with
+  `Writer: owner`) and deleted the branch.
+- T046 / T047: both agents answered the five questions of the answer key and "where did this spec stop?" in fresh
+  sessions; every verdict passes (`evidence.md`, SC-001, SC-006).
+- T049: `evidence.md` is `Status: final`; Codex is shown ready as reviewer, not demonstrated as writer (FR-019).
+
+**Status**
+- Every task of Spec 004 is done; uncommitted on `004-codex-collaboration`. T050: `py -3.15 tools/check.py` passes (8 items);
+  the assertion report shows 0 changed assertions since `develop`.
+
+**Next**
+- On the owner's request: commit, push, `gh pr create --base develop`, merge on GitHub once the checks pass,
+  `git pull --ff-only` on `develop`, then `py -3.15 tools/github_protection.py --apply`.
+- Spec 005 field of view (`/speckit-specify` from an up-to-date `develop`).

@@ -36,7 +36,7 @@
 | Fully turn-based | Built-in TileMapLayer + AStarGrid2D | Grid maps, pathfinding |
 | Turn / state flow | Godot State Charts v0.22.5 (`addons/godot_state_charts/`, MIT, enabled) | Player turn, enemy turn, animating, in event |
 | Enemy AI | LimboAI | Behavior trees + state machines |
-| Dialogue / story | Dialogic or Dialogue Manager | Main and side quest dialogue branches; chosen in Spec 012 by key-based translation support |
+| Dialogue / story | Dialogic or Dialogue Manager | Main and side quest dialogue branches; chosen in Spec 013 by key-based translation support |
 | RPG data | Pandora | Items, spells, monsters, quests, NPCs |
 | Roguelike map generation | Gaea 1.x (stable) | 2.0 is still in early development; not for the real project yet |
 | | WFC solver (godot-constraint-solving) | Wave function collapse dungeon generation |
@@ -57,6 +57,12 @@
 | OpenCode / Cline + local model (Ollama) | Free | Needs own setup; quality depends on the local model |
 | Google Antigravity | Free (weekly quota) | Free Gemini CLI sign-in ended on 2026-06-18; now provided through Antigravity |
 | ⭐ Claude Code or Copilot Pro | Monthly fee | Recommended paid item. Claude Code has no free plan; long autonomous development (Spec Kit + MCP) differs a lot in results and quota |
+
+In use since Spec 004 (2026-12-14): Claude Code and Codex (OpenAI, VS Code extension), both reading the shared rule
+book `AGENTS.md`. One writes a spec, the other reviews it through `tools/review_call.py`, which runs the other
+agent's bundled CLI synchronously and read-only (`codex exec -s read-only`; `claude -p` with Read, Grep and Glob
+only). Codex project hooks need hook trust that the extension cannot give yet, so Codex follows the manual fallbacks
+of `AGENTS.md`; see `specs/004-codex-collaboration/evidence.md`.
 
 ---
 

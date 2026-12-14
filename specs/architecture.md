@@ -62,7 +62,7 @@ flowchart TB
   start and emits `state_changed`.
 - Enemy rule: one step toward a target along the axis with the larger distance (horizontal on a tie), the other
   axis as fallback, otherwise stay (`EnemyStep.step_toward`; `choose` is the step toward the player). No pathfinding:
-  enemies stop behind walls (pathfinding is Spec 005).
+  enemies stop behind walls (pathfinding is Spec 006).
 - Deterministic: no randomness in the rules. The turn order of a map is the reading order of its start cells, then
   the order in which pursuers joined it.
 - No state machine yet: Godot State Charts (installed) comes in when turns get phases (animations). Spec 003 combat
@@ -166,6 +166,6 @@ the clicked cell or clears on an empty cell (a key action in the same frame wins
 
 ## Saved data
 
-None yet (three save layers arrive with Spec 013). Noted for it: `MapState` (with enemy kinds, health and ids) and
+None yet (three save layers arrive with Spec 014). Noted for it: `MapState` (with enemy kinds, health and ids) and
 the pursuers are the "map state" layer; the player's map, cell, turn, health and the random generator state are
 runtime state.

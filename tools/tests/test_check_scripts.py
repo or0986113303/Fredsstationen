@@ -186,11 +186,61 @@ class SessionLogTest(RepoTestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("is not changed since develop", result.stdout)
 
-    def test_branch_with_a_handoff_note_passes(self) -> None:
+    def test_bare_handoff_note_is_refused(self) -> None:
         self.write("docs/SESSION_LOG.md", "# Log\n\n## Today\n")
+        self.commit()
+        result = self.run_check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("## Today: missing Writer:, Reviewer:, Findings:", result.stdout)
+
+    def test_branch_with_a_handoff_note_passes(self) -> None:
+        self.write("docs/SESSION_LOG.md", "# Log\n\n## Today\n\nWriter: Claude\nReviewer: Codex\nFindings: none\n")
         self.commit()
         self.assertEqual(self.run_check().returncode, 0)
         self.assertEqual(self.run_check("--base", "develop").returncode, 0)
+
+    def test_findings_list_is_checked(self) -> None:
+        good = "Findings: A01 Accepted (renamed the flag), B02 Rejected (out of scope)\n"
+        self.write("docs/SESSION_LOG.md", f"# Log\n\n## Today\n\nWriter: Claude\nReviewer: Codex\n{good}")
+        self.commit()
+        self.assertEqual(self.run_check().returncode, 0)
+        for findings in ("Findings: A01\n", f"Findings: A01 Accepted ({'x' * 101})\n", "Findings: A01 Maybe (x)\n",
+                         "Findings: A01 Accepted (   )\n", "Findings: A01 Accepted (fixed),\n"):
+            with self.subTest(findings=findings):
+                self.write("docs/SESSION_LOG.md", f"# Log\n\n## Today\n\nWriter: Claude\nReviewer: Codex\n{findings}")
+                self.commit()
+                result = self.run_check()
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("## Today: Findings:", result.stdout)
+
+    def test_blank_fields_unterminated_reason_and_duplicate_heading(self) -> None:
+        good = "## Today\n\nWriter: Claude\nReviewer: Codex\nFindings: none\n"
+        for log in ("# Log\n\n## Today\n\nWriter:\nReviewer: Codex\nFindings: none\n",
+                    "# Log\n\n## Today\n\nWriter: Claude\nReviewer: Codex\nFindings: C01 Accepted (fixed\n",
+                    f"# Log\n\n{good}\n## Today\n\nno fields\n"):
+            with self.subTest(log=log):
+                self.write("docs/SESSION_LOG.md", log)
+                self.commit()
+                self.assertEqual(self.run_check().returncode, 1)
+
+    def test_old_section_edit_only_and_deleted_log_fail(self) -> None:
+        self.write("docs/SESSION_LOG.md", "# Log edited\n")
+        self.commit()
+        self.assertIn("no new '## ' section", self.run_check().stdout)
+        (self.repo / "docs/SESSION_LOG.md").unlink()
+        self.commit()
+        self.assertIn("is deleted on the branch", self.run_check().stdout)
+
+    def test_only_added_sections_are_checked(self) -> None:
+        git(self.repo, "switch", "-q", "develop")
+        self.write("docs/SESSION_LOG.md", "# Log\n\n## Old\n\nno fields\n")
+        self.commit()
+        git(self.repo, "switch", "-q", "setup-x")
+        git(self.repo, "merge", "-q", "develop")
+        self.write("docs/SESSION_LOG.md", "# Log\n\n## Old\n\nedited\n\n## New\n\nWriter: owner\nReviewer: Claude\n"
+                   "Findings: none\n")
+        self.commit()
+        self.assertEqual(self.run_check().returncode, 0)
 
     def test_unknown_base_fails(self) -> None:
         self.assertEqual(self.run_check("--base", "nope").returncode, 1)

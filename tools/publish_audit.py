@@ -55,6 +55,7 @@ ALLOWED_EMAIL_SUFFIXES = (
 )
 ALLOWED_EMAILS = {
     "noreply@anthropic.com",  # Co-Authored-By trailer address of Claude
+    "noreply@openai.com",  # Co-Authored-By trailer address of Codex (owner decision 2026-12-14)
     "noreply@github.com",
     # The fixed login of GitHub SSH remotes (git@github.com:owner/repo.git), not a person; it appears in
     # Spec Kit's git extension documents (owner decision, 2026-12-13). Content only, never as a commit address.
