@@ -186,6 +186,20 @@ class HistoryModeTest(AuditTestCase):
         self.assertEqual(code, 1)
         self.assertIn("(author or committer, 2 times)", output)
 
+    def test_codex_trailer_address_in_content_is_accepted(self) -> None:
+        codex = "noreply" + AT + "openai.com"
+        self.write("a.md", f"Co-Authored-By: Codex <{codex}>\n")
+        self.commit()
+        code, output = self.audit()
+        self.assertEqual(code, 0, output)
+
+    def test_codex_trailer_address_as_author_is_still_reported(self) -> None:
+        self.write("a.txt", "a\n")
+        self.commit(email="noreply" + AT + "openai.com")
+        code, output = self.audit()
+        self.assertEqual(code, 1)
+        self.assertIn("nore..." + AT + "openai.com (author or committer, 2 times)", output)
+
     def test_not_a_repository(self) -> None:
         with tempfile.TemporaryDirectory() as other:
             os.chdir(other)

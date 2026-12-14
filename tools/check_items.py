@@ -60,6 +60,7 @@ ITEMS: tuple[Item, ...] = (
     Item("gdlint", "both", True, "code", ("{python}", "tools/check_gdscript.py", "--lint"), ("gdtoolkit",)),
     Item("gdformat", "both", True, "code", ("{python}", "tools/check_gdscript.py", "--format"), ("gdtoolkit",)),
     Item("gdunit", "both", True, "code", ("{python}", "tools/run_gdunit.py"), ("godot",)),
+    Item("agent-setup", "both", True, "both", ("{python}", "tools/agent_setup_check.py")),
     Item("session-log", "ci-pr-develop", True, "documents", ("{python}", "tools/check_session_log.py")),
 )
 

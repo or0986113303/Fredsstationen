@@ -1,0 +1,76 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','SessionStart']+sys.argv[1:]))\" --variant posix",
+            "commandWindows": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','SessionStart']+sys.argv[1:]))\" --variant windows",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','UserPromptSubmit']+sys.argv[1:]))\" --variant posix",
+            "commandWindows": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','UserPromptSubmit']+sys.argv[1:]))\" --variant windows",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','PreToolUse']+sys.argv[1:]))\" --variant posix",
+            "commandWindows": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','PreToolUse']+sys.argv[1:]))\" --variant windows",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','PostToolUse']+sys.argv[1:]))\" --variant posix",
+            "commandWindows": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','PostToolUse']+sys.argv[1:]))\" --variant windows",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','Stop']+sys.argv[1:]))\" --variant posix",
+            "commandWindows": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','Stop']+sys.argv[1:]))\" --variant windows",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','SessionEnd']+sys.argv[1:]))\" --variant posix",
+            "commandWindows": "py -3.15 -c \"import os,subprocess,sys;(sys.exit(0) if os.environ.get('FRED_HANDOFF') else None);r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True);(sys.stderr.write('not in a git repository\\n'),sys.exit(0)) if r.returncode else None;sys.path.insert(0,os.path.join(r.stdout.strip(),'tools'));import codex_probe;sys.exit(codex_probe.main(['--agent','codex','--event','SessionEnd']+sys.argv[1:]))\" --variant windows",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

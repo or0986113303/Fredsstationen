@@ -19,7 +19,8 @@ Reference game: [Stoneshard](https://store.steampowered.com/app/625960/)
 - Engine: Godot 4.7.x (GDScript)
 - Editor: VS Code + godot-tools
 - Version control: Git + GitHub
-- Workflow: Spec Kit (spec-driven development) + AI agent + MCP
+- Workflow: Spec Kit (spec-driven development) + two AI agents (Claude Code and Codex, one writes, the other
+  reviews; shared rules in [AGENTS.md](AGENTS.md)) + MCP
 - Languages: every file in the repository is English; Traditional Chinese player-facing text lives only in the
   translation files under `translations/` (see [docs/DEV-CONFIG-PORT.md](docs/DEV-CONFIG-PORT.md))
 

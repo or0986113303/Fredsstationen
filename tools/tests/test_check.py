@@ -45,6 +45,11 @@ class ItemListTest(unittest.TestCase):
             for script in scripts:
                 self.assertTrue((TOOLS.parent / script).exists(), script)
 
+    def test_agent_setup_runs_on_every_change(self) -> None:
+        entry = next(e for e in check_items.ITEMS if e.name == "agent-setup")
+        self.assertEqual((entry.where, entry.required, entry.changes), ("both", True, "both"))
+        self.assertEqual(entry.tools, ())
+
     def test_invalid_fields_are_named(self) -> None:
         bad = (
             Item("Bad_Name", "both", True, "code", ("x",)),

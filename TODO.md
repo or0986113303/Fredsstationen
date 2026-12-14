@@ -101,17 +101,18 @@
 - [x] 🤖 **Spec 001 Grid map and turn-based movement**: one small map, player grid movement, turn advance, simple enemies acting in turn (placeholder art) → demo (`specs/001-grid-turn-movement/`, demo `scenes/demo/grid_demo.tscn`, 2026-12-13)
 - [x] 🤖 **Spec 002 Joined maps and switching**: a world of several small maps, moving across map edges, enemies pursuing across edges and walking home, the whole world simulated every turn → demo (`specs/002-linked-maps/`, demo `scenes/demo/world_demo.tscn`, 2026-12-13). Map tools only evaluated (LDtk, Tiled + YATI, TileMapLayer: `specs/002-linked-maps/research.md` R8); adopting one is a later spec that starts with a spike on 4.7.2
 - [x] 🤖 **Spec 003 Turn-based combat**: melee, ranged, hit and damage formulas (values in data/) → demo (`specs/003-turn-based-combat/`, demo `scenes/demo/world_demo.tscn`, 2026-12-14). One shared selection (click / Tab / auto-targeting with T; F melee, E ranged), stable enemy ids, an unreachable attack uses the turn. The Spec 002 enemy density note is resolved: the demo maps have two enemy kinds and fewer enemies (`research.md` R11), balance accepted in the owner's playtest
-- [ ] 🤖 **Spec 004 Field of view**: player field of view (visible cells, fog of war, remembered terrain) and NPC perception (sight ranges, line of sight through walls), one symmetric visibility rule in `scripts/core/` → demo
-- [ ] 🤖 **Spec 005 Enemy AI**: LimboAI behavior trees (patrol, chase, flee), pathfinding around walls (BFS or A*; the greedy step of Spec 001 stops behind walls, seen in its playtest) → demo
-- [ ] 🤖 **Spec 006 Data layer**: item, skill and monster data formats (Pandora or native Resources, evaluate first) → demo
-- [ ] 🤖 **Spec 007 Inventory and equipment**: GLoot, weight, equipment slots → demo
-- [ ] 🤖 **Spec 008 Roguelike respawn and permanent flags**: map respawn rules, permanent important items / events, seeded RNG → demo
-- [ ] 🤖 **Spec 009 Procedural maps**: own rooms-and-corridors algorithm, later Gaea 1.x or WFC if needed → demo
-- [ ] 🤖 **Spec 010 Survival system**: hunger, thirst, fatigue, injuries / bleeding → demo
-- [ ] 🤖 **Spec 011 Base building**: placement, recipes, material use, base functions → demo
-- [ ] 🤖 **Spec 012 Main and side quests**: quest system, dialogue (Dialogic or Dialogue Manager, chosen by key-based translation support) → demo
-- [ ] 🤖 **Spec 013 Save and load**: three-layer saves (permanent / map / runtime) → demo
-- [ ] 🤖 **Spec 014 UI / HUD**: status bar, inventory screen, map screen (layouts checked with English text) → demo
+- [ ] 🤖 **Spec 004 Codex collaboration**: Codex as a second agent (shared rule book `AGENTS.md`, review call, writer trailers); see `specs/004-codex-collaboration/` → no demo
+- [ ] 🤖 **Spec 005 Field of view**: player field of view (visible cells, fog of war, remembered terrain) and NPC perception (sight ranges, line of sight through walls), one symmetric visibility rule in `scripts/core/` → demo
+- [ ] 🤖 **Spec 006 Enemy AI**: LimboAI behavior trees (patrol, chase, flee), pathfinding around walls (BFS or A*; the greedy step of Spec 001 stops behind walls, seen in its playtest) → demo
+- [ ] 🤖 **Spec 007 Data layer**: item, skill and monster data formats (Pandora or native Resources, evaluate first) → demo
+- [ ] 🤖 **Spec 008 Inventory and equipment**: GLoot, weight, equipment slots → demo
+- [ ] 🤖 **Spec 009 Roguelike respawn and permanent flags**: map respawn rules, permanent important items / events, seeded RNG → demo
+- [ ] 🤖 **Spec 010 Procedural maps**: own rooms-and-corridors algorithm, later Gaea 1.x or WFC if needed → demo
+- [ ] 🤖 **Spec 011 Survival system**: hunger, thirst, fatigue, injuries / bleeding → demo
+- [ ] 🤖 **Spec 012 Base building**: placement, recipes, material use, base functions → demo
+- [ ] 🤖 **Spec 013 Main and side quests**: quest system, dialogue (Dialogic or Dialogue Manager, chosen by key-based translation support) → demo
+- [ ] 🤖 **Spec 014 Save and load**: three-layer saves (permanent / map / runtime) → demo
+- [ ] 🤖 **Spec 015 UI / HUD**: status bar, inventory screen, map screen (layouts checked with English text) → demo
 
 ## Stage 6: Art pipeline (can run alongside stage 5)
 

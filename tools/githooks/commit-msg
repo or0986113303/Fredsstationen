@@ -1,0 +1,12 @@
+#!/bin/sh
+# Git commit-msg hook: every commit names its writer (tools/commit_trailer.py, Spec 004 research.md R9).
+# Enabled by tools/setup_git.ps1 (core.hooksPath = tools/githooks). FREDS_PYTHON replaces the interpreter for the
+# hook tests only; nothing skips the check.
+root="$(git rev-parse --show-toplevel)" || exit 1
+if [ -n "$FREDS_PYTHON" ]; then
+  exec "$FREDS_PYTHON" "$root/tools/commit_trailer.py" "$1"
+elif command -v py > /dev/null 2>&1; then
+  exec py -3.15 "$root/tools/commit_trailer.py" "$1"
+else
+  exec python3 "$root/tools/commit_trailer.py" "$1"
+fi

@@ -651,6 +651,10 @@ def run(args: list[str], stdin: str, out: TextIO, err: TextIO, state_dir: str | 
         return 0
     if args == ["--hook", "prompt"]:
         out.write(PROMPT_REMINDER + "\n")
+        from peer_notice import receive
+        notice = receive("claude", stdin)
+        if notice:
+            out.write(notice + "\n")
         return 0
     if len(args) == 2 and args[0] == "--hook" and args[1] in ("pre-tool", "post-tool"):
         directory = state_dir or default_state_dir()
