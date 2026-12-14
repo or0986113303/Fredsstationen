@@ -12,6 +12,11 @@ var due_turn: int
 var order: int
 ## The direction of the crossing it follows; its home on the target map lies inward from cell.
 var direction: Vector2i
+## Enemy kind index and current health, carried to the target map (Spec 003; 0 without combat).
+var kind: int
+var health: int
+## The enemy's stable id, carried to the target map (Spec 003, research.md R13).
+var id: int
 
 
 func _init(
@@ -19,17 +24,23 @@ func _init(
 	arrival: Vector2i = Vector2i.ZERO,
 	due: int = 0,
 	number: int = 0,
-	crossing: Vector2i = Vector2i.ZERO
+	crossing: Vector2i = Vector2i.ZERO,
+	kind_index: int = 0,
+	current_health: int = 0,
+	enemy_id: int = -1
 ) -> void:
 	target_map = map_index
 	cell = arrival
 	due_turn = due
 	order = number
 	direction = crossing
+	kind = kind_index
+	health = current_health
+	id = enemy_id
 
 
 func duplicate_pursuer() -> Pursuer:
-	return Pursuer.new(target_map, cell, due_turn, order, direction)
+	return Pursuer.new(target_map, cell, due_turn, order, direction, kind, health, id)
 
 
 func equals(other: Pursuer) -> bool:
@@ -40,4 +51,7 @@ func equals(other: Pursuer) -> bool:
 		and due_turn == other.due_turn
 		and order == other.order
 		and direction == other.direction
+		and kind == other.kind
+		and health == other.health
+		and id == other.id
 	)

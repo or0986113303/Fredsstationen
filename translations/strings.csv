@@ -9,3 +9,18 @@ map.demo.station.name,車站,Station,00ed0bb66e38
 map.demo.woods.name,林地,Woods,1a2aff0f499b
 map.demo.marsh.name,沼澤,Marsh,45f2d2681674
 map.demo.ruins.name,廢墟,Ruins,3360907df132
+ui.hud.health,HP：{health}/{max},HP: {health}/{max},f862eb0c8205
+ui.hud.attack_key,近戰 [{key}],Melee [{key}],331299641dfb
+ui.hud.auto_target,自動鎖定 [{key}]：{state},Auto-target [{key}]: {state},9a906b915bf1
+ui.hud.on,開,on,320d1ab4f80f
+ui.hud.off,關,off,94ffcbc4a678
+ui.demo.combat_keys,點擊/Tab 選定　F 近戰　E 射擊　Esc 取消選定　T 自動鎖定,Click/Tab: select   F: melee   E: shoot   Esc: deselect   T: auto-target,f0278b880375
+combat.log.hit,{attacker}擊中{target}，造成 {damage} 點傷害。,{attacker} hit {target} for {damage} damage.,ff568f67638d
+combat.log.miss,{attacker}沒有擊中{target}。,{attacker} missed {target}.,ccc66ced003d
+combat.log.defeated,{target}倒下了。,{target} is defeated.,08bd13760432
+combat.log.too_far,{target}太遠了，打不到。,{target} is too far away.,964447829bf6
+combat.log.blocked,有牆擋住，打不到{target}。,A wall blocks the attack on {target}.,13b028becbea
+combat.log.player_defeated,你倒下了。按 R 重來。,You are defeated. Press R to restart.,e33d06d37a81
+combat.name.player,你,You,a0c7716669b5
+enemy.demo.raider.name,掠奪者,Raider,2e96344570ca
+enemy.demo.brute.name,蠻族,Brute,9eb953358db6

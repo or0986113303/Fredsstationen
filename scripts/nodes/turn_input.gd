@@ -5,8 +5,19 @@ extends RefCounted
 ## (first defined by specs/001-grid-turn-movement/contracts/input-and-hud.md).
 
 const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right"]
+## The combat actions (Spec 003) never repeat when held.
 const ACTIONS: Array[StringName] = [
-	&"move_up", &"move_down", &"move_left", &"move_right", &"wait_turn", &"restart"
+	&"move_up",
+	&"move_down",
+	&"move_left",
+	&"move_right",
+	&"wait_turn",
+	&"restart",
+	&"attack_melee",
+	&"fire",
+	&"target_next",
+	&"cancel",
+	&"toggle_auto_target",
 ]
 const NO_ACTION := &""
 

@@ -30,16 +30,62 @@ offset_bottom = 29.0
 grow_horizontal = 0
 horizontal_alignment = 2
 
+[node name="HealthLabel" type="Label" parent="Hud"]
+offset_left = 8.0
+offset_top = 29.0
+offset_right = 140.0
+offset_bottom = 52.0
+
+[node name="AttackKeyLabel" type="Label" parent="Hud"]
+offset_left = 150.0
+offset_top = 29.0
+offset_right = 300.0
+offset_bottom = 52.0
+
+[node name="AutoTargetLabel" type="Label" parent="Hud"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 29.0
+offset_right = -8.0
+offset_bottom = 52.0
+grow_horizontal = 0
+horizontal_alignment = 2
+
+[node name="CombatLabel" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -66.0
+offset_right = 632.0
+offset_bottom = -43.0
+grow_vertical = 0
+
 [node name="KeysLabel" type="Label" parent="Hud"]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = -29.0
+offset_top = -40.0
 offset_right = 632.0
-offset_bottom = -6.0
+offset_bottom = -25.0
 grow_vertical = 0
+theme_override_font_sizes/font_size = 10
 text = "ui.demo.keys"
+
+[node name="CombatKeysLabel" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -22.0
+offset_right = 632.0
+offset_bottom = -7.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 10
+text = "ui.demo.combat_keys"
 
 [node name="ErrorLabel" type="Label" parent="Hud"]
 visible = false

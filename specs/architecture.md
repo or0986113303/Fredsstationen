@@ -1,7 +1,7 @@
 # Architecture
 
 The current design of `develop`. Every plan's Design Delta compares against this document, and a feature that changes
-what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002.
+what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002 and Spec 003.
 
 ## Layers
 
@@ -19,7 +19,9 @@ flowchart TB
     M["maps/demo_map.tres (MapLayoutResource)"]
     W["world/demo_world.tres (WorldResource + WorldMapResource)"]
     WM["maps/world/*.tres (MapLayoutResource)"]
+    CO["combat/demo_combat.tres (CombatResource)"]
     W --> WM
+    W --> CO
   end
   subgraph core["scripts/core"]
     P["MapLayoutParser"] --> L["MapLayout"]
@@ -28,21 +30,25 @@ flowchart TB
     T --> E["EnemyStep"]
     WP["WorldParser"] --> WO["World (WorldMap, MapLayout)"]
     WP --> P
-    WE["WorldEngine"] --> WS["WorldState (MapState, Pursuer)"]
+    WP --> CP["CombatParser"] --> C["Combat"]
+    WE["WorldEngine"] --> WS["WorldState (MapState, Pursuer, AttackOutcome)"]
     WE --> WO
     WE --> E
+    WE --> C
+    TG["Targeting (selection)"]
   end
   subgraph nodes["scenes/demo + scripts/nodes"]
     D["GridDemo"] --> V["MapView (_draw)"]
-    WD["WorldDemo (HUD with map name)"] --> V
+    WD["WorldDemo (HUD: map name, health, combat line)"] --> V
     D --> I["TurnInput"]
     WD --> I
+    WD --> TG
   end
   M --> P
   W --> WP
   D -- "try_move / wait / reset" --> T
   T -- "signal state_changed" --> D
-  WD -- "try_move / wait / reset" --> WE
+  WD -- "try_move / wait / attack / reset" --> WE
   WE -- "signal state_changed" --> WD
 ```
 
@@ -59,7 +65,8 @@ flowchart TB
   enemies stop behind walls (pathfinding is Spec 005).
 - Deterministic: no randomness in the rules. The turn order of a map is the reading order of its start cells, then
   the order in which pursuers joined it.
-- No state machine yet: Godot State Charts (installed) comes in when turns get phases (animations, combat).
+- No state machine yet: Godot State Charts (installed) comes in when turns get phases (animations). Spec 003 combat
+  resolves inside one synchronous turn and needs none.
 
 ## World engine (Spec 002)
 
@@ -75,13 +82,46 @@ flowchart TB
   after the crossing, on the cell facing it (the nearest floor cell of that edge when it is a wall), one turn later
   while that cell is taken. It then belongs to that map, with its home inward from the arrival cell
   (`World.home_inward`), so settled enemies leave the openings free.
-- `reset()` rebuilds the whole world from its data; with no randomness, the same inputs give the same world.
-  `WorldState.current_view()` gives a `GameState` for drawing, so `MapView` serves both demos.
+- `reset()` rebuilds the whole world from its data (with combat: health, defeated enemies and the random generator
+  included); the same inputs give the same world. `WorldState.current_view()` gives a `GameState` for drawing, so
+  `MapView` serves both demos.
+- Enemy ids (Spec 003): every enemy has a stable id (`MapState.ids`, a fifth list aligned with cells, homes, kinds
+  and health; `Pursuer.id` in transit), assigned 0..n by `WorldState.initial` over the maps in world order, kept while
+  it moves and pursues, never reused before a restart. Queries: `enemy_ids(attack_id)` (the current map's enemies,
+  nearest first by Manhattan distance, then row, then column; with an attack id only those it can reach),
+  `enemy_at(cell)`, `enemy_cell(id)`, `targets(attack_id)`.
+- With combat, an enemy next to the player attacks instead of stepping; the turn's other rules are unchanged.
+
+## Combat (Spec 003)
+
+- A world with combat data (`World.combat`, a `Combat`; null keeps every Spec 002 rule) gives the player and every
+  enemy health and attacks. An attack is data (`AttackResource`: range, accuracy, damage bounds), so melee, ranged and
+  later skills share one rule: `WorldEngine.attack(attack_id, target_cell)`.
+- Reach: Manhattan distance between 1 and the attack's range; for a range above 1 also a line of fire (the cells of a
+  Bresenham line between the two cells, endpoints excluded, are not walls; `Combat.line_clear`). An attack on an
+  enemy it cannot reach still uses the turn: one `AttackOutcome` with `reach` `TOO_FAR` or `BLOCKED` (checked in
+  that order), no roll. `attack` refuses (false, nothing changed) only without combat, while defeated, for an unknown
+  attack or a cell without an enemy.
+- Resolution (`Combat.resolve`): hit chance = accuracy minus the target's evasion, clamped to the combat's
+  `hit_chance_min..hit_chance_max`; one hit roll 1..100; on a hit one damage roll in the attack's bounds minus the
+  target's defense, at least 1. An enemy at zero health is removed (with its home, kind, health and id); the player at
+  zero health is defeated, the rest of the enemies' turn is skipped and only restart is accepted.
+- Turn order: the player's action, then the current map's enemies in turn order (attack the player when next to
+  them, otherwise step), then the other maps and the pursuers. Every outcome of the turn is in
+  `WorldState.outcomes`, read by the HUD after `state_changed`.
+- Determinism: the rolls come from one `RandomNumberGenerator` seeded by `CombatResource.rng_seed`; its state is
+  `WorldState.rng_state` (loaded before and stored after the rolls of a turn), so a copy of the state, a restart or a
+  replay repeats every roll.
+- Selection (`Targeting`, pure): one selected enemy id that both attack keys act on, and the auto-targeting switch.
+  It turns input actions into commands (move, wait, attack, restart) for the engine; a click only selects. The demo
+  keeps the selection while its enemy is on the current map (`keep_only(enemy_ids())` after each turn) and clears it
+  on a map change.
 
 ## Map data format (Spec 001)
 
 `MapLayoutResource.rows`: one string per row, `#` wall, `.` floor, `@` player start (exactly one), `E` enemy start;
-at most 40 x 22 cells. `MapLayoutParser.parse` returns a layout or every problem as an English message; with
+at most 40 x 22 cells. Since Spec 003 `MapLayoutParser.parse` takes the enemy glyphs (`"E"` by default); in a world
+with combat every enemy kind's glyph marks an enemy start of that kind (`MapLayout.enemy_glyphs`). `MapLayoutParser.parse` returns a layout or every problem as an English message; with
 `require_player = false` (world maps) a map without `@` is valid.
 Details: [001-grid-turn-movement/contracts/map-layout-format.md](001-grid-turn-movement/contracts/map-layout-format.md).
 
@@ -93,22 +133,39 @@ implicit from the grid cells. `WorldParser.parse` returns a `World` or every pro
 warnings (maps that cannot be reached). Details:
 [002-linked-maps/contracts/world-format.md](002-linked-maps/contracts/world-format.md).
 
+## Combat data format (Spec 003)
+
+`WorldResource.combat` (optional): a `CombatResource` with `rng_seed`, `hit_chance_min`, `hit_chance_max`, the
+`player` and `enemy_kinds` (`CombatantResource`: `id`, `name_key`, `glyph` for enemy kinds, `max_health`, `defense`,
+`evasion`, `attacks`; `AttackResource`: `id`, `name_key`, `max_range`, `accuracy`, `damage_min`, `damage_max`). The
+player has the attacks `melee` (range 1) and `ranged`; enemies use their first attack; the first kind is the default.
+`CombatParser` (called by `WorldParser`) reports every problem as an English message. The demo uses
+`data/combat/demo_combat.tres`. Details:
+[003-turn-based-combat/contracts/combat-format.md](003-turn-based-combat/contracts/combat-format.md).
+
 ## Scenes
 
 | Scene | Purpose |
 | --- | --- |
-| `scenes/demo/world_demo.tscn` | Main scene. `WorldDemo` loads `data/world/demo_world.tres`, owns the `WorldEngine`, maps the input actions and shows the HUD (`ui.hud.turn`, the map name by its `map.*.name` key, `ui.demo.keys`, `ui.demo.map_error` for an invalid world) |
+| `scenes/demo/world_demo.tscn` | Main scene. `WorldDemo` loads `data/world/demo_world.tres`, owns the `WorldEngine` and a `Targeting`, maps the input actions and mouse clicks and shows the HUD (`ui.hud.turn`, the map name by its `map.*.name` key, `ui.demo.keys`, `ui.demo.map_error` for an invalid world; with combat `ui.hud.health`, the combat line `combat.log.*`, `ui.hud.attack_key`, `ui.hud.auto_target`, `ui.demo.combat_keys`) |
 | `scenes/demo/grid_demo.tscn` | The Spec 001 one-map demo: `GridDemo` with `data/maps/demo_map.tres` and the `TurnEngine` |
 
-Both use `MapView` (colored squares) and `TurnInput`.
+Both use `MapView` (colored squares; with combat one color per enemy kind and a yellow outline on the selected
+enemy, `cell_at(position)` for clicks) and `TurnInput`.
 
 Input path: `TurnInput` (a plain helper owned by each demo) stores one pending action per frame from
 `_unhandled_input`; the demo's `_process` asks it for the action to apply, including the repeat of a held move
-(0.25 s delay, 0.12 s interval). Details:
+(0.25 s delay, 0.12 s interval). In the world demo every action goes through `Targeting.handle`, whose command the
+demo runs on the engine: F (`attack_melee`) and E (`fire`) attack the selected enemy, or with nothing selected and
+auto-targeting on (T, `toggle_auto_target`) select the nearest enemy that attack can reach; Tab (`target_next`)
+cycles through the current map's enemies, nearest first; Esc (`cancel`) clears; a left click selects the enemy on
+the clicked cell or clears on an empty cell (a key action in the same frame wins). Details:
 [001-grid-turn-movement/contracts/input-and-hud.md](001-grid-turn-movement/contracts/input-and-hud.md),
-[002-linked-maps/contracts/input-and-hud.md](002-linked-maps/contracts/input-and-hud.md).
+[002-linked-maps/contracts/input-and-hud.md](002-linked-maps/contracts/input-and-hud.md),
+[003-turn-based-combat/contracts/input-and-hud.md](003-turn-based-combat/contracts/input-and-hud.md).
 
 ## Saved data
 
-None yet (three save layers arrive with Spec 013). Noted for it: `MapState` and the pursuers are the "map state"
-layer; the player's map, cell and turn are runtime state.
+None yet (three save layers arrive with Spec 013). Noted for it: `MapState` (with enemy kinds, health and ids) and
+the pursuers are the "map state" layer; the player's map, cell, turn, health and the random generator state are
+runtime state.

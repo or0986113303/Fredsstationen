@@ -13,6 +13,13 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 		return result
 	if resource.pursuit_distance < 0:
 		result.errors.append("pursuit distance %d is negative" % resource.pursuit_distance)
+	var combat: Combat = null
+	if resource.combat != null:
+		var parsed_combat := CombatParser.parse(resource.combat)
+		for message in parsed_combat.errors:
+			result.errors.append("combat: %s" % message)
+		combat = parsed_combat.combat
+	var glyphs := _enemy_glyphs(resource.combat)
 
 	var maps: Array[WorldMap] = []
 	var index_by_id := {}
@@ -46,7 +53,7 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 		if entry.layout == null:
 			result.errors.append("map '%s' has no layout" % id)
 			continue
-		var parsed := MapLayoutParser.parse(entry.layout.rows, false)
+		var parsed := MapLayoutParser.parse(entry.layout.rows, false, glyphs)
 		if not parsed.errors.is_empty():
 			for message in parsed.errors:
 				result.errors.append("map '%s': %s" % [id, message])
@@ -81,9 +88,31 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 		return result
 
 	var world := World.new(maps, size, resource.pursuit_distance, start)
+	if combat != null:
+		world.combat = combat
+		for index in maps.size():
+			var kinds: Array[int] = []
+			for glyph in maps[index].layout.enemy_glyphs:
+				kinds.append(combat.kind_of_glyph(glyph))
+			world.map_kinds[index] = kinds
 	_warn_unreachable(world, result)
 	result.world = world
 	return result
+
+
+## The characters that mark enemy starts: "E" without combat data, otherwise the glyph of every
+## kind that is one unreserved character (so a broken kind does not add map errors of its own).
+static func _enemy_glyphs(combat: CombatResource) -> String:
+	if combat == null:
+		return MapLayoutParser.ENEMY
+	var glyphs := ""
+	for kind in combat.enemy_kinds:
+		if kind == null or kind.glyph.length() != 1:
+			continue
+		if CombatParser.RESERVED_GLYPHS.has(kind.glyph) or glyphs.contains(kind.glyph):
+			continue
+		glyphs += kind.glyph
+	return glyphs
 
 
 ## Adds a warning for every map that no chain of crossings reaches from the starting map.

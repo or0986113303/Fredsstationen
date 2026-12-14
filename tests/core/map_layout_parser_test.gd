@@ -165,3 +165,26 @@ func test_default_still_requires_a_player_start() -> void:
 	var result := _parse(["...", ".E."])
 	assert_array(result.errors).contains_exactly(["the map has no player start '@'"])
 	assert_bool(_parse(["@"]).layout.has_player_start).is_true()
+
+
+## Spec 003: enemy kinds by glyph (specs/003-turn-based-combat/data-model.md "MapLayout").
+func test_enemy_glyphs_are_recorded_per_start_in_reading_order() -> void:
+	var result := MapLayoutParser.parse(PackedStringArray(["B.E", ".@.", "E.B"]), true, "EB")
+	assert_array(result.errors).is_empty()
+	var layout := result.layout
+	var expected := _cells([Vector2i(0, 0), Vector2i(2, 0), Vector2i(0, 2), Vector2i(2, 2)])
+	assert_array(layout.enemy_starts).is_equal(expected)
+	assert_array(layout.enemy_glyphs).is_equal(PackedStringArray(["B", "E", "E", "B"]))
+	var plain := _parse(["E@E"]).layout
+	assert_array(plain.enemy_glyphs).is_equal(PackedStringArray(["E", "E"]))
+
+
+func test_a_glyph_outside_the_list_is_an_unknown_character() -> void:
+	var result := MapLayoutParser.parse(PackedStringArray(["@.B"]), true, "E")
+	assert_array(result.errors).contains_exactly(
+		["row 0, column 2: unknown character 'B' (use # . @ E)"]
+	)
+	var listed := MapLayoutParser.parse(PackedStringArray(["@.x"]), true, "EB")
+	assert_array(listed.errors).contains_exactly(
+		["row 0, column 2: unknown character 'x' (use # . @ E B)"]
+	)

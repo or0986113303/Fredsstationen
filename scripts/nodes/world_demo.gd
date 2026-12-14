@@ -1,15 +1,15 @@
 class_name WorldDemo
 extends Node2D
-## The joined maps demo: loads the world, owns the WorldEngine, turns input actions into engine
-## calls and shows the HUD (turn and map name). Contract:
-## specs/002-linked-maps/contracts/input-and-hud.md.
+## The joined maps demo: loads the world, owns the WorldEngine, turns input actions and mouse
+## clicks into engine calls through Targeting (the shared selection) and shows the HUD (turn, map
+## name and, with combat, health, the attack keys and the combat line). Contracts:
+## specs/002-linked-maps/contracts/input-and-hud.md and
+## specs/003-turn-based-combat/contracts/input-and-hud.md.
 
-const MOVES := {
-	&"move_up": Vector2i.UP,
-	&"move_down": Vector2i.DOWN,
-	&"move_left": Vector2i.LEFT,
-	&"move_right": Vector2i.RIGHT,
-}
+## Labels shown only when the world has combat data.
+const COMBAT_LABELS: Array[String] = [
+	"HealthLabel", "CombatLabel", "AttackKeyLabel", "AutoTargetLabel", "CombatKeysLabel"
+]
 
 @export var world: WorldResource
 ## Seconds a move key is held before it repeats.
@@ -19,19 +19,31 @@ const MOVES := {
 
 ## Null when the world is invalid.
 var world_engine: WorldEngine
+## The selection and the auto-targeting switch; the switch is kept across a restart.
+var targeting := Targeting.new()
 
 var _input := TurnInput.new()
+var _shown_map: int = -1
+## The first left click of the frame waits for _process and is applied only when no key action
+## came in the same frame (one action per frame).
+var _click_pending := false
+var _clicked_cell := Vector2i(-1, -1)
 
 @onready var _map_view: MapView = $MapView
 @onready var _turn_label: Label = $Hud/TurnLabel
 @onready var _map_label: Label = $Hud/MapLabel
 @onready var _error_label: Label = $Hud/ErrorLabel
+@onready var _health_label: Label = $Hud/HealthLabel
+@onready var _combat_label: Label = $Hud/CombatLabel
+@onready var _attack_key_label: Label = $Hud/AttackKeyLabel
+@onready var _auto_target_label: Label = $Hud/AutoTargetLabel
 
 
 func _ready() -> void:
 	var result := WorldParser.parse(world if world != null else WorldResource.new())
 	for message in result.warnings:
 		push_warning("World data: %s" % message)
+	_show_combat_hud(result.world != null and result.world.combat != null)
 	if not result.errors.is_empty():
 		for message in result.errors:
 			push_error("World data: %s" % message)
@@ -46,23 +58,64 @@ func _ready() -> void:
 	_center_map()
 
 
-## Applies one action at once; returns whether the game state changed.
+## The display name of the first key bound to action in the InputMap ("F", "T"), or "" when
+## none; read on every HUD update, so a rebinding needs no text change.
+static func key_of(action: StringName) -> String:
+	if not InputMap.has_action(action):
+		return ""
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			return (event as InputEventKey).as_text_physical_keycode()
+	return ""
+
+
+## Applies one action at once; returns whether the game state changed (a change of the selection
+## or of the switch alone returns false).
 func handle_action(action: StringName) -> bool:
 	if world_engine == null:
 		return false
-	if MOVES.has(action):
-		return world_engine.try_move(MOVES[action])
-	if action == &"wait_turn":
-		world_engine.wait()
-		return true
-	if action == &"restart":
-		world_engine.reset()
-		return true
+	var changed := _apply(targeting.handle(action, world_engine.enemy_ids))
+	if not changed:
+		_show_map()
+		_update_combat_hud()
+	return changed
+
+
+## Applies a left click on cell (a map cell, or (-1, -1) outside the map): selects the enemy there,
+## or clears the selection on a cell without one. A click never changes the game state, so this
+## always returns false. Ignored in a world without combat.
+func handle_click(cell: Vector2i) -> bool:
+	if world_engine == null or world_engine.world.combat == null:
+		return false
+	targeting.click(world_engine.enemy_at(cell))
+	_show_map()
+	return false
+
+
+func _apply(command: Dictionary) -> bool:
+	match command.kind:
+		&"move":
+			return world_engine.try_move(command.direction)
+		&"wait":
+			return world_engine.wait()
+		&"attack":
+			return world_engine.attack(command.attack_id, world_engine.enemy_cell(command.enemy))
+		&"restart":
+			world_engine.reset()
+			return true
 	return false
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _input.on_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	var button := event as InputEventMouseButton
+	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+		if not _click_pending:
+			var local := _map_view.make_input_local(button) as InputEventMouseButton
+			_clicked_cell = _map_view.cell_at(local.position)
+			_click_pending = true
 		get_viewport().set_input_as_handled()
 
 
@@ -70,16 +123,93 @@ func _process(delta: float) -> void:
 	_input.repeat_delay = repeat_delay
 	_input.repeat_interval = repeat_interval
 	var action := _input.next_action(delta)
+	var clicked := _click_pending
+	_click_pending = false
 	if action != TurnInput.NO_ACTION:
 		handle_action(action)
+	elif clicked:
+		handle_click(_clicked_cell)
 
 
+## After every turn and restart: a map change ends the selection (a pursuer on the crossed edge
+## arrives with its id in the same turn); otherwise a defeated enemy's selection ends.
 func _on_state_changed() -> void:
 	var state := world_engine.state
-	var current := world_engine.world.maps[state.current_map]
-	_map_view.show_state(current.layout, state.current_view())
+	if state.current_map != _shown_map:
+		targeting.clear()
+		_shown_map = state.current_map
+	else:
+		targeting.keep_only(world_engine.enemy_ids())
+	_show_map()
 	_turn_label.text = tr("ui.hud.turn").format({"turn": state.turn})
-	_map_label.text = tr(current.name_key)
+	_map_label.text = tr(world_engine.world.maps[state.current_map].name_key)
+	_update_combat_hud()
+
+
+## Draws the current map with its actors, the enemy kinds and the outline of the selected enemy.
+func _show_map() -> void:
+	var state := world_engine.state
+	var layout := world_engine.world.maps[state.current_map].layout
+	_map_view.show_state(
+		layout,
+		state.current_view(),
+		state.maps[state.current_map].kinds,
+		world_engine.enemy_cell(targeting.selected)
+	)
+
+
+func _update_combat_hud() -> void:
+	var combat := world_engine.world.combat
+	if combat == null:
+		return
+	var state := world_engine.state
+	_health_label.text = (tr("ui.hud.health").format(
+		{"health": maxi(state.player_health, 0), "max": combat.player.max_health}
+	))
+	_combat_label.text = _combat_line(state)
+	_attack_key_label.text = tr("ui.hud.attack_key").format({"key": key_of(&"attack_melee")})
+	var on := tr("ui.hud.on" if targeting.auto_targeting else "ui.hud.off")
+	_auto_target_label.text = (tr("ui.hud.auto_target").format(
+		{"key": key_of(&"toggle_auto_target"), "state": on}
+	))
+
+
+## The outcomes of the last turn joined by two spaces, or the defeat line while defeated.
+func _combat_line(state: WorldState) -> String:
+	if state.is_defeated():
+		return tr("combat.log.player_defeated")
+	var parts := PackedStringArray()
+	for outcome in state.outcomes:
+		parts.append(_describe(outcome))
+	return "  ".join(parts)
+
+
+func _describe(outcome: AttackOutcome) -> String:
+	var names := {"attacker": _name(outcome.attacker), "target": _name(outcome.target)}
+	match outcome.reach:
+		AttackOutcome.Reach.TOO_FAR:
+			return tr("combat.log.too_far").format(names)
+		AttackOutcome.Reach.BLOCKED:
+			return tr("combat.log.blocked").format(names)
+	if not outcome.hit:
+		return tr("combat.log.miss").format(names)
+	names["damage"] = outcome.damage
+	var text := tr("combat.log.hit").format(names)
+	if outcome.defeated and outcome.target != AttackOutcome.PLAYER:
+		text += " " + tr("combat.log.defeated").format(names)
+	return text
+
+
+func _name(kind: int) -> String:
+	var combat := world_engine.world.combat
+	if kind == AttackOutcome.PLAYER:
+		return tr(combat.player.name_key)
+	return tr(combat.enemy_kinds[kind].name_key)
+
+
+func _show_combat_hud(shown: bool) -> void:
+	for label in COMBAT_LABELS:
+		(get_node("Hud/%s" % label) as Label).visible = shown
 
 
 ## Every map has the same size, so the map is centered once.

@@ -12,8 +12,11 @@ const ENEMY := "E"
 
 
 ## With require_player = false a missing '@' is not an error (maps of a world, Spec 002);
-## a second '@' always is.
-static func parse(rows: PackedStringArray, require_player: bool = true) -> MapLayoutParseResult:
+## a second '@' always is. Every character of enemy_glyphs is an enemy start (the glyphs of the
+## enemy kinds, Spec 003); its character is kept in MapLayout.enemy_glyphs.
+static func parse(
+	rows: PackedStringArray, require_player: bool = true, enemy_glyphs: String = ENEMY
+) -> MapLayoutParseResult:
 	var result := MapLayoutParseResult.new()
 	if rows.is_empty():
 		result.errors.append("the map has no rows")
@@ -29,6 +32,7 @@ static func parse(rows: PackedStringArray, require_player: bool = true) -> MapLa
 	var player := Vector2i.ZERO
 	var player_found := false
 	var enemies: Array[Vector2i] = []
+	var glyphs := PackedStringArray()
 
 	for y in height:
 		var row := rows[y]
@@ -57,11 +61,15 @@ static func parse(rows: PackedStringArray, require_player: bool = true) -> MapLa
 				else:
 					player = Vector2i(x, y)
 					player_found = true
-			elif character == ENEMY:
+			elif enemy_glyphs.contains(character):
 				enemies.append(Vector2i(x, y))
+				glyphs.append(character)
 			else:
 				result.errors.append(
-					"row %d, column %d: unknown character '%s' (use # . @ E)" % [y, x, character]
+					(
+						"row %d, column %d: unknown character '%s' (use # . @ %s)"
+						% [y, x, character, _spaced(enemy_glyphs)]
+					)
 				)
 
 	if not player_found and require_player:
@@ -74,5 +82,13 @@ static func parse(rows: PackedStringArray, require_player: bool = true) -> MapLa
 			)
 		)
 	if result.errors.is_empty():
-		result.layout = MapLayout.new(width, height, walls, player, enemies, player_found)
+		result.layout = MapLayout.new(width, height, walls, player, enemies, player_found, glyphs)
 	return result
+
+
+## "EB" -> "E B", for the list of allowed characters in the message.
+static func _spaced(characters: String) -> String:
+	var parts := PackedStringArray()
+	for character in characters:
+		parts.append(character)
+	return " ".join(parts)
