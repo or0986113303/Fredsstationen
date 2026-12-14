@@ -16,18 +16,42 @@ var maps: Array[MapState] = []
 var transit: Array[Pursuer] = []
 ## Creation number of the next pursuer.
 var next_order: int = 0
+## Spec 003 (specs/003-turn-based-combat/data-model.md "WorldState"): whether the world has combat
+## data, the player's current health (0 without combat), the state of the world's random
+## generator after the last roll, and the attacks of the last turn in order.
+var has_combat: bool = false
+var player_health: int = 0
+var rng_state: int = 0
+var outcomes: Array[AttackOutcome] = []
 
 
 static func initial(world: World) -> WorldState:
 	var state := WorldState.new()
 	state.current_map = world.start_map
 	state.player = world.maps[world.start_map].layout.player_start
-	for map in world.maps:
+	var combat := world.combat
+	var next_id := 0
+	for map_index in world.maps.size():
 		var map_state := MapState.new()
-		for start in map.layout.enemy_starts:
-			map_state.add(start, start)
+		var starts := world.maps[map_index].layout.enemy_starts
+		for index in starts.size():
+			var kind: int = world.map_kinds[map_index][index]
+			var health := combat.enemy_kinds[kind].max_health if combat != null else 0
+			map_state.add(starts[index], starts[index], kind, health, next_id)
+			next_id += 1
 		state.maps.append(map_state)
+	if combat != null:
+		state.has_combat = true
+		state.player_health = combat.player.max_health
+		var rng := RandomNumberGenerator.new()
+		rng.seed = combat.rng_seed
+		state.rng_state = rng.state
 	return state
+
+
+## True when the world has combat and the player's health reached zero or less.
+func is_defeated() -> bool:
+	return has_combat and player_health <= 0
 
 
 ## A new GameState with the player, the current map's enemies and the turn, for drawing.
@@ -53,6 +77,10 @@ func duplicate_state() -> WorldState:
 	copy.player = player
 	copy.turn = turn
 	copy.next_order = next_order
+	copy.has_combat = has_combat
+	copy.player_health = player_health
+	copy.rng_state = rng_state
+	copy.outcomes = outcomes.duplicate()
 	for map in maps:
 		copy.maps.append(map.duplicate_state())
 	for pursuer in transit:
@@ -70,9 +98,15 @@ func equals(other: WorldState) -> bool:
 		and next_order == other.next_order
 		and maps.size() == other.maps.size()
 		and transit.size() == other.transit.size()
+		and has_combat == other.has_combat
+		and player_health == other.player_health
+		and rng_state == other.rng_state
+		and outcomes.size() == other.outcomes.size()
 	)
 	for index in maps.size() if same else 0:
 		same = same and maps[index].equals(other.maps[index])
 	for index in transit.size() if same else 0:
 		same = same and transit[index].equals(other.transit[index])
+	for index in outcomes.size() if same else 0:
+		same = same and outcomes[index].equals(other.outcomes[index])
 	return same

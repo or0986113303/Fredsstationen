@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## The shipped demo world (data/world/demo_world.tres) is valid and playable (FR-001, FR-017,
-## specs/002-linked-maps/contracts/input-and-hud.md "Demo world").
+## specs/002-linked-maps/contracts/input-and-hud.md "Demo world"; combat data and the enemy
+## counts of the rebalance: specs/003-turn-based-combat/contracts/input-and-hud.md "Demo data").
 
 const DEMO_WORLD := "res://data/world/demo_world.tres"
 const MAIN_SCENE := "res://scenes/demo/world_demo.tscn"
@@ -28,7 +29,7 @@ func test_four_maps_on_the_grid() -> void:
 	for map in world.maps:
 		assert_bool(GRID.has(map.id)).is_true()
 		assert_that(map.grid_cell).is_equal(GRID[map.id])
-		assert_int(map.layout.enemy_starts.size()).is_between(3, 4)
+		assert_int(map.layout.enemy_starts.size()).is_between(2, 3)
 	assert_that(world.maps[world.start_map].id).is_equal(&"station")
 	assert_int(world.pursuit_distance).is_equal(6)
 
@@ -63,3 +64,46 @@ func test_every_map_name_has_a_translation_row() -> void:
 
 func test_the_world_demo_is_the_main_scene() -> void:
 	assert_str(ProjectSettings.get_setting("application/run/main_scene")).is_equal(MAIN_SCENE)
+
+
+func test_the_combat_data_parses_with_two_kinds() -> void:
+	var combat := _world().combat
+	assert_object(combat).is_not_null()
+	assert_int(combat.enemy_kinds.size()).is_equal(2)
+	assert_that(combat.enemy_kinds[0].id).is_equal(&"raider")
+	assert_str(combat.enemy_kinds[0].glyph).is_equal("E")
+	assert_that(combat.enemy_kinds[1].id).is_equal(&"brute")
+	assert_str(combat.enemy_kinds[1].glyph).is_equal("B")
+	assert_int(combat.player.max_health).is_equal(20)
+	assert_int(combat.rng_seed).is_equal(20261213)
+
+
+func test_both_kinds_are_used_and_brutes_on_two_maps() -> void:
+	var world := _world()
+	var maps_with_brutes := 0
+	var raiders := 0
+	for index in world.maps.size():
+		var kinds: Array = world.map_kinds[index]
+		raiders += kinds.count(0)
+		if kinds.has(1):
+			maps_with_brutes += 1
+	assert_int(raiders).is_greater(0)
+	assert_int(maps_with_brutes).is_equal(2)
+
+
+func test_no_enemy_starts_within_six_cells_of_the_player() -> void:
+	var world := _world()
+	var layout := world.maps[world.start_map].layout
+	for enemy in layout.enemy_starts:
+		var distance := (
+			absi(enemy.x - layout.player_start.x) + absi(enemy.y - layout.player_start.y)
+		)
+		assert_int(distance).is_greater(6)
+
+
+func test_every_combat_name_has_a_translation_row() -> void:
+	var csv := FileAccess.get_file_as_string("res://translations/strings.csv")
+	var combat := _world().combat
+	assert_str(csv).contains("\n%s," % combat.player.name_key)
+	for kind in combat.enemy_kinds:
+		assert_str(csv).contains("\n%s," % kind.name_key)

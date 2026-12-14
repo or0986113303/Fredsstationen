@@ -6,3 +6,5 @@ extends Resource
 ## Largest distance (cells to the crossed edge) at which an enemy still pursues; >= 0.
 @export var pursuit_distance: int = 6
 @export var maps: Array[WorldMapResource] = []
+## Optional combat data (Spec 003); null keeps the Spec 002 rules (no combat).
+@export var combat: CombatResource

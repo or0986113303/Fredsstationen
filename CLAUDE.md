@@ -187,7 +187,7 @@ change goes through a pull request.
   `docs/SESSION_LOG.md`, titled with the date and topic, always with three items: **Done**, **Status** (including
   whether the checks pass, once they exist) and **Next**.
 
-## Current status (2026-12-13)
+## Current status (2026-12-14)
 
 - Stage 0.5 is done; stage 1 is mostly done (Godot 4.7.2, uv, gh, specify-cli, gdtoolkit, VS Code extensions,
   Node LTS, `gh auth login`, `git init`, the empty public GitHub repository). Godot's external editor points to VS Code.
@@ -215,3 +215,7 @@ change goes through a pull request.
 - Spec 002 (2026-12-13): joined maps and switching (`WorldEngine`, pursuit across edges, walk home); the main scene is
   now `scenes/demo/world_demo.tscn` (`grid_demo.tscn` kept). Map tools only evaluated (`specs/002-linked-maps/research.md`
   R8).
+- Spec 003 (2026-12-13 to 2026-12-14): turn-based combat (`Combat`, `CombatParser`, `Targeting`, `WorldEngine.attack`,
+  data in `data/combat/demo_combat.tres`). After the owner's playtest of User Story 2 the input became one shared
+  selection (click / Tab / T auto-targeting; F melee, E ranged on the selected enemy; Esc clears); an unreachable
+  attack uses the turn. The main scene stays `scenes/demo/world_demo.tscn`.

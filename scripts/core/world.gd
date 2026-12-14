@@ -10,6 +10,10 @@ var map_size: Vector2i
 var pursuit_distance: int
 ## Index of the map holding the player start.
 var start_map: int
+## Combat data and rules (Spec 003); null without combat data.
+var combat: Combat = null
+## Per map (same index as maps), the enemy kind index of each enemy start (0 without combat).
+var map_kinds: Array = []
 
 var _index_by_cell: Dictionary = {}
 
@@ -23,6 +27,10 @@ func _init(
 	start_map = start_map_index
 	for index in maps.size():
 		_index_by_cell[maps[index].grid_cell] = index
+		var kinds: Array[int] = []
+		kinds.resize(maps[index].layout.enemy_starts.size())
+		kinds.fill(0)
+		map_kinds.append(kinds)
 
 
 ## The index of the map across the edge of map_index in direction, or -1 when there is none.

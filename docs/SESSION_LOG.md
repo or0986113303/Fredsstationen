@@ -360,3 +360,68 @@ Handoff notes between work sessions. Each section: date and topic, then **Done**
 **Next**
 - Commit, push and a pull request into `develop` (when the owner asks).
 - Next spec: Spec 003 turn-based combat (`/speckit-specify` from an up-to-date `develop`).
+
+## 2026-12-13 — Stage 5: Spec 003 turn-based combat (in progress, User Story 1 done)
+
+**Done**
+- Spec 002 merged into `develop` (pull request #13); branch `002-linked-maps` removed locally and on GitHub.
+- Spec 003 through `/speckit-specify` (owner answers: hit chance plus a damage range from a seeded generator; ranged
+  targets by mouse by default, an auto-targeting hotkey that turns mouse targeting off; melee enemies only, several
+  kinds; owner correction: melee has its own attack key plus a direction, no bump attack, every attack goes through
+  one shared "use an attack on a target" step), `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze` (four rounds,
+  every finding fixed; owner request: the HUD always shows the melee key and the auto-targeting key with its state).
+- `zh_TW` text of the 14 new keys confirmed by the owner ("HP" kept in Latin letters; `Brute` has a non-literal
+  `zh_TW` name), recorded in `translations/drafts/spec-003-combat.md` and `translations/glossary.md`.
+- `/speckit-implement` T001-T021 (Setup, Foundational, User Story 1): `AttackResource`, `CombatantResource`,
+  `CombatResource`, `CombatParser` (24 messages), `Combat` (formulas, range, Bresenham line of fire), `AttackOutcome`,
+  `Targeting` (modes `NONE` and `MELEE_DIRECTION`); `WorldEngine.attack` / `targets`, enemies next to the player
+  attack, defeat stops the turn, the generator state lives in `WorldState.rng_state`. Six input actions (F, E, Tab,
+  Enter, Esc, T); the demo HUD shows health, the combat line, `Melee [F]`, `Auto-target [T]: off` and the combat key
+  help. `data/combat/demo_combat.tres` (research.md R11 values); demo maps reduced to two or three enemies, a brute
+  (`B`) on marsh and ruins.
+- Decision Log in `legacy-design.md`: English combat lines in the past tense ("You hit Raider"); the demo data test
+  now expects 2-3 enemies per map (the one changed assertion in the report); `wait()` returns a bool;
+  `WorldState.has_combat`.
+
+**Status**
+- On branch `003-turn-based-combat`, nothing committed yet. `py -3.15 tools/check.py` passes (234 GdUnit4 tests);
+  the assertion report shows 1 changed assertion (`tests/data/demo_world_test.gd`, enemy count 3-4 to 2-3, from
+  the rebalance). Headless smoke run: no errors or warnings.
+- Waiting for the owner's playtest of User Story 1 (melee with F + direction, enemy attacks, defeat and R).
+
+**Next**
+- Owner playtest of User Story 1; adjust `data/combat/demo_combat.tres` if the balance is off.
+- `/speckit-implement` continues with User Story 2 (T022-T028: ranged attack, mouse click, auto-targeting), then
+  User Story 3 (T029-T032) and Phase 6 (T033-T039).
+
+## 2026-12-14 — Stage 5: Spec 003 turn-based combat (shared selection, User Stories 2 and 3, handoff)
+
+**Done**
+- First User Story 2 (T022-T028: ranged attack, mouse click, auto-targeting modes) implemented; the owner's playtest
+  replaced the two input styles with one shared selection: a click or Tab selects an enemy (yellow outline), F
+  attacks it in melee and E with the ranged attack, Esc clears, a click never attacks; with auto-targeting (T) on,
+  F / E with nothing selected select the nearest enemy that attack can reach. The selection follows the enemy until
+  it is defeated, the player changes map, Esc or a restart. An attack on a selected enemy that is too far or behind a
+  wall uses the turn with a "too far" / "blocked" line. Enter (`confirm`) and "F + direction" removed.
+- The change went through `/speckit-specify` (in place, no new branch), `/speckit-plan` (research.md R13 stable
+  enemy ids, R14 unreachable attack), `/speckit-tasks` (Phases 5-9, Phases 1-4 kept as the record) and
+  `/speckit-analyze` (three rounds; F1: clear the selection on a map change, because a pursuer on the crossed edge
+  arrives in the same turn and keeps its id).
+- `/speckit-implement` Phases 5-9: `MapState.ids`, `Pursuer.id`, `AttackOutcome.reach`, `WorldEngine.enemy_ids` /
+  `enemy_at` / `enemy_cell`, `Targeting` rewritten without modes, `WorldDemo` input through it with mouse clicks;
+  translation rows `combat.log.too_far`, `combat.log.blocked`, changed `ui.demo.combat_keys` (confirmed by the
+  owner), `ui.hud.melee_direction` removed. User Story 3: a seeded 200-action replay through `Targeting` and a data
+  test of every combat value. The owner playtested User Stories 1, 2 and 3; the balance of research.md R11 is kept.
+- Handoff: `specs/architecture.md` (combat, enemy ids, combat data format, input path), dual design documents
+  (format comparison filled, both documents Implemented), `CLAUDE.md`, `TODO.md` (Spec 003 done, the enemy density
+  note resolved).
+
+**Status**
+- On branch `003-turn-based-combat`, nothing committed yet. `py -3.15 tools/check.py` passes (305 GdUnit4 tests);
+  the assertion report shows 1 changed assertion (`tests/data/demo_world_test.gd`, enemy count, from the
+  rebalance). Headless smoke run: no errors or warnings.
+
+**Next**
+- On the owner's request: commit on `003-turn-based-combat`, push, `gh pr create --base develop`, merge on GitHub
+  once the checks pass, then `git pull --ff-only` on `develop`.
+- Spec 004 field of view (`/speckit-specify` from an up-to-date `develop`).
