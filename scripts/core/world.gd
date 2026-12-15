@@ -14,6 +14,12 @@ var start_map: int
 var combat: Combat = null
 ## Per map (same index as maps), the enemy kind index of each enemy start (0 without combat).
 var map_kinds: Array = []
+## Field of view (Spec 005, specs/005-field-of-view/data-model.md "World"): whether the world
+## has vision data, the player's sight range (0 without) and the sight range per enemy kind
+## index (one entry, the default, without combat; empty without vision).
+var has_vision: bool = false
+var player_sight: int = 0
+var enemy_sight: Array[int] = []
 
 var _index_by_cell: Dictionary = {}
 
@@ -31,6 +37,11 @@ func _init(
 		kinds.resize(maps[index].layout.enemy_starts.size())
 		kinds.fill(0)
 		map_kinds.append(kinds)
+
+
+## The sight range of enemy kind kind (worlds with vision only).
+func sight_of_kind(kind: int) -> int:
+	return enemy_sight[kind]
 
 
 ## The index of the map across the edge of map_index in direction, or -1 when there is none.

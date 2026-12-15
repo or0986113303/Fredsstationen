@@ -13,6 +13,9 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 		return result
 	if resource.pursuit_distance < 0:
 		result.errors.append("pursuit distance %d is negative" % resource.pursuit_distance)
+	if resource.vision != null:
+		_check_sight(resource.vision.player_sight_range, "player", result)
+		_check_sight(resource.vision.enemy_sight_range, "enemy", result)
 	var combat: Combat = null
 	if resource.combat != null:
 		var parsed_combat := CombatParser.parse(resource.combat)
@@ -95,9 +98,33 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 			for glyph in maps[index].layout.enemy_glyphs:
 				kinds.append(combat.kind_of_glyph(glyph))
 			world.map_kinds[index] = kinds
+	if resource.vision != null:
+		_set_vision(world, resource.vision)
 	_warn_unreachable(world, result)
 	result.world = world
 	return result
+
+
+## Messages V1 and V2 (specs/005-field-of-view/contracts/vision-format.md).
+static func _check_sight(value: int, who: String, result: WorldParseResult) -> void:
+	if value < 1 or value > MapLayoutParser.MAX_WIDTH:
+		result.errors.append(
+			"vision: %s sight range %d is outside 1..%d" % [who, value, MapLayoutParser.MAX_WIDTH]
+		)
+
+
+## Fills the vision fields of world: the player's range and one range per enemy kind (the kind's
+## own when not 0, otherwise the default; one entry, the default, without combat).
+static func _set_vision(world: World, vision: VisionResource) -> void:
+	world.has_vision = true
+	world.player_sight = vision.player_sight_range
+	world.enemy_sight.clear()
+	if world.combat == null:
+		world.enemy_sight.append(vision.enemy_sight_range)
+		return
+	for kind in world.combat.enemy_kinds:
+		var own := kind.sight_range
+		world.enemy_sight.append(own if own > 0 else vision.enemy_sight_range)
 
 
 ## The characters that mark enemy starts: "E" without combat data, otherwise the glyph of every

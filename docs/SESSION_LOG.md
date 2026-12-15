@@ -471,3 +471,32 @@ Findings: C01 Accepted (index in the revision digest), C02 Escalated (plugin too
 - On the owner's request: commit, push, `gh pr create --base develop`, merge on GitHub once the checks pass,
   `git pull --ff-only` on `develop`, then `py -3.15 tools/github_protection.py --apply`.
 - Spec 005 field of view (`/speckit-specify` from an up-to-date `develop`).
+
+## 2026-12-15 Spec 005 field of view
+
+Writer: Claude
+Reviewer: Codex
+Findings: E-C01 Accepted (unseen enemies steer by last known cell or home only), E-C02 Accepted (pursuit decided before leaving the departure cell), E-C03 Accepted (one movement rule for every map), E-C04 Accepted (one refused step forgets the player), E-C05 Accepted (sight range 1 to 40 inclusive), E-C06 Accepted (SC-005 workload and median defined), E-C07 Accepted (departure check updates every enemy first), E-C08 Accepted (a wall is visible only within range), E-C09 Escalated (owner accepted the fix of US2 scenario 5), D-C01 Accepted (view updated every turn incl. the fatal one), D-C02 Accepted (memory cleared on arrival, home from the next action), D-C03 Accepted (hidden-crossing playtest split in two), D-C04 Accepted (benchmark uses pre-turn enemy cells), D-C05 Accepted (symmetry checked at range 40 on shipped maps), D-C06 Escalated (owner accepted the T004 wording fix), F-C01 Accepted (replay compares exact cells and memory per map, fatal turns too)
+
+**Done**
+- Spec 005 (`specs/005-field-of-view/`): `Vision` (one symmetric line-of-sight rule with a round range and the
+  corner rule), optional `VisionResource` on the world and `sight_range` per enemy kind (1..40, errors V1-V3);
+  `MapState.seen` / `last_known`, `WorldState.visible`; enemies chase only what they see, search the last known
+  cell, then go home, on every map; departure sight check before pursuit; selection, cycling, auto-targeting and
+  attacks only on visible enemies; fog of war in `MapView` (visible, remembered, unknown).
+- Tests first for `scripts/core/` (12 new suites, 396 test cases in all); timing test: median 759 us per turn on a
+  40 x 22 map with 12 enemies (limit 5 ms).
+- Owner playtest passed after lowering the demo's enemy sight range from 6 to 4 (data only; legacy-design.md
+  "Decision Log"). `specs/architecture.md`, `format-comparison.md`, `AGENTS.md` and `TODO.md` updated.
+- Spec 004 T051: the owner ran `py -3.15 tools/github_protection.py --apply` on 2026-12-15.
+- AI-generated content: none in this feature.
+
+**Status**
+- Every task of Spec 005 is done; uncommitted on `005-field-of-view`. `py -3.15 tools/check.py` passes (8 items);
+  the assertion report shows 0 changed assertions since `develop`. Final review round 2 has no open id.
+
+**Next**
+- On the owner's request: commit, push, `gh pr create --base develop`, merge on GitHub once the checks pass,
+  `git pull --ff-only` on `develop`.
+- Owner decision: retune attack ranges and sight ranges once weapons and skills exist (Spec 007 / 008).
+- Spec 006 enemy AI (`/speckit-specify` from an up-to-date `develop`).

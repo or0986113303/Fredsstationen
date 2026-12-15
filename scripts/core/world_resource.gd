@@ -8,3 +8,6 @@ extends Resource
 @export var maps: Array[WorldMapResource] = []
 ## Optional combat data (Spec 003); null keeps the Spec 002 rules (no combat).
 @export var combat: CombatResource
+## Optional field-of-view data (Spec 005); null keeps the Spec 003 rules (the whole map is
+## visible, enemies always chase).
+@export var vision: VisionResource

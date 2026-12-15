@@ -13,6 +13,10 @@ extends Node2D
 @export var marker_color: Color = Color(1.0, 0.95, 0.4)
 ## Gap in pixels between an actor's square and its cell's edge.
 @export var actor_inset: int = 2
+## Fog (Spec 005): the color of cells never seen, and how much black is mixed into the floor and
+## wall colors of remembered cells (0 = unchanged, 1 = black).
+@export var unknown_color: Color = Color(0.04, 0.04, 0.05)
+@export_range(0.0, 1.0) var remembered_dim: float = 0.55
 
 ## The cell drawn with the marker outline, (-1, -1) for none. Read-only for callers.
 var marked := Vector2i(-1, -1)
@@ -20,21 +24,42 @@ var marked := Vector2i(-1, -1)
 var _layout: MapLayout
 var _state: GameState
 var _kinds: Array[int] = []
+var _cell_states := PackedByteArray()
 
 
 ## Remembers what to draw and schedules a redraw. kinds: the enemy kind of each enemy of state
-## (same index); marked: the cell to outline, (-1, -1) for none.
+## (same index); marked: the cell to outline, (-1, -1) for none; cell_states: per cell 2 visible,
+## 1 remembered, 0 unknown, empty to draw every cell as visible
+## (specs/005-field-of-view/contracts/view-and-input.md).
 func show_state(
 	layout: MapLayout,
 	state: GameState,
 	kinds: Array[int] = [],
 	marked_cell: Vector2i = Vector2i(-1, -1),
+	cell_states: PackedByteArray = PackedByteArray(),
 ) -> void:
 	_layout = layout
 	_state = state
 	_kinds = kinds
 	marked = marked_cell
+	_cell_states = cell_states
 	queue_redraw()
+
+
+## The drawn state of cell: 2 visible, 1 remembered, 0 unknown; 2 without cell states.
+func cell_state(cell: Vector2i) -> int:
+	if _cell_states.is_empty():
+		return 2
+	if _layout == null or not _layout.in_bounds(cell):
+		return 0
+	return _cell_states[cell.y * _layout.width + cell.x]
+
+
+## Whether enemy index of the shown state is drawn (only on visible cells).
+func enemy_drawn(index: int) -> bool:
+	if _state == null or index < 0 or index >= _state.enemies.size():
+		return false
+	return cell_state(_state.enemies[index]) == 2
 
 
 ## The map cell under position (local to this node), or (-1, -1) outside the map.
@@ -58,13 +83,23 @@ func _draw() -> void:
 	for y in _layout.height:
 		for x in _layout.width:
 			var cell := Vector2i(x, y)
-			var color := wall_color if _layout.is_wall(cell) else floor_color
-			draw_rect(_cell_rect(cell, 0), color)
+			draw_rect(_cell_rect(cell, 0), _terrain_color(cell))
 	for index in _state.enemies.size():
-		draw_rect(_cell_rect(_state.enemies[index], actor_inset), _enemy_color(index))
+		if enemy_drawn(index):
+			draw_rect(_cell_rect(_state.enemies[index], actor_inset), _enemy_color(index))
 	draw_rect(_cell_rect(_state.player, actor_inset), player_color)
-	if _layout.in_bounds(marked):
+	if _layout.in_bounds(marked) and cell_state(marked) == 2:
 		draw_rect(_cell_rect(marked, 0), marker_color, false, 1.0)
+
+
+func _terrain_color(cell: Vector2i) -> Color:
+	var color := wall_color if _layout.is_wall(cell) else floor_color
+	match cell_state(cell):
+		0:
+			return unknown_color
+		1:
+			return color.lerp(Color.BLACK, remembered_dim)
+	return color
 
 
 func _enemy_color(index: int) -> Color:

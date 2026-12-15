@@ -23,6 +23,11 @@ var has_combat: bool = false
 var player_health: int = 0
 var rng_state: int = 0
 var outcomes: Array[AttackOutcome] = []
+## Spec 005 (specs/005-field-of-view/data-model.md "WorldState"): whether the world has vision
+## data, and the current map's visible cells (one byte per cell, 1 = visible) after the last view
+## update; empty without vision.
+var has_vision: bool = false
+var visible: PackedByteArray = PackedByteArray()
 
 
 static func initial(world: World) -> WorldState:
@@ -39,7 +44,11 @@ static func initial(world: World) -> WorldState:
 			var health := combat.enemy_kinds[kind].max_health if combat != null else 0
 			map_state.add(starts[index], starts[index], kind, health, next_id)
 			next_id += 1
+		if world.has_vision:
+			map_state.seen.resize(world.map_size.x * world.map_size.y)
+			map_state.seen.fill(0)
 		state.maps.append(map_state)
+	state.has_vision = world.has_vision
 	if combat != null:
 		state.has_combat = true
 		state.player_health = combat.player.max_health
@@ -81,6 +90,8 @@ func duplicate_state() -> WorldState:
 	copy.player_health = player_health
 	copy.rng_state = rng_state
 	copy.outcomes = outcomes.duplicate()
+	copy.has_vision = has_vision
+	copy.visible = visible.duplicate()
 	for map in maps:
 		copy.maps.append(map.duplicate_state())
 	for pursuer in transit:
@@ -102,6 +113,8 @@ func equals(other: WorldState) -> bool:
 		and player_health == other.player_health
 		and rng_state == other.rng_state
 		and outcomes.size() == other.outcomes.size()
+		and has_vision == other.has_vision
+		and visible == other.visible
 	)
 	for index in maps.size() if same else 0:
 		same = same and maps[index].equals(other.maps[index])

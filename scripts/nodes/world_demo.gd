@@ -146,7 +146,8 @@ func _on_state_changed() -> void:
 	_update_combat_hud()
 
 
-## Draws the current map with its actors, the enemy kinds and the outline of the selected enemy.
+## Draws the current map with its actors, the enemy kinds, the outline of the selected enemy and,
+## with vision, the fog (specs/005-field-of-view/contracts/view-and-input.md).
 func _show_map() -> void:
 	var state := world_engine.state
 	var layout := world_engine.world.maps[state.current_map].layout
@@ -154,7 +155,8 @@ func _show_map() -> void:
 		layout,
 		state.current_view(),
 		state.maps[state.current_map].kinds,
-		world_engine.enemy_cell(targeting.selected)
+		world_engine.enemy_cell(targeting.selected),
+		world_engine.cell_states()
 	)
 
 

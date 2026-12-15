@@ -101,6 +101,13 @@ static func _check_kind(resource: CombatResource, index: int, errors: PackedStri
 				)
 				break
 	var who := _kind_name(kind, index)
+	if kind.sight_range < 0 or kind.sight_range > MapLayoutParser.MAX_WIDTH:
+		errors.append(
+			(
+				"%s: sight range %d is outside 0..%d (0 uses the world's enemy sight range)"
+				% [who, kind.sight_range, MapLayoutParser.MAX_WIDTH]
+			)
+		)
 	if kind.glyph.length() != 1:
 		errors.append("%s: glyph '%s' is not one character" % [who, kind.glyph])
 		return
