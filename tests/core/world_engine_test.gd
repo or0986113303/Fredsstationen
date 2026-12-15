@@ -154,8 +154,18 @@ func test_after_crossing_only_the_new_maps_enemies_chase() -> void:
 	assert_that(engine.state.maps[0].enemies[0]).is_equal(Vector2i(0, 0))
 
 
+## Spec 006 (research.md R12, R13): the world engine takes shortest-way steps while TurnEngine
+## keeps the greedy step, so the two agree only on open floor: the parity runs on demo_map with
+## its inner walls cleared (the border kept). Steps around walls: world_vision_replay_test and
+## path_step_exhaustive_test.
 func test_one_map_world_matches_the_turn_engine() -> void:
-	var rows := (load("res://data/maps/demo_map.tres") as MapLayoutResource).rows
+	var demo_rows := (load("res://data/maps/demo_map.tres") as MapLayoutResource).rows
+	var rows := PackedStringArray()
+	for y in demo_rows.size():
+		var row := demo_rows[y]
+		if y > 0 and y < demo_rows.size() - 1:
+			row = row[0] + row.substr(1, row.length() - 2).replace("#", ".") + row[-1]
+		rows.append(row)
 	var turn_engine := TurnEngine.new(MapLayoutParser.parse(rows).layout)
 	var map_rows: Array[String] = []
 	map_rows.assign(rows)

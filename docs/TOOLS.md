@@ -35,7 +35,7 @@
 | Open world (joined small maps) | Our own `WorldEngine` (Spec 002); map editing: LDtk + LDtk Importer or Tiled + YATI (evaluated, not adopted) | Map switching is a core system of ours. Tool evaluation in `specs/002-linked-maps/research.md` R8: LDtk fits a world grid of small maps best (the Importer lists Godot 4.3, no 4.7 statement); YATI states a test with Godot 4.7.2 and Tiled 1.12.2. Adopting one is a later spec that starts with a spike on 4.7.2 |
 | Fully turn-based | Built-in TileMapLayer + AStarGrid2D | Grid maps, pathfinding |
 | Turn / state flow | Godot State Charts v0.22.5 (`addons/godot_state_charts/`, MIT, enabled) | Player turn, enemy turn, animating, in event |
-| Enemy AI | LimboAI | Behavior trees + state machines |
+| Enemy AI | LimboAI | Evaluated in Spec 006. The four modes run synchronously in pure GDScript without scene nodes or extension binaries. Reconsider for group tactics. |
 | Dialogue / story | Dialogic or Dialogue Manager | Main and side quest dialogue branches; chosen in Spec 013 by key-based translation support |
 | RPG data | Pandora | Items, spells, monsters, quests, NPCs |
 | Roguelike map generation | Gaea 1.x (stable) | 2.0 is still in early development; not for the real project yet |

@@ -66,14 +66,17 @@ func test_the_world_demo_is_the_main_scene() -> void:
 	assert_str(ProjectSettings.get_setting("application/run/main_scene")).is_equal(MAIN_SCENE)
 
 
-func test_the_combat_data_parses_with_two_kinds() -> void:
+## Spec 006 (research.md R14, owner approval 2026-12-15): a third kind, the scavenger.
+func test_the_combat_data_parses_with_three_kinds() -> void:
 	var combat := _world().combat
 	assert_object(combat).is_not_null()
-	assert_int(combat.enemy_kinds.size()).is_equal(2)
+	assert_int(combat.enemy_kinds.size()).is_equal(3)
 	assert_that(combat.enemy_kinds[0].id).is_equal(&"raider")
 	assert_str(combat.enemy_kinds[0].glyph).is_equal("E")
 	assert_that(combat.enemy_kinds[1].id).is_equal(&"brute")
 	assert_str(combat.enemy_kinds[1].glyph).is_equal("B")
+	assert_that(combat.enemy_kinds[2].id).is_equal(&"scavenger")
+	assert_str(combat.enemy_kinds[2].glyph).is_equal("S")
 	assert_int(combat.player.max_health).is_equal(20)
 	assert_int(combat.rng_seed).is_equal(20261213)
 
@@ -129,3 +132,33 @@ func test_every_combat_name_has_a_translation_row() -> void:
 	assert_str(csv).contains("\n%s," % combat.player.name_key)
 	for kind in combat.enemy_kinds:
 		assert_str(csv).contains("\n%s," % kind.name_key)
+
+
+func test_the_behavior_data_is_within_the_bounds() -> void:
+	var resource := load(DEMO_WORLD) as WorldResource
+	var behavior := resource.behavior
+	assert_object(behavior).is_not_null()
+	assert_int(behavior.wander_radius).is_between(0, BehaviorParser.MAX_RADIUS)
+	assert_int(behavior.pause_min).is_between(0, BehaviorParser.MAX_PAUSE)
+	assert_int(behavior.pause_max).is_between(behavior.pause_min, BehaviorParser.MAX_PAUSE)
+	assert_int(behavior.personalities.size()).is_equal(3)
+	assert_bool(_world().has_behavior).is_true()
+
+
+func test_every_kind_names_a_valid_initiative_and_personality() -> void:
+	var resource := load(DEMO_WORLD) as WorldResource
+	var ids: Array[StringName] = []
+	for personality in resource.behavior.personalities:
+		ids.append(personality.id)
+	for kind in resource.combat.enemy_kinds:
+		assert_bool(BehaviorParser.INITIATIVES.has(kind.initiative)).is_true()
+		assert_bool(ids.has(kind.personality)).is_true()
+
+
+func test_a_scavenger_starts_on_the_maps() -> void:
+	var world := _world()
+	var scavengers := 0
+	for index in world.maps.size():
+		var kinds: Array = world.map_kinds[index]
+		scavengers += kinds.count(2)
+	assert_int(scavengers).is_greater_equal(1)

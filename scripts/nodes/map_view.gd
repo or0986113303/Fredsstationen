@@ -8,11 +8,15 @@ extends Node2D
 @export var player_color: Color = Color(0.32, 0.76, 0.95)
 @export var enemy_color: Color = Color(0.9, 0.32, 0.26)
 ## Enemy color per enemy kind (index = kind, Spec 003); enemy_color for a kind without one.
-@export var kind_colors: Array[Color] = [Color(0.9, 0.32, 0.26), Color(0.86, 0.6, 0.18)]
+@export var kind_colors: Array[Color] = [
+	Color(0.9, 0.32, 0.26), Color(0.86, 0.6, 0.18), Color(0.62, 0.78, 0.36)
+]
 ## Outline of the marked target (auto-targeting, Spec 003).
 @export var marker_color: Color = Color(1.0, 0.95, 0.4)
 ## Gap in pixels between an actor's square and its cell's edge.
 @export var actor_inset: int = 2
+## Gap in pixels for peaceful enemies (Spec 006), drawn smaller than hostile ones.
+@export var peaceful_inset: int = 5
 ## Fog (Spec 005): the color of cells never seen, and how much black is mixed into the floor and
 ## wall colors of remembered cells (0 = unchanged, 1 = black).
 @export var unknown_color: Color = Color(0.04, 0.04, 0.05)
@@ -24,25 +28,29 @@ var marked := Vector2i(-1, -1)
 var _layout: MapLayout
 var _state: GameState
 var _kinds: Array[int] = []
+var _hostile: Array[bool] = []
 var _cell_states := PackedByteArray()
 
 
 ## Remembers what to draw and schedules a redraw. kinds: the enemy kind of each enemy of state
 ## (same index); marked: the cell to outline, (-1, -1) for none; cell_states: per cell 2 visible,
 ## 1 remembered, 0 unknown, empty to draw every cell as visible
-## (specs/005-field-of-view/contracts/view-and-input.md).
+## (specs/005-field-of-view/contracts/view-and-input.md); hostile: per enemy whether it is hostile,
+## empty to draw every enemy as hostile (specs/006-enemy-ai/contracts/view.md).
 func show_state(
 	layout: MapLayout,
 	state: GameState,
 	kinds: Array[int] = [],
 	marked_cell: Vector2i = Vector2i(-1, -1),
 	cell_states: PackedByteArray = PackedByteArray(),
+	hostile: Array[bool] = [],
 ) -> void:
 	_layout = layout
 	_state = state
 	_kinds = kinds
 	marked = marked_cell
 	_cell_states = cell_states
+	_hostile = hostile
 	queue_redraw()
 
 
@@ -60,6 +68,12 @@ func enemy_drawn(index: int) -> bool:
 	if _state == null or index < 0 or index >= _state.enemies.size():
 		return false
 	return cell_state(_state.enemies[index]) == 2
+
+
+## Whether enemy index of the shown state is drawn as peaceful (smaller): only when hostility was
+## given and the enemy is not hostile.
+func enemy_peaceful(index: int) -> bool:
+	return index >= 0 and index < _hostile.size() and not _hostile[index]
 
 
 ## The map cell under position (local to this node), or (-1, -1) outside the map.
@@ -86,7 +100,8 @@ func _draw() -> void:
 			draw_rect(_cell_rect(cell, 0), _terrain_color(cell))
 	for index in _state.enemies.size():
 		if enemy_drawn(index):
-			draw_rect(_cell_rect(_state.enemies[index], actor_inset), _enemy_color(index))
+			var inset := peaceful_inset if enemy_peaceful(index) else actor_inset
+			draw_rect(_cell_rect(_state.enemies[index], inset), _enemy_color(index))
 	draw_rect(_cell_rect(_state.player, actor_inset), player_color)
 	if _layout.in_bounds(marked) and cell_state(marked) == 2:
 		draw_rect(_cell_rect(marked, 0), marker_color, false, 1.0)

@@ -164,7 +164,7 @@ Merge commits are exempt. The author address stays the owner's GitHub noreply ad
 
 - **Roles**: one agent writes a spec (the writer), the other reviews it (the reviewer). The default is Claude writes,
   Codex reviews. The roles swap for a spec only when the owner asks and the new writer's readiness is recorded in that
-  spec's evidence; Codex as writer is not demonstrated yet.
+  spec's evidence. See `specs/006-enemy-ai/evidence.md` for the first implementation handoff.
 - **The reviewer never edits the writer's branch**. It reports findings; the writer answers and fixes. A reviewer
   reproduces a finding only in a throwaway copy outside the checkout.
 - **Review again after changes**: when the writer changes files after a review, the next call of the same stage
@@ -265,3 +265,6 @@ Approved by the owner on 2026-12-14:
   they see and search the last known cell, only enemies that saw the player pursue across edges; selection only
   finds visible enemies. Demo ranges: player 8, enemies 4 (lowered in the playtest; attack and sight ranges are
   tuned again with weapons and skills).
+- Spec 006 (2026-12-15): enemy AI in the world demo. `EnemyTurn` chooses wandering, chasing, searching or fleeing.
+  `PathStep` finds shortest paths. Optional behavior data sets initiative, personalities and a separate wandering
+  seed. Peaceful enemies appear smaller. All seven owner playtests passed.

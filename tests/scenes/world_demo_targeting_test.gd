@@ -77,13 +77,15 @@ func test_clicks_change_keep_or_clear_the_selection() -> void:
 	assert_int(_turn(demo)).is_equal(0)
 
 
+## Spec 006 (research.md R13): enemy 0 now walks around its wall to (3, 1), which holds enemy 1
+## in place, so the moving enemy 2 is the one followed.
 func test_the_outline_follows_the_selected_enemy() -> void:
 	var demo := _one_map()
-	demo.handle_click(Vector2i(4, 1))
+	demo.handle_click(Vector2i(0, 2))
 	assert_bool(demo.handle_action(&"wait_turn")).is_true()
-	var cell := demo.world_engine.enemy_cell(1)
-	assert_that(cell).is_not_equal(Vector2i(4, 1))
-	assert_int(demo.targeting.selected).is_equal(1)
+	var cell := demo.world_engine.enemy_cell(2)
+	assert_that(cell).is_not_equal(Vector2i(0, 2))
+	assert_int(demo.targeting.selected).is_equal(2)
 	assert_that(_marked(demo)).is_equal(cell)
 
 

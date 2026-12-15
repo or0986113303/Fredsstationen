@@ -16,6 +16,11 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 	if resource.vision != null:
 		_check_sight(resource.vision.player_sight_range, "player", result)
 		_check_sight(resource.vision.enemy_sight_range, "enemy", result)
+	var parsed_behavior := BehaviorParser.parse(
+		resource.behavior, resource.combat, resource.vision != null
+	)
+	for message in parsed_behavior.errors:
+		result.errors.append("behavior: %s" % message)
 	var combat: Combat = null
 	if resource.combat != null:
 		var parsed_combat := CombatParser.parse(resource.combat)
@@ -100,6 +105,8 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 			world.map_kinds[index] = kinds
 	if resource.vision != null:
 		_set_vision(world, resource.vision)
+	world.has_behavior = resource.behavior != null
+	world.behavior = parsed_behavior.behavior
 	_warn_unreachable(world, result)
 	result.world = world
 	return result

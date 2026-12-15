@@ -1,8 +1,9 @@
 class_name MapState
 extends RefCounted
 ## The enemies of one map of a world (specs/002-linked-maps/data-model.md "MapState", with the
-## combat lists of specs/003-turn-based-combat/data-model.md and the vision fields of
-## specs/005-field-of-view/data-model.md).
+## combat lists of specs/003-turn-based-combat/data-model.md, the vision fields of
+## specs/005-field-of-view/data-model.md and the behavior lists of
+## specs/006-enemy-ai/data-model.md).
 
 ## No last known cell.
 const NO_CELL := Vector2i(-1, -1)
@@ -25,6 +26,12 @@ var last_known: Array[Vector2i] = []
 ## One byte per cell of the map (row-major), 1 for every cell the player saw on this map since the
 ## restart (Spec 005); empty without vision.
 var seen: PackedByteArray = PackedByteArray()
+## Spec 006: whether the enemy with the same index is hostile, the mode of its last action
+## (EnemyBehavior.Mode), its wander cell (NO_CELL for none) and its remaining pause turns.
+var hostile: Array[bool] = []
+var modes: Array[int] = []
+var wander_cells: Array[Vector2i] = []
+var pauses: Array[int] = []
 
 
 func add(
@@ -34,6 +41,8 @@ func add(
 	current_health: int = 0,
 	id: int = -1,
 	known: Vector2i = NO_CELL,
+	is_hostile: bool = true,
+	mode: int = EnemyBehavior.Mode.WANDERING,
 ) -> void:
 	enemies.append(cell)
 	homes.append(home)
@@ -41,6 +50,10 @@ func add(
 	health.append(current_health)
 	ids.append(id)
 	last_known.append(known)
+	hostile.append(is_hostile)
+	modes.append(mode)
+	wander_cells.append(NO_CELL)
+	pauses.append(0)
 
 
 func remove(index: int) -> void:
@@ -50,6 +63,10 @@ func remove(index: int) -> void:
 	health.remove_at(index)
 	ids.remove_at(index)
 	last_known.remove_at(index)
+	hostile.remove_at(index)
+	modes.remove_at(index)
+	wander_cells.remove_at(index)
+	pauses.remove_at(index)
 
 
 func duplicate_state() -> MapState:
@@ -61,6 +78,10 @@ func duplicate_state() -> MapState:
 	copy.ids = ids.duplicate()
 	copy.last_known = last_known.duplicate()
 	copy.seen = seen.duplicate()
+	copy.hostile = hostile.duplicate()
+	copy.modes = modes.duplicate()
+	copy.wander_cells = wander_cells.duplicate()
+	copy.pauses = pauses.duplicate()
 	return copy
 
 
@@ -74,4 +95,8 @@ func equals(other: MapState) -> bool:
 		and ids == other.ids
 		and last_known == other.last_known
 		and seen == other.seen
+		and hostile == other.hostile
+		and modes == other.modes
+		and wander_cells == other.wander_cells
+		and pauses == other.pauses
 	)

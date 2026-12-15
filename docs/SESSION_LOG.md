@@ -500,3 +500,80 @@ Findings: E-C01 Accepted (unseen enemies steer by last known cell or home only),
   `git pull --ff-only` on `develop`.
 - Owner decision: retune attack ranges and sight ranges once weapons and skills exist (Spec 007 / 008).
 - Spec 006 enemy AI (`/speckit-specify` from an up-to-date `develop`).
+## 2026-12-15 Spec 006 enemy AI implementation handoff
+
+Writer: Codex (taking over from Claude after T044)
+Reviewer: Codex (expectations and design), Claude (final review unrecorded)
+Findings: E-C01 Accepted (US1 test and SC-005 now gain sight first then lose it behind a wall), E-C02 Accepted (Current cell excluded from wander picks; pause starts after the landing action), E-C03 Accepted (Seeing the player drops wander cell and pause; wandering restarts with a new pick), E-C04 Accepted (Seed is a signed 64-bit integer negatives and 0 valid omitted means 0), E-C05 Accepted (Behavior data optional; built-in never-flee radius-0 personality when absent), E-C06 Accepted (FR-010 reports the state of the most recent action; init skip and arrival defined), E-C07 Accepted (SC-001 limited to empty maps; blocked and occupied cases checked separately), E-C08 Accepted (SC-002 asserts per-personality coverage; never-flee personality keeps chasing), E-C09 Accepted (FR-002 now exempts the walk home that ends next to an occupied home cell), E-C10 Accepted (FR-007 defines flee-minded without sight; it records nothing when hit flees on sight), E-C11 Accepted (US3.6 now chases or flees by personality and current health on reacquiring sight), E-C12 Accepted (Wander radius 0 always means walk home; stated in US2 intro US2.5 and US3.2), E-C13 Accepted (Flee-minded enemies record no departure cell and never search it US4.4 FR-007), D-C01 Accepted (B1 no longer stops validation; T006 expects B1 together with B2), D-C02 Accepted (T008: with max_health 0 only WOUNDED is false; ON_SIGHT stays true), D-C03 Accepted (T044 and R15: no defeat possible every wait advances mode mix asserted), D-C04 Accepted (Fatal-turn skip asserted in T014; pursuit mode transfer moved from T012 to T028)
+
+**Done**
+- Claude implemented shortest paths, initiative, provocation, wandering, searching and flight, plus demo data,
+  peaceful drawing, the scavenger translation and tests. See research.md R13 for approved test changes.
+- Codex bounded the wander search by radius and avoided repeated floor checks. Updated architecture,
+  design comparison, tools and content records. See specs/006-enemy-ai/evidence.md for the handoff.
+
+**Status**
+- The owner passed all seven SC-005 scenarios. Uncommitted on 006-enemy-ai. All eight local checks passed, including 528 GdUnit4 cases. Median wait
+  1745 us over 100 timed turns (limit 5000 us). The previous GdUnit4 exit warnings about 11 ObjectDB
+  instances and five resources persisted. No test orphans reported.
+- The final review returned a header without its separator row. The review tool rejected it and wrote no
+  record. T053 stays open. No automatic retry.
+
+**Next**
+- Resolve final review before closing the spec. Run the full check
+  on the final revision. Commit and publish only on the owner's instructions.
+
+
+## 2026-12-15 Spec 006 replay verification
+
+Writer: Codex
+Reviewer: Independent final review pending (T053)
+Findings: Self-C01 Accepted (Checked crossing turns against the model), Self-C02 Accepted (Checked exact wander steps and pause counts), Self-C03 Accepted (Confirmed world order in architecture)
+
+**Done**
+- Verified the existing crossing and wandering fixes after the handoff. Added an explicit failure for any
+  replay action that does not advance one turn. The 240-turn probe included 48 crossings and rejected
+  four corrupted snapshots. See specs/006-enemy-ai/evidence.md.
+- Confirmed the documented turn order matches WorldEngine._enemies_act.
+
+**Status**
+- All eight local checks passed. All 528 GdUnit4 cases passed. Median wait was 1757 us against 5000 us.
+  The prior Godot exit warnings remain. No gameplay changes in this follow-up. Uncommitted on 006-enemy-ai.
+
+**Next**
+- T053 is the only open task. The owner deferred independent review. No retry was made.
+
+## 2026-12-15 Spec 006 final self-review
+
+Writer: Codex
+Reviewer: Codex (owner-approved self-review for T053 only)
+Findings: C01 Accepted (Verified crossing actions on every advanced turn), C02 Accepted (Verified exact wander cells and pause counts), C03 Accepted (Verified world order against the engine)
+
+**Done**
+- Closed T053 by owner request. The owner reported that Claude had exhausted its usage allowance.
+  This was a cost exception for Spec 006 only. No independent final sign-off was obtained.
+- Recorded the scope and verification in specs/006-enemy-ai/evidence.md. All 55 tasks are checked.
+
+**Status**
+- All eight local checks passed with 528 GdUnit4 cases on the reviewed implementation. The owner passed
+  all seven playtest scenarios. No open self-review findings. The branch is uncommitted.
+
+**Next**
+- Commit and publish only on the owner's instructions. Verify SC-004 again in GitHub CI.
+
+## 2026-12-15 Spec 006 TurnEngine test cleanup
+
+Writer: Codex
+Reviewer: Codex (owner-approved self-review under the Spec 006 cost exception)
+Findings: none
+
+**Done**
+- T056 disconnects the snapshot callback after the synchronous move to break its reference cycle.
+  Duplicate notifications still fail the test. No production code changed in this follow-up.
+
+**Status**
+- All 56 tasks complete. All eight local checks passed. Neither the isolated 16-case suite nor the
+  full 528-case run reported leaked ObjectDB instances or resources still in use at shutdown.
+
+**Next**
+- Await owner instructions for commit and publication. GitHub CI remains pending.

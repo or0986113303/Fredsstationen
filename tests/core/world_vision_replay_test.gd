@@ -54,14 +54,14 @@ static func _search(layout: MapLayout, map_state: MapState, index: int, player: 
 		blocked.append(player)
 	var known := map_state.last_known[index]
 	if known != MapState.NO_CELL and known != cell:
-		var next := EnemyStep.step_toward(layout, cell, known, blocked)
+		var next := PathStep.step_toward(layout, cell, known, blocked)
 		map_state.enemies[index] = next
 		if next == known or next == cell:
 			map_state.last_known[index] = MapState.NO_CELL
 		return
 	map_state.last_known[index] = MapState.NO_CELL
 	if cell != map_state.homes[index]:
-		map_state.enemies[index] = EnemyStep.step_toward(
+		map_state.enemies[index] = PathStep.step_toward(
 			layout, cell, map_state.homes[index], blocked
 		)
 
@@ -69,9 +69,11 @@ static func _search(layout: MapLayout, map_state: MapState, index: int, player: 
 ## The maps as research.md R6 and R7 expect them after the enemies' part of the turn, computed
 ## from before (a private copy, changed here) and the action's visible results: the departure
 ## check of a crossing, the enemies that left (pursuers or defeated), every enemy in turn order
-## on every map, and the stop after the fatal attack. Arrivals are not included.
+## on every map, and the stop after the fatal attack. Arrivals are not included. target: the id the
+## player attacked (-1 for none); a rolled attack on a survivor records the player's cell
+## (Spec 006, owner confirmation 2: provocation, specs/006-enemy-ai/research.md R8).
 static func _expected(
-	engine: WorldEngine, before: WorldState, step: int, violations: Array[String]
+	engine: WorldEngine, before: WorldState, step: int, violations: Array[String], target: int
 ) -> Array[MapState]:
 	var world := engine.world
 	var after := engine.state
@@ -94,6 +96,14 @@ static func _expected(
 					)
 				)
 			map_state.remove(index)
+	var rolled := (
+		not after.outcomes.is_empty()
+		and after.outcomes[0].attacker == AttackOutcome.PLAYER
+		and after.outcomes[0].reach == AttackOutcome.Reach.REACHED
+	)
+	var attacked := before.maps[before.current_map]
+	if rolled and attacked.ids.has(target):
+		attacked.last_known[attacked.ids.find(target)] = before.player
 	var enemy_attacks := 0
 	for outcome in after.outcomes:
 		if outcome.attacker != AttackOutcome.PLAYER:
@@ -115,7 +125,7 @@ static func _expected(
 				continue
 			var blocked: Array[Vector2i] = map_state.enemies.duplicate()
 			blocked.append(after.player)
-			map_state.enemies[index] = EnemyStep.step_toward(
+			map_state.enemies[index] = PathStep.step_toward(
 				layout, map_state.enemies[index], after.player, blocked
 			)
 	if attacks != enemy_attacks:
@@ -191,6 +201,8 @@ static func _play_and_check(engine: WorldEngine) -> Dictionary:
 	var counts := {"checked": 0, "crossings": 0, "fatal": 0}
 	for step in ACTIONS:
 		var before := engine.state.duplicate_state()
+		var ids := engine.enemy_ids()
+		var target := ids[0] if step % 3 == 0 and not ids.is_empty() else -1
 		_act(engine, step)
 		var after := engine.state
 		for id in engine.enemy_ids():
@@ -203,7 +215,7 @@ static func _play_and_check(engine: WorldEngine) -> Dictionary:
 			counts.crossings += 1
 		if after.is_defeated():
 			counts.fatal += 1
-		_compare(_expected(engine, before, step, violations), after, step, violations)
+		_compare(_expected(engine, before, step, violations, target), after, step, violations)
 	counts.violations = violations
 	return counts
 
