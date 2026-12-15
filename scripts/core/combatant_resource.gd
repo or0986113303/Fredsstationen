@@ -15,3 +15,6 @@ extends Resource
 @export var evasion: int = 0
 ## At least one; enemies use the first.
 @export var attacks: Array[AttackResource] = []
+## Enemy kinds only (Spec 005): the kind's sight range, 0 = the world's enemy_sight_range,
+## otherwise 1..40; ignored in worlds without vision data.
+@export var sight_range: int = 0

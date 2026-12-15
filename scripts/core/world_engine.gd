@@ -25,6 +25,7 @@ var _rng := RandomNumberGenerator.new()
 func _init(the_world: World) -> void:
 	world = the_world
 	state = WorldState.initial(world)
+	_update_view()
 
 
 ## Moves the player one cell in direction (one of the four unit vectors), crossing into the
@@ -51,6 +52,7 @@ func try_move(direction: Vector2i) -> bool:
 		if arrival == NO_CELL:
 			return false
 		_begin_turn()
+		_perceive_departure(state.current_map)
 		_start_pursuit(state.current_map, next, direction)
 		state.current_map = next
 		state.player = arrival
@@ -77,7 +79,7 @@ func attack(attack_id: StringName, target: Vector2i) -> bool:
 		return false
 	var used := Combat.attack_of(world.combat.player, attack_id)
 	var index := state.maps[state.current_map].enemies.find(target)
-	if used == null or index < 0:
+	if used == null or index < 0 or not is_visible(target):
 		return false
 	_begin_turn()
 	var reach := _reach(used, target)
@@ -103,7 +105,8 @@ func targets(attack_id: StringName) -> Array[Vector2i]:
 
 
 ## The ids of the current map's enemies in the order of targets(); with an attack id only those
-## it can reach (none for an unknown attack). Empty without combat or while defeated.
+## it can reach (none for an unknown attack); with vision only those on visible cells. Empty
+## without combat or while defeated.
 func enemy_ids(attack_id: StringName = &"") -> Array[int]:
 	var ids: Array[int] = []
 	if world.combat == null or state.is_defeated():
@@ -116,7 +119,10 @@ func enemy_ids(attack_id: StringName = &"") -> Array[int]:
 	var map_state := state.maps[state.current_map]
 	var order: Array[int] = []
 	for index in map_state.enemies.size():
-		if used == null or _reach(used, map_state.enemies[index]) == AttackOutcome.Reach.REACHED:
+		var cell := map_state.enemies[index]
+		if not is_visible(cell):
+			continue
+		if used == null or _reach(used, cell) == AttackOutcome.Reach.REACHED:
 			order.append(index)
 	var player := state.player
 	var cells := map_state.enemies
@@ -135,11 +141,34 @@ func enemy_ids(attack_id: StringName = &"") -> Array[int]:
 	return ids
 
 
-## The id of the current map's enemy on cell, or -1.
+## The id of the current map's enemy on cell, or -1 (also when the cell is not visible).
 func enemy_at(cell: Vector2i) -> int:
 	var map_state := state.maps[state.current_map]
 	var index := map_state.enemies.find(cell)
-	return map_state.ids[index] if index >= 0 else -1
+	return map_state.ids[index] if index >= 0 and is_visible(cell) else -1
+
+
+## Per cell of the current map (row-major): 2 visible, 1 remembered, 0 unknown; empty without
+## vision (specs/005-field-of-view/contracts/vision-engine.md).
+func cell_states() -> PackedByteArray:
+	var states := PackedByteArray()
+	if not world.has_vision:
+		return states
+	var seen := state.maps[state.current_map].seen
+	states.resize(seen.size())
+	for index in seen.size():
+		states[index] = 2 if state.visible[index] == 1 else seen[index]
+	return states
+
+
+## Whether the player sees cell on the current map now; always true without vision.
+func is_visible(cell: Vector2i) -> bool:
+	if not world.has_vision:
+		return true
+	var layout := world.maps[state.current_map].layout
+	if not layout.in_bounds(cell):
+		return false
+	return state.visible[cell.y * layout.width + cell.x] == 1
 
 
 ## The cell of the current map's enemy with id, or NO_CELL (defeated, on another map or in
@@ -156,12 +185,24 @@ func enemy_cell(id: int) -> Vector2i:
 ## included).
 func reset() -> void:
 	state = WorldState.initial(world)
+	_update_view()
 	state_changed.emit()
+
+
+## With vision, before the player leaves the departure cell: every enemy of map_index that sees
+## the player there remembers that cell (specs/005-field-of-view/research.md R7).
+func _perceive_departure(map_index: int) -> void:
+	if not world.has_vision:
+		return
+	var map_state := state.maps[map_index]
+	for index in map_state.enemies.size():
+		if _sees_player(map_index, index):
+			map_state.last_known[index] = state.player
 
 
 ## Enemies of map from within world.pursuit_distance of the edge crossed in direction leave it
 ## and travel to map to; one at n cells from the edge tries to appear at the end of turn
-## turn + 1 + n.
+## turn + 1 + n. With vision only enemies with a last known cell pursue.
 func _start_pursuit(from: int, to: int, direction: Vector2i) -> void:
 	var map_state := state.maps[from]
 	var index := 0
@@ -169,7 +210,8 @@ func _start_pursuit(from: int, to: int, direction: Vector2i) -> void:
 		var enemy := map_state.enemies[index]
 		var distance := world.distance_to_edge(enemy, direction)
 		var cell := NO_CELL
-		if distance <= world.pursuit_distance:
+		var chasing := not world.has_vision or map_state.last_known[index] != MapState.NO_CELL
+		if distance <= world.pursuit_distance and chasing:
 			cell = _pursuit_cell(to, world.entry_cell(enemy, direction), direction)
 		if cell == NO_CELL:
 			index += 1
@@ -223,15 +265,39 @@ func _finish_turn() -> void:
 		_arrive(state.turn + 1)
 	state.rng_state = _rng.state
 	state.turn += 1
+	_update_view()
 	state_changed.emit()
 
 
+## With vision: the player's visible cells on the current map from the player's cell, added to
+## that map's remembered cells. Runs after every turn (the fatal one included), after reset and on
+## construction (specs/005-field-of-view/research.md R8).
+func _update_view() -> void:
+	if not world.has_vision:
+		return
+	var layout := world.maps[state.current_map].layout
+	state.visible = Vision.visible_cells(layout, state.player, world.player_sight)
+	var seen := state.maps[state.current_map].seen
+	for index in state.visible.size():
+		if state.visible[index] == 1:
+			seen[index] = 1
+	state.maps[state.current_map].seen = seen
+
+
 ## Every enemy of the map acts once in turn order: with combat, one on a neighbor cell of the
-## player attacks; otherwise it steps toward the player (Spec 001 rule).
+## player attacks; otherwise it steps toward the player (Spec 001 rule). With vision only an
+## enemy that sees the player when it acts does so (and remembers the player's cell); the others
+## follow _wander (specs/005-field-of-view/research.md R6).
 func _chase(map_index: int) -> void:
 	var layout := world.maps[map_index].layout
-	var enemies := state.maps[map_index].enemies
+	var map_state := state.maps[map_index]
+	var enemies := map_state.enemies
 	for index in enemies.size():
+		if world.has_vision:
+			if not _sees_player(map_index, index):
+				_wander(map_index, index)
+				continue
+			map_state.last_known[index] = state.player
 		if world.combat != null and Combat.in_range(enemies[index], state.player, 1):
 			_strike_player(state.maps[map_index].kinds[index])
 			if state.is_defeated():
@@ -280,12 +346,50 @@ func _strike_player(kind: int) -> void:
 	)
 
 
-## Every enemy of a map the player is not on steps once toward its home, unless it is there.
+## Whether enemy index of map_index sees the player now (the current map only).
+func _sees_player(map_index: int, index: int) -> bool:
+	if map_index != state.current_map:
+		return false
+	var map_state := state.maps[map_index]
+	var sight := world.sight_of_kind(map_state.kinds[index])
+	var layout := world.maps[map_index].layout
+	return Vision.sees(layout, map_state.enemies[index], state.player, sight)
+
+
+## With vision, enemy index of map_index that does not see the player: one step toward its last
+## known cell, which is cleared when the step lands on it or is refused; without one, one step
+## toward home (none at home). Never steered by the player's cell (research.md R6).
+func _wander(map_index: int, index: int) -> void:
+	var layout := world.maps[map_index].layout
+	var map_state := state.maps[map_index]
+	var enemies := map_state.enemies
+	var cell := enemies[index]
+	var blocked: Array[Vector2i] = enemies.duplicate()
+	if map_index == state.current_map:
+		blocked.append(state.player)
+	var known := map_state.last_known[index]
+	if known != MapState.NO_CELL and known != cell:
+		var next := EnemyStep.step_toward(layout, cell, known, blocked)
+		enemies[index] = next
+		if next == known or next == cell:
+			map_state.last_known[index] = MapState.NO_CELL
+		return
+	map_state.last_known[index] = MapState.NO_CELL
+	var home := map_state.homes[index]
+	if cell != home:
+		enemies[index] = EnemyStep.step_toward(layout, cell, home, blocked)
+
+
+## Every enemy of a map the player is not on steps once toward its home, unless it is there; with
+## vision toward its last known cell first (_wander).
 func _walk_home(map_index: int) -> void:
 	var layout := world.maps[map_index].layout
 	var map_state := state.maps[map_index]
 	var enemies := map_state.enemies
 	for index in enemies.size():
+		if world.has_vision:
+			_wander(map_index, index)
+			continue
 		var home := map_state.homes[index]
 		if enemies[index] != home:
 			var blocked: Array[Vector2i] = enemies.duplicate()

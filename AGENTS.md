@@ -242,7 +242,7 @@ Approved by the owner on 2026-12-14:
   whether the checks pass) and **Next**; a section that closes a spec also has `Writer:`, `Reviewer:` and
   `Findings:` (see "Collaboration").
 
-## Current status (2026-12-14)
+## Current status (2026-12-15)
 
 - Stages 0.5 to 4 are done: Godot 4.7.2, uv, gh, specify-cli, gdtoolkit, Node LTS, the public GitHub repository with
   protected `develop` and `main`, git hooks and the publish audit, the language and session hooks, Spec Kit 1.5.0
@@ -259,4 +259,9 @@ Approved by the owner on 2026-12-14:
   auto-targeting; F melee, E ranged on the selected enemy; Esc clears).
 - Spec 004 (2026-12-14): Codex joins as the second agent: this shared rule book, the skills in `.agents/skills/`,
   the review call, writer trailers, the `agent-setup` item; the roadmap was renumbered by topic (field of view is
-  Spec 005 and every later topic moved by one).
+  Spec 005 and every later topic moved by one). The owner applied the branch protection on 2026-12-15.
+- Spec 005 (2026-12-15): field of view (`Vision`, optional `VisionResource` on the world, `sight_range` per enemy
+  kind): one symmetric line-of-sight rule, fog of war with remembered cells in `MapView`, enemies chase only what
+  they see and search the last known cell, only enemies that saw the player pursue across edges; selection only
+  finds visible enemies. Demo ranges: player 8, enemies 4 (lowered in the playtest; attack and sight ranges are
+  tuned again with weapons and skills).

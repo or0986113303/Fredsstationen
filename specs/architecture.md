@@ -1,7 +1,7 @@
 # Architecture
 
 The current design of `develop`. Every plan's Design Delta compares against this document, and a feature that changes
-what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002 and Spec 003.
+what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002, Spec 003 and Spec 005.
 
 ## Layers
 
@@ -20,8 +20,10 @@ flowchart TB
     W["world/demo_world.tres (WorldResource + WorldMapResource)"]
     WM["maps/world/*.tres (MapLayoutResource)"]
     CO["combat/demo_combat.tres (CombatResource)"]
+    VI["vision (VisionResource, sub-resource)"]
     W --> WM
     W --> CO
+    W --> VI
   end
   subgraph core["scripts/core"]
     P["MapLayoutParser"] --> L["MapLayout"]
@@ -35,6 +37,7 @@ flowchart TB
     WE --> WO
     WE --> E
     WE --> C
+    WE --> VS["Vision (line of sight)"]
     TG["Targeting (selection)"]
   end
   subgraph nodes["scenes/demo + scripts/nodes"]
@@ -76,9 +79,11 @@ flowchart TB
   the nearest free cell of the same opening (`World.arrival_cell`); a full opening refuses the move.
 - `WorldEngine` (beside `TurnEngine`) holds the `World` and a `WorldState`: current map, player cell, turn count, one
   `MapState` (enemies and their home cells) per map and the pursuers in transit. Every turn simulates every map:
-  the current map's enemies chase the player (the Spec 001 rule), the others walk one cell toward home.
+  the current map's enemies chase the player (the Spec 001 rule), the others walk one cell toward home. In a world
+  with vision (Spec 005) the movement rule is the perception rule of "Field of view" instead, on every map.
 - Pursuit: on a crossing, enemies within `pursuit_distance` (world data, 6 in the demo) of the crossed edge leave
-  their map and become `Pursuer`s; one n cells from the edge appears on the new map at the end of the turn n turns
+  their map and become `Pursuer`s (with vision only those that have a last known cell after the departure check,
+  see "Field of view"); one n cells from the edge appears on the new map at the end of the turn n turns
   after the crossing, on the cell facing it (the nearest floor cell of that edge when it is a wall), one turn later
   while that cell is taken. It then belongs to that map, with its home inward from the arrival cell
   (`World.home_inward`), so settled enemies leave the openings free.
@@ -117,6 +122,28 @@ flowchart TB
   keeps the selection while its enemy is on the current map (`keep_only(enemy_ids())` after each turn) and clears it
   on a map change.
 
+## Field of view (Spec 005)
+
+- A world with vision data (`World.has_vision`, from `WorldResource.vision`; null keeps every Spec 002 / 003 rule)
+  gives the player and every enemy a sight range: the player's and a default for enemies in the data, an optional
+  override per enemy kind (`World.sight_of_kind`).
+- One symmetric rule (`Vision.sees`, pure): the target is within the round range (`dx² + dy² <= r * (r + 1)`) and
+  either of the two Bresenham lines between the cells is clear: no wall on its inner cells, and no diagonal step
+  between two walls. A cell sees itself. `Vision.visible_cells` applies it to every cell of the range square.
+- The view: `WorldState.visible` (one byte per cell of the current map) is recomputed at the end of every turn (the
+  fatal one included), at construction and on `reset()`; every visible cell is added to `MapState.seen` of the
+  current map and kept until restart, across crossings. `WorldEngine.cell_states()` gives 2 visible, 1 remembered,
+  0 unknown per cell; `is_visible(cell)`.
+- Perception (every map, in turn order): an enemy that sees the player records the player's cell in
+  `MapState.last_known`, then attacks when next to them (with combat) or steps toward them; an enemy that does not
+  see the player steps toward its last known cell and forgets it when the step lands on it or is refused (home from
+  its next action); otherwise it steps home.
+- Departure check: before a crossing, every enemy of the departure map that sees the player records the departure
+  cell; then only enemies within the pursuit distance with a last known cell pursue. A pursuer arrives with no
+  memory.
+- Selection: `enemy_ids`, `targets` and `enemy_at` skip enemies on cells that are not visible, and `attack` on such a
+  cell is refused; the existing `keep_only` call therefore deselects an enemy that leaves the view.
+
 ## Map data format (Spec 001)
 
 `MapLayoutResource.rows`: one string per row, `#` wall, `.` floor, `@` player start (exactly one), `E` enemy start;
@@ -143,6 +170,14 @@ player has the attacks `melee` (range 1) and `ranged`; enemies use their first a
 `data/combat/demo_combat.tres`. Details:
 [003-turn-based-combat/contracts/combat-format.md](003-turn-based-combat/contracts/combat-format.md).
 
+## Vision data format (Spec 005)
+
+`WorldResource.vision` (optional): a `VisionResource` with `player_sight_range` and `enemy_sight_range`, each
+1..40; `CombatantResource.sight_range` overrides the enemy range for one kind (0 uses the world's, otherwise
+1..40). `WorldParser` and `CombatParser` report a value outside the bounds as an English message. The demo world
+uses 8 for the player and 4 for enemies (lowered from 6 after the Spec 005 playtest). Details:
+[005-field-of-view/contracts/vision-format.md](005-field-of-view/contracts/vision-format.md).
+
 ## Scenes
 
 | Scene | Purpose |
@@ -151,7 +186,9 @@ player has the attacks `melee` (range 1) and `ranged`; enemies use their first a
 | `scenes/demo/grid_demo.tscn` | The Spec 001 one-map demo: `GridDemo` with `data/maps/demo_map.tres` and the `TurnEngine` |
 
 Both use `MapView` (colored squares; with combat one color per enemy kind and a yellow outline on the selected
-enemy, `cell_at(position)` for clicks) and `TurnInput`.
+enemy, `cell_at(position)` for clicks) and `TurnInput`. With vision `MapView` draws fog from the cell states the
+world demo passes (`show_state(..., cell_states)`): visible cells as before, remembered cells as dimmed terrain
+(`remembered_dim`) without enemies, unknown cells in `unknown_color`; the selection outline only on a visible cell.
 
 Input path: `TurnInput` (a plain helper owned by each demo) stores one pending action per frame from
 `_unhandled_input`; the demo's `_process` asks it for the action to apply, including the repeat of a held move
@@ -167,5 +204,6 @@ the clicked cell or clears on an empty cell (a key action in the same frame wins
 ## Saved data
 
 None yet (three save layers arrive with Spec 014). Noted for it: `MapState` (with enemy kinds, health and ids) and
-the pursuers are the "map state" layer; the player's map, cell, turn, health and the random generator state are
+the pursuers are the "map state" layer, with Spec 005's `MapState.seen` and `MapState.last_known`
+(`WorldState.visible` is recomputed, not saved); the player's map, cell, turn, health and the random generator state are
 runtime state.

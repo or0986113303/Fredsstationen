@@ -101,6 +101,28 @@ func test_no_enemy_starts_within_six_cells_of_the_player() -> void:
 		assert_int(distance).is_greater(6)
 
 
+func test_the_vision_data_is_within_the_bounds() -> void:
+	var resource := load(DEMO_WORLD) as WorldResource
+	assert_object(resource.vision).is_not_null()
+	assert_int(resource.vision.player_sight_range).is_between(1, MapLayoutParser.MAX_WIDTH)
+	assert_int(resource.vision.enemy_sight_range).is_between(1, MapLayoutParser.MAX_WIDTH)
+	assert_bool(_world().has_vision).is_true()
+
+
+func test_every_kind_sight_range_is_zero_or_within_the_bounds() -> void:
+	var resource := load(DEMO_WORLD) as WorldResource
+	for kind in resource.combat.enemy_kinds:
+		assert_int(kind.sight_range).is_between(0, MapLayoutParser.MAX_WIDTH)
+
+
+func test_the_start_view_is_not_the_whole_map() -> void:
+	var world := _world()
+	var engine := WorldEngine.new(world)
+	var visible := engine.state.visible.count(1)
+	assert_int(visible).is_greater(0)
+	assert_int(visible).is_less(world.map_size.x * world.map_size.y)
+
+
 func test_every_combat_name_has_a_translation_row() -> void:
 	var csv := FileAccess.get_file_as_string("res://translations/strings.csv")
 	var combat := _world().combat
