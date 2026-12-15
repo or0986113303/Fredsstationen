@@ -137,8 +137,10 @@ func test_a_refused_move_runs_no_enemy() -> void:
 func test_state_changed_comes_after_every_enemy() -> void:
 	var engine := _engine(["@.....", "......", ".....E", "....E."])
 	var seen: Array[GameState] = []
-	engine.state_changed.connect(func() -> void: seen.append(engine.state.duplicate_state()))
+	var record := func() -> void: seen.append(engine.state.duplicate_state())
+	engine.state_changed.connect(record)
 	engine.try_move(Vector2i.DOWN)
+	engine.state_changed.disconnect(record)
 	assert_int(seen.size()).is_equal(1)
 	assert_bool(seen[0].equals(engine.state)).is_true()
 	assert_array(seen[0].enemies).is_equal(_cells([Vector2i(4, 2), Vector2i(3, 3)]))

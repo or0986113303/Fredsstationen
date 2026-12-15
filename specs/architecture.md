@@ -1,7 +1,7 @@
 # Architecture
 
 The current design of `develop`. Every plan's Design Delta compares against this document, and a feature that changes
-what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002, Spec 003 and Spec 005.
+what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002, Spec 003, Spec 005 and Spec 006.
 
 ## Layers
 
@@ -24,6 +24,7 @@ flowchart TB
     W --> WM
     W --> CO
     W --> VI
+    W --> BE["BehaviorResource + PersonalityResource"]
   end
   subgraph core["scripts/core"]
     P["MapLayoutParser"] --> L["MapLayout"]
@@ -35,7 +36,10 @@ flowchart TB
     WP --> CP["CombatParser"] --> C["Combat"]
     WE["WorldEngine"] --> WS["WorldState (MapState, Pursuer, AttackOutcome)"]
     WE --> WO
-    WE --> E
+    WP --> BP["BehaviorParser"] --> EB["EnemyBehavior"]
+    WE --> ET["EnemyTurn"] --> EB
+    ET --> PS["PathStep"]
+    ET --> VS
     WE --> C
     WE --> VS["Vision (line of sight)"]
     TG["Targeting (selection)"]
@@ -65,7 +69,7 @@ flowchart TB
   start and emits `state_changed`.
 - Enemy rule: one step toward a target along the axis with the larger distance (horizontal on a tie), the other
   axis as fallback, otherwise stay (`EnemyStep.step_toward`; `choose` is the step toward the player). No pathfinding:
-  enemies stop behind walls (pathfinding is Spec 006).
+  only this standalone engine still stops behind walls.
 - Deterministic: no randomness in the rules. The turn order of a map is the reading order of its start cells, then
   the order in which pursuers joined it.
 - No state machine yet: Godot State Charts (installed) comes in when turns get phases (animations). Spec 003 combat
@@ -79,8 +83,8 @@ flowchart TB
   the nearest free cell of the same opening (`World.arrival_cell`); a full opening refuses the move.
 - `WorldEngine` (beside `TurnEngine`) holds the `World` and a `WorldState`: current map, player cell, turn count, one
   `MapState` (enemies and their home cells) per map and the pursuers in transit. Every turn simulates every map:
-  the current map's enemies chase the player (the Spec 001 rule), the others walk one cell toward home. In a world
-  with vision (Spec 005) the movement rule is the perception rule of "Field of view" instead, on every map.
+  without vision, enemies chase on the current map and walk home elsewhere. With vision, perception and
+  behavior decide each action on every map. All worlds use shortest paths (Spec 006).
 - Pursuit: on a crossing, enemies within `pursuit_distance` (world data, 6 in the demo) of the crossed edge leave
   their map and become `Pursuer`s (with vision only those that have a last known cell after the departure check,
   see "Field of view"); one n cells from the edge appears on the new map at the end of the turn n turns
@@ -95,7 +99,7 @@ flowchart TB
   it moves and pursues, never reused before a restart. Queries: `enemy_ids(attack_id)` (the current map's enemies,
   nearest first by Manhattan distance, then row, then column; with an attack id only those it can reach),
   `enemy_at(cell)`, `enemy_cell(id)`, `targets(attack_id)`.
-- With combat, an enemy next to the player attacks instead of stepping; the turn's other rules are unchanged.
+- With combat, an adjacent chaser attacks. See Spec 006 for peaceful and fleeing enemies.
 
 ## Combat (Spec 003)
 
@@ -111,8 +115,8 @@ flowchart TB
   `hit_chance_min..hit_chance_max`; one hit roll 1..100; on a hit one damage roll in the attack's bounds minus the
   target's defense, at least 1. An enemy at zero health is removed (with its home, kind, health and id); the player at
   zero health is defeated, the rest of the enemies' turn is skipped and only restart is accepted.
-- Turn order: the player's action, then the current map's enemies in turn order (attack the player when next to
-  them, otherwise step), then the other maps and the pursuers. Every outcome of the turn is in
+- Turn order: the player's action, then every map's enemies, maps in world order (the current map keeps its
+  position) and enemies in turn order (see Spec 006), then the pursuers. Every outcome of the turn is in
   `WorldState.outcomes`, read by the HUD after `state_changed`.
 - Determinism: the rolls come from one `RandomNumberGenerator` seeded by `CombatResource.rng_seed`; its state is
   `WorldState.rng_state` (loaded before and stored after the rolls of a turn), so a copy of the state, a restart or a
@@ -134,15 +138,31 @@ flowchart TB
   fatal one included), at construction and on `reset()`; every visible cell is added to `MapState.seen` of the
   current map and kept until restart, across crossings. `WorldEngine.cell_states()` gives 2 visible, 1 remembered,
   0 unknown per cell; `is_visible(cell)`.
-- Perception (every map, in turn order): an enemy that sees the player records the player's cell in
+- Perception (hostile enemies without a flight response): an enemy that sees the player records the player's cell in
   `MapState.last_known`, then attacks when next to them (with combat) or steps toward them; an enemy that does not
   see the player steps toward its last known cell and forgets it when the step lands on it or is refused (home from
-  its next action); otherwise it steps home.
-- Departure check: before a crossing, every enemy of the departure map that sees the player records the departure
-  cell; then only enemies within the pursuit distance with a last known cell pursue. A pursuer arrives with no
+  its next action for non-wanderers). Otherwise it resumes idle behavior.
+- Departure check: before a crossing, each hostile enemy that sees the player and is not flee-minded records the departure
+  cell; then hostiles within pursuit distance pursue if they have a last known cell and are not flee-minded. A pursuer arrives with no
   memory.
 - Selection: `enemy_ids`, `targets` and `enemy_at` skip enemies on cells that are not visible, and `attack` on such a
   cell is refused; the existing `keep_only` call therefore deselects an enemy that leaves the view.
+
+## Enemy behavior (Spec 006)
+
+- `EnemyTurn` chooses an action synchronously. `enemy_mode(id)` reports the last action's mode and
+  `enemy_hostile(id)` the current disposition. High initiative starts hostile. Medium and low start peaceful.
+  A rolled attack, even a miss, makes a survivor hostile until reset. A blocked or out-of-range attack does not.
+- **Chasing and searching** use `PathStep`. Breadth-first search from the goal ignores actors until the first
+  step. Choose a free neighbor one step closer, preferring the longer axis toward the goal (horizontal on ties),
+  then the other axis, then right, left, down, up. Stay if none qualifies. Chasers share the player's distance
+  field with fleeing enemies for this turn. Other point searches stop when they label the starting cell.
+- **Fleeing** overrides chase on sight. A flee-minded hostile forgets the player and cannot pursue across edges.
+  It takes the free neighbor farthest by walking distance if that increases distance, breaking ties right, left,
+  down, up. When cornered beside the player it attacks if combat is enabled.
+- **Wandering** includes pauses and walking home. Low initiative or radius zero means walk home. Otherwise pick
+  a floor cell other than the current cell within walking radius of home in row-major candidate order using a separate seeded
+  generator. An occupied target or refused step drops the target. Arrival draws a pause that begins on the following action.
 
 ## Map data format (Spec 001)
 
@@ -178,6 +198,14 @@ player has the attacks `melee` (range 1) and `ranged`; enemies use their first a
 uses 8 for the player and 4 for enemies (lowered from 6 after the Spec 005 playtest). Details:
 [005-field-of-view/contracts/vision-format.md](005-field-of-view/contracts/vision-format.md).
 
+## Behavior data format (Spec 006)
+
+Optional `WorldResource.behavior` requires vision. Without it all enemies start hostile, never flee and have
+radius zero. `BehaviorResource` sets a signed seed, radius (0..40), inclusive pause bounds (0..20), defaults
+and named personalities. Enemy kinds can override `personality` and `initiative` (high, medium, low).
+Flight policies are never, on_sight and wounded (health percentage at or below a threshold of 1..99).
+See [validation B1-B14](006-enemy-ai/contracts/behavior-format.md).
+
 ## Scenes
 
 | Scene | Purpose |
@@ -185,6 +213,7 @@ uses 8 for the player and 4 for enemies (lowered from 6 after the Spec 005 playt
 | `scenes/demo/world_demo.tscn` | Main scene. `WorldDemo` loads `data/world/demo_world.tres`, owns the `WorldEngine` and a `Targeting`, maps the input actions and mouse clicks and shows the HUD (`ui.hud.turn`, the map name by its `map.*.name` key, `ui.demo.keys`, `ui.demo.map_error` for an invalid world; with combat `ui.hud.health`, the combat line `combat.log.*`, `ui.hud.attack_key`, `ui.hud.auto_target`, `ui.demo.combat_keys`) |
 | `scenes/demo/grid_demo.tscn` | The Spec 001 one-map demo: `GridDemo` with `data/maps/demo_map.tres` and the `TurnEngine` |
 
+The world demo draws peaceful enemies smaller using `peaceful_inset` and gives scavengers a third color.
 Both use `MapView` (colored squares; with combat one color per enemy kind and a yellow outline on the selected
 enemy, `cell_at(position)` for clicks) and `TurnInput`. With vision `MapView` draws fog from the cell states the
 world demo passes (`show_state(..., cell_states)`): visible cells as before, remembered cells as dimmed terrain
@@ -206,4 +235,5 @@ the clicked cell or clears on an empty cell (a key action in the same frame wins
 None yet (three save layers arrive with Spec 014). Noted for it: `MapState` (with enemy kinds, health and ids) and
 the pursuers are the "map state" layer, with Spec 005's `MapState.seen` and `MapState.last_known`
 (`WorldState.visible` is recomputed, not saved); the player's map, cell, turn, health and the random generator state are
-runtime state.
+runtime state. Spec 006 adds aligned `MapState.hostile`, `modes`, `wander_cells` and `pauses`, hostility and
+mode in transit, and `WorldState.behavior_rng_state` for the independent wander generator.

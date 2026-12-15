@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CombatResource" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="CombatResource" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/combat_resource.gd" id="1_combat"]
 [ext_resource type="Script" path="res://scripts/core/combatant_resource.gd" id="2_combatant"]
@@ -46,6 +46,8 @@ max_health = 6
 defense = 0
 evasion = 10
 attacks = Array[ExtResource("3_attack")]([SubResource("Resource_raider_melee")])
+personality = &"cautious"
+initiative = &"high"
 
 [sub_resource type="Resource" id="Resource_brute_melee"]
 script = ExtResource("3_attack")
@@ -64,6 +66,28 @@ max_health = 12
 defense = 1
 evasion = 0
 attacks = Array[ExtResource("3_attack")]([SubResource("Resource_brute_melee")])
+personality = &"steadfast"
+initiative = &"low"
+
+[sub_resource type="Resource" id="Resource_scavenger_melee"]
+script = ExtResource("3_attack")
+id = &"melee"
+max_range = 1
+accuracy = 60
+damage_min = 1
+damage_max = 2
+
+[sub_resource type="Resource" id="Resource_scavenger"]
+script = ExtResource("2_combatant")
+id = &"scavenger"
+name_key = "enemy.demo.scavenger.name"
+glyph = "S"
+max_health = 4
+defense = 0
+evasion = 15
+attacks = Array[ExtResource("3_attack")]([SubResource("Resource_scavenger_melee")])
+personality = &"timid"
+initiative = &"medium"
 
 [resource]
 script = ExtResource("1_combat")
@@ -71,4 +95,4 @@ rng_seed = 20261213
 hit_chance_min = 5
 hit_chance_max = 95
 player = SubResource("Resource_player")
-enemy_kinds = Array[ExtResource("2_combatant")]([SubResource("Resource_raider"), SubResource("Resource_brute")])
+enemy_kinds = Array[ExtResource("2_combatant")]([SubResource("Resource_raider"), SubResource("Resource_brute"), SubResource("Resource_scavenger")])

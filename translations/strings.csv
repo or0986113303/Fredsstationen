@@ -24,3 +24,4 @@ combat.log.player_defeated,你倒下了。按 R 重來。,You are defeated. Pres
 combat.name.player,你,You,a0c7716669b5
 enemy.demo.raider.name,掠奪者,Raider,2e96344570ca
 enemy.demo.brute.name,蠻族,Brute,9eb953358db6
+enemy.demo.scavenger.name,拾荒者,Scavenger,502c2ff880ff

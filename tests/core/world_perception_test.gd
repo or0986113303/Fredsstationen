@@ -86,7 +86,7 @@ func test_a_hidden_crossing_right_after_the_arrival_is_not_followed() -> void:
 
 
 func test_a_refused_step_clears_the_memory_and_the_walk_home_starts_next() -> void:
-	var engine := V.single(["@.....", ".#E...", "......"], V.vision(8, 1))
+	var engine := V.single(["@#....", ".#E...", ".#...."], V.vision(8, 1))
 	engine.state.maps[0].homes[0] = Vector2i(4, 1)
 	engine.state.maps[0].last_known[0] = Vector2i(0, 1)
 	engine.wait()

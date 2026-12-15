@@ -28,6 +28,9 @@ var outcomes: Array[AttackOutcome] = []
 ## update; empty without vision.
 var has_vision: bool = false
 var visible: PackedByteArray = PackedByteArray()
+## Spec 006 (specs/006-enemy-ai/data-model.md "WorldState"): the state of the behavior generator
+## (wander cells and pauses) after its last draw.
+var behavior_rng_state: int = 0
 
 
 static func initial(world: World) -> WorldState:
@@ -35,6 +38,7 @@ static func initial(world: World) -> WorldState:
 	state.current_map = world.start_map
 	state.player = world.maps[world.start_map].layout.player_start
 	var combat := world.combat
+	var behavior := world.behavior
 	var next_id := 0
 	for map_index in world.maps.size():
 		var map_state := MapState.new()
@@ -42,13 +46,19 @@ static func initial(world: World) -> WorldState:
 		for index in starts.size():
 			var kind: int = world.map_kinds[map_index][index]
 			var health := combat.enemy_kinds[kind].max_health if combat != null else 0
-			map_state.add(starts[index], starts[index], kind, health, next_id)
+			var hostile := behavior.starts_hostile(kind)
+			map_state.add(
+				starts[index], starts[index], kind, health, next_id, MapState.NO_CELL, hostile
+			)
 			next_id += 1
 		if world.has_vision:
 			map_state.seen.resize(world.map_size.x * world.map_size.y)
 			map_state.seen.fill(0)
 		state.maps.append(map_state)
 	state.has_vision = world.has_vision
+	var behavior_rng := RandomNumberGenerator.new()
+	behavior_rng.seed = behavior.rng_seed
+	state.behavior_rng_state = behavior_rng.state
 	if combat != null:
 		state.has_combat = true
 		state.player_health = combat.player.max_health
@@ -92,6 +102,7 @@ func duplicate_state() -> WorldState:
 	copy.outcomes = outcomes.duplicate()
 	copy.has_vision = has_vision
 	copy.visible = visible.duplicate()
+	copy.behavior_rng_state = behavior_rng_state
 	for map in maps:
 		copy.maps.append(map.duplicate_state())
 	for pursuer in transit:
@@ -115,6 +126,7 @@ func equals(other: WorldState) -> bool:
 		and outcomes.size() == other.outcomes.size()
 		and has_vision == other.has_vision
 		and visible == other.visible
+		and behavior_rng_state == other.behavior_rng_state
 	)
 	for index in maps.size() if same else 0:
 		same = same and maps[index].equals(other.maps[index])

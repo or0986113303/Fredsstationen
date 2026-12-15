@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WorldResource" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="WorldResource" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/world_resource.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/core/world_map_resource.gd" id="2_map"]
@@ -8,11 +8,39 @@
 [ext_resource type="Resource" path="res://data/maps/world/ruins.tres" id="6_ruins"]
 [ext_resource type="Resource" path="res://data/combat/demo_combat.tres" id="7_combat"]
 [ext_resource type="Script" path="res://scripts/core/vision_resource.gd" id="8_vision"]
+[ext_resource type="Script" path="res://scripts/core/behavior_resource.gd" id="9_behavior"]
+[ext_resource type="Script" path="res://scripts/core/personality_resource.gd" id="10_personality"]
 
 [sub_resource type="Resource" id="Resource_vision"]
 script = ExtResource("8_vision")
 player_sight_range = 8
 enemy_sight_range = 4
+
+[sub_resource type="Resource" id="Resource_steadfast"]
+script = ExtResource("10_personality")
+id = &"steadfast"
+flee = &"never"
+
+[sub_resource type="Resource" id="Resource_cautious"]
+script = ExtResource("10_personality")
+id = &"cautious"
+flee = &"wounded"
+wounded_threshold = 40
+
+[sub_resource type="Resource" id="Resource_timid"]
+script = ExtResource("10_personality")
+id = &"timid"
+flee = &"on_sight"
+
+[sub_resource type="Resource" id="Resource_behavior"]
+script = ExtResource("9_behavior")
+rng_seed = 20261215
+wander_radius = 4
+pause_min = 1
+pause_max = 3
+default_personality = &"steadfast"
+default_initiative = &"high"
+personalities = Array[ExtResource("10_personality")]([SubResource("Resource_steadfast"), SubResource("Resource_cautious"), SubResource("Resource_timid")])
 
 [sub_resource type="Resource" id="Resource_station"]
 script = ExtResource("2_map")
@@ -47,4 +75,5 @@ script = ExtResource("1_world")
 pursuit_distance = 6
 combat = ExtResource("7_combat")
 vision = SubResource("Resource_vision")
+behavior = SubResource("Resource_behavior")
 maps = Array[ExtResource("2_map")]([SubResource("Resource_station"), SubResource("Resource_woods"), SubResource("Resource_marsh"), SubResource("Resource_ruins")])

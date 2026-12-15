@@ -18,3 +18,9 @@ extends Resource
 ## Enemy kinds only (Spec 005): the kind's sight range, 0 = the world's enemy_sight_range,
 ## otherwise 1..40; ignored in worlds without vision data.
 @export var sight_range: int = 0
+## Enemy kinds only (Spec 006): the id of the kind's personality, empty = the world's default;
+## requires behavior data.
+@export var personality: StringName = &""
+## Enemy kinds only (Spec 006): high, medium or low, empty = the world's default; requires
+## behavior data.
+@export var initiative: StringName = &""

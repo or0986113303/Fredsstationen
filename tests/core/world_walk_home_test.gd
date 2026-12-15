@@ -44,12 +44,15 @@ func test_returning_player_finds_enemies_where_the_walk_took_them() -> void:
 	assert_that(engine.state.maps[0].enemies[0]).is_equal(Vector2i(4, 2))
 
 
-func test_a_wall_in_the_way_stops_the_walk() -> void:
+## Spec 006 (research.md R13): the walk home takes the shortest way around the wall at (3, 2).
+func test_a_wall_in_the_way_is_walked_around() -> void:
 	var engine := _engine(".E.#.....")
 	engine.state.maps[0].enemies[0] = Vector2i(6, 2)
 	engine.try_move(Vector2i.RIGHT)
-	_turns(engine, 6)
-	assert_that(engine.state.maps[0].enemies[0]).is_equal(Vector2i(4, 2))
+	_turns(engine, 2)
+	assert_that(engine.state.maps[0].enemies[0]).is_equal(Vector2i(4, 3))
+	_turns(engine, 4)
+	assert_that(engine.state.maps[0].enemies[0]).is_equal(Vector2i(1, 2))
 
 
 func test_enemies_on_home_stay_and_others_do_not_step_onto_them() -> void:

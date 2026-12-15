@@ -17,6 +17,10 @@ var kind: int
 var health: int
 ## The enemy's stable id, carried to the target map (Spec 003, research.md R13).
 var id: int
+## Whether the enemy is hostile and the mode of its last action, carried to the target map
+## (Spec 006, specs/006-enemy-ai/data-model.md "Pursuer").
+var hostile: bool
+var mode: int
 
 
 func _init(
@@ -27,7 +31,9 @@ func _init(
 	crossing: Vector2i = Vector2i.ZERO,
 	kind_index: int = 0,
 	current_health: int = 0,
-	enemy_id: int = -1
+	enemy_id: int = -1,
+	is_hostile: bool = true,
+	last_mode: int = EnemyBehavior.Mode.WANDERING
 ) -> void:
 	target_map = map_index
 	cell = arrival
@@ -37,10 +43,14 @@ func _init(
 	kind = kind_index
 	health = current_health
 	id = enemy_id
+	hostile = is_hostile
+	mode = last_mode
 
 
 func duplicate_pursuer() -> Pursuer:
-	return Pursuer.new(target_map, cell, due_turn, order, direction, kind, health, id)
+	return Pursuer.new(
+		target_map, cell, due_turn, order, direction, kind, health, id, hostile, mode
+	)
 
 
 func equals(other: Pursuer) -> bool:
@@ -54,4 +64,6 @@ func equals(other: Pursuer) -> bool:
 		and kind == other.kind
 		and health == other.health
 		and id == other.id
+		and hostile == other.hostile
+		and mode == other.mode
 	)

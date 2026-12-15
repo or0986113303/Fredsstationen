@@ -11,3 +11,6 @@ extends Resource
 ## Optional field-of-view data (Spec 005); null keeps the Spec 003 rules (the whole map is
 ## visible, enemies always chase).
 @export var vision: VisionResource
+## Optional enemy behavior data (Spec 006); requires vision. null keeps every enemy high
+## initiative, never fleeing and not wandering.
+@export var behavior: BehaviorResource

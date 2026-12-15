@@ -26,7 +26,8 @@ static func _shipped_layouts() -> Array[MapLayout]:
 	var layouts: Array[MapLayout] = []
 	for path in SHIPPED_MAPS:
 		var resource := load(path) as MapLayoutResource
-		var result := MapLayoutParser.parse(resource.rows, false, "EB")
+		# Spec 006 added the scavenger glyph S to the shipped maps.
+		var result := MapLayoutParser.parse(resource.rows, false, "EBS")
 		layouts.append(result.layout)
 	return layouts
 

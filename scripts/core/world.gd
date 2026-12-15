@@ -20,6 +20,10 @@ var map_kinds: Array = []
 var has_vision: bool = false
 var player_sight: int = 0
 var enemy_sight: Array[int] = []
+## Enemy behavior (Spec 006, specs/006-enemy-ai/data-model.md "World"): whether the world has
+## behavior data, and the behavior per enemy kind (the built-in behavior without it).
+var has_behavior: bool = false
+var behavior: EnemyBehavior = EnemyBehavior.builtin(1)
 
 var _index_by_cell: Dictionary = {}
 
