@@ -1,0 +1,51 @@
+[
+  {
+    "id": "iron_pipe",
+    "name_key": "item.iron_pipe.name",
+    "description_key": "item.iron_pipe.description",
+    "category": "weapon",
+    "weight": 1200,
+    "max_stack": 1,
+    "permanent": false,
+    "skills": ["heavy_strike"]
+  },
+  {
+    "id": "padded_jacket",
+    "name_key": "item.padded_jacket.name",
+    "description_key": "item.padded_jacket.description",
+    "category": "armor",
+    "weight": 1800,
+    "max_stack": 1,
+    "permanent": false,
+    "defense": 1,
+    "evasion": 0
+  },
+  {
+    "id": "bandage",
+    "name_key": "item.bandage.name",
+    "description_key": "item.bandage.description",
+    "category": "consumable",
+    "weight": 50,
+    "max_stack": 10,
+    "permanent": false,
+    "skill": "first_aid"
+  },
+  {
+    "id": "scrap_metal",
+    "name_key": "item.scrap_metal.name",
+    "description_key": "item.scrap_metal.description",
+    "category": "material",
+    "weight": 300,
+    "max_stack": 50,
+    "permanent": false
+  },
+  {
+    "id": "station_key",
+    "name_key": "item.station_key.name",
+    "description_key": "item.station_key.description",
+    "category": "key_item",
+    "weight": 20,
+    "max_stack": 1,
+    "permanent": true
+  }
+]

@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/nodes/world_demo.gd" id="1_demo"]
 [ext_resource type="Resource" path="res://data/world/demo_world.tres" id="2_world"]
 [ext_resource type="Script" path="res://scripts/nodes/map_view.gd" id="3_view"]
+[ext_resource type="PackedScene" path="res://scenes/ui/catalog_screen.tscn" id="4_catalog"]
 
 [node name="WorldDemo" type="Node2D"]
 script = ExtResource("1_demo")
@@ -41,6 +42,22 @@ offset_left = 150.0
 offset_top = 29.0
 offset_right = 300.0
 offset_bottom = 52.0
+
+[node name="StaminaLabel" type="Label" parent="Hud"]
+visible = false
+offset_left = 300.0
+offset_top = 29.0
+offset_right = 420.0
+offset_bottom = 52.0
+
+[node name="SkillList" type="Label" parent="Hud"]
+visible = false
+offset_left = 8.0
+offset_top = 68.0
+offset_right = 124.0
+offset_bottom = 292.0
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
 
 [node name="AutoTargetLabel" type="Label" parent="Hud"]
 anchors_preset = 1
@@ -87,6 +104,23 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 10
 text = "ui.demo.combat_keys"
 
+[node name="SkillKeysLabel" type="Label" parent="Hud"]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -22.0
+offset_right = -8.0
+offset_bottom = -7.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 10
+text = "ui.demo.skill_keys"
+horizontal_alignment = 2
+
 [node name="ErrorLabel" type="Label" parent="Hud"]
 visible = false
 anchors_preset = 15
@@ -97,3 +131,6 @@ grow_vertical = 2
 text = "ui.demo.map_error"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="CatalogScreen" parent="Hud" instance=ExtResource("4_catalog")]
+visible = false

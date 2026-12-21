@@ -112,9 +112,12 @@ func test_the_vision_data_is_within_the_bounds() -> void:
 	assert_bool(_world().has_vision).is_true()
 
 
+## Spec 007 (research.md R11, owner approval 2026-12-20): the kinds come from the catalog, so the
+## parsed world's kinds are checked, and the list must not be empty.
 func test_every_kind_sight_range_is_zero_or_within_the_bounds() -> void:
-	var resource := load(DEMO_WORLD) as WorldResource
-	for kind in resource.combat.enemy_kinds:
+	var kinds := _world().combat.enemy_kinds
+	assert_array(kinds).is_not_empty()
+	for kind in kinds:
 		assert_int(kind.sight_range).is_between(0, MapLayoutParser.MAX_WIDTH)
 
 
@@ -145,12 +148,15 @@ func test_the_behavior_data_is_within_the_bounds() -> void:
 	assert_bool(_world().has_behavior).is_true()
 
 
+## Spec 007 (research.md R11, owner approval 2026-12-20): as above, the parsed world's kinds.
 func test_every_kind_names_a_valid_initiative_and_personality() -> void:
 	var resource := load(DEMO_WORLD) as WorldResource
 	var ids: Array[StringName] = []
 	for personality in resource.behavior.personalities:
 		ids.append(personality.id)
-	for kind in resource.combat.enemy_kinds:
+	var kinds := _world().combat.enemy_kinds
+	assert_array(kinds).is_not_empty()
+	for kind in kinds:
 		assert_bool(BehaviorParser.INITIATIVES.has(kind.initiative)).is_true()
 		assert_bool(ids.has(kind.personality)).is_true()
 

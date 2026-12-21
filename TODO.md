@@ -104,7 +104,8 @@
 - [x] 🤖 **Spec 004 Codex collaboration**: Codex as a second agent (shared rule book `AGENTS.md`, review call, writer trailers); see `specs/004-codex-collaboration/` → no demo (2026-12-14; branch protection applied by the owner on 2026-12-15)
 - [x] 🤖 **Spec 005 Field of view**: player field of view (visible cells, fog of war, remembered terrain) and NPC perception (sight ranges, line of sight through walls), one symmetric visibility rule in `scripts/core/` → demo (`specs/005-field-of-view/`, demo `scenes/demo/world_demo.tscn`, 2026-12-15). Enemies remember the player's last known cell; only enemies that saw the player pursue across edges. The owner's playtest lowered the demo's enemy sight range from 6 to 4
 - [x] **Spec 006 Enemy AI**: implemented shortest paths, wandering, pursuit, provocation and flight in pure GDScript. LimboAI evaluated and deferred (research.md R1). All seven owner playtests passed. Owner-approved final self-review recorded in [Spec 006 evidence](specs/006-enemy-ai/evidence.md#t053-final-review).
-- [ ] 🤖 **Spec 007 Data layer**: item, skill and monster data formats (Pandora or native Resources, evaluate first) → demo
+- [ ] 🤖 **Spec 007 Data layer**: item, skill and monster data formats → demo (`specs/007-data-layer/`, demo `scenes/demo/world_demo.tscn`). One catalog folder of JSON files read by our own parser (Pandora and native Resources evaluated: `research.md` R1); skills with cost, cooldown, heal and area; stamina; number keys 1 to 9; catalog screen on C; D1 to D34 data messages. To confirm at the first export: the exported game contains the `.json` files of `data/catalog/` (R2)
+- [ ] 🤖 **Red-first test gate** (right after Spec 007, number assigned when it starts; owner decision 2026-12-21): new tests must be seen failing before implementation. (1) the rule in `AGENTS.md` "Development Workflow"; (2) `tools/red_gate.py` records a red run (at least one failure, suite and test names, test file hashes, expected-green tests with a reason) and a Claude Code `PreToolUse` hook on `Write|Edit` refuses changes to non-test `scripts/core/` files without a matching record; (3) a `red-evidence` check item: every test function added or changed on the branch since `develop` appears in a record (covers Codex, whose hooks do not run) → no demo
 - [ ] 🤖 **Spec 008 Inventory and equipment**: GLoot, weight, equipment slots → demo. With weapons (and the skills of Spec 007), retune the attack ranges and sight ranges (owner decision after the Spec 005 playtest)
 - [ ] 🤖 **Spec 009 Roguelike respawn and permanent flags**: map respawn rules, permanent important items / events, seeded RNG → demo
 - [ ] 🤖 **Spec 010 Procedural maps**: own rooms-and-corridors algorithm, later Gaea 1.x or WFC if needed → demo
@@ -113,6 +114,7 @@
 - [ ] 🤖 **Spec 013 Main and side quests**: quest system, dialogue (Dialogic or Dialogue Manager, chosen by key-based translation support) → demo
 - [ ] 🤖 **Spec 014 Save and load**: three-layer saves (permanent / map / runtime) → demo
 - [ ] 🤖 **Spec 015 UI / HUD**: status bar, inventory screen, map screen (layouts checked with English text) → demo
+- [ ] 🤖 **Gemini as a third reviewer** (number assigned when it starts; owner decision 2026-12-20): evaluate and add Gemini to the review workflow (roles and review points in `AGENTS.md`, `tools/review_call.py` with its tests, read-only and cost safeguards, relation to the owner's Agent-Hub) → no demo
 
 ## Stage 6: Art pipeline (can run alongside stage 5)
 

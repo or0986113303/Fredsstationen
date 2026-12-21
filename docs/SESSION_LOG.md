@@ -577,3 +577,56 @@ Findings: none
 
 **Next**
 - Await owner instructions for commit and publication. GitHub CI remains pending.
+
+## 2026-12-20 Spec 007 design complete
+
+Writer: Claude
+Reviewer: Codex
+Findings: C01 Accepted (Tiny fractions are a recorded exception in FR-023), C02 Accepted (Number keys use numbered skills only), C03 Accepted (The catalog stays closed after defeat)
+
+**Done**
+- Spec 007 "Data layer" went through specify, plan, tasks and analyze. The documents are in
+  `specs/007-data-layer/`, with 60 tasks. The owner accepted the design and the Chinese texts, which wait in
+  `translations/drafts/007-data-layer.md` for T003.
+- The findings above are from `design-review`, closed in round 2. The seven `expectations` findings closed in round 3.
+- `TODO.md` records Gemini as a third reviewer, in its own later spec.
+- Read the owner's Agent-Hub (read-only, nothing dispatched) and gave the owner an analysis request for Codex about
+  role assignment and project selection.
+
+**Status**
+- No code is written and no task is checked. `language`, `publish-audit` and `agent-setup` passed. The full check and
+  GdUnit4 were not run, because only documents changed. Uncommitted on `007-data-layer`.
+
+**Next**
+- `speckit-implement` for Spec 007. T001 and T002 record the current gameplay before any other change. Stop and report
+  to the owner after Phase 3 (T023).
+
+## 2026-12-21 Spec 007 data layer implementation
+
+Writer: Claude
+Reviewer: Codex
+Findings: E-C01 Accepted (Reach is checked only for the aimed enemy of an area), E-C02 Accepted (Both slots need radius cost and cooldown 0; melee range is 1), E-C03 Accepted (A skill named twice by the player is a data error), E-C04 Accepted (Cost and cooldown are whole numbers of 0 or more), E-C05 Accepted (A damage roll is made only on a hit enemy by enemy), E-C06 Accepted (Cooldown and stamina are checked before auto-targeting), E-C07 Accepted (All entry numbers are whole; a fraction is a data error), D-C01 Accepted (Tiny fractions are a recorded exception in FR-023), D-C02 Accepted (Number keys use numbered skills only), D-C03 Accepted (The catalog stays closed after defeat), F-C01 Accepted (Hit chance bounds checked while the catalog has errors), F-C02 Accepted (Duplicate entries keep their reference checks), F-C03 Accepted (Pressing C clears a shown refusal), F-C04 Accepted (KI-002 counts one message per monster cell), F-C05 Accepted (Entries without an id keep their reference checks), F-C06 Escalated (Owner kept the empty-map early return as known defect KI-003)
+
+**Done**
+- Implemented all 60 tasks of `specs/007-data-layer/`: the catalog folder `data/catalog/` (skills, monsters, items,
+  player as JSON), `CatalogParser` with `CatalogFields` and `CatalogRules` (messages D1 to D29), `CombatSource`
+  (D30 to D34), skills with cost, cooldown, heal and area in `SkillTurn` and `WorldEngine.attack`, stamina, number
+  keys 1 to 9, the catalog screen on C, 83 translation rows. Pandora evaluated and not adopted.
+- A 240-action recording of the demo, made before any data moved, replays identically (SC-001). 500 catalog entries
+  load in about 19 ms (SC-004). The owner passed the playtest of quickstart.md.
+- Phase 6 tests were not run red before implementation; the red run was made afterwards in a throwaway copy (18 of
+  19 failed for the right reason, the wiring test is marked expected green). From then on every new test was run red
+  first. The owner decided on a red-first gate as the next spec (`TODO.md`).
+- New `docs/KNOWN_ISSUES.md` (linked from `AGENTS.md`): KI-001 (a broken start map also reports no player start,
+  Spec 002), KI-002 (an unusable `monsters.json` makes monster glyphs unknown characters), KI-003 (a world without
+  maps checks nothing else, Spec 002); all three reproduced, root causes known, kept by owner decision.
+- Updated `specs/architecture.md`, `docs/TOOLS.md`, `TODO.md`, `assets/AI_CONTENT.md`, `AGENTS.md`, and the dual
+  design documents (`format-comparison.md` verdict, `legacy-design.md` decision log).
+
+**Status**
+- All eight local checks pass. Final review closed in round 3 (F-C06 decided by the owner). Uncommitted on
+  `007-data-layer`.
+
+**Next**
+- Commit, push, pull request and merge only on the owner's instructions, each step separately.
+- After the merge: the red-first test gate spec (`speckit-specify` from an up-to-date `develop`), then Spec 008.

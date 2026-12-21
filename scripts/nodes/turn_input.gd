@@ -5,7 +5,8 @@ extends RefCounted
 ## (first defined by specs/001-grid-turn-movement/contracts/input-and-hud.md).
 
 const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right"]
-## The combat actions (Spec 003) never repeat when held.
+## The combat actions (Spec 003), the number keys and the catalog key (Spec 007) never repeat when
+## held.
 const ACTIONS: Array[StringName] = [
 	&"move_up",
 	&"move_down",
@@ -18,6 +19,16 @@ const ACTIONS: Array[StringName] = [
 	&"target_next",
 	&"cancel",
 	&"toggle_auto_target",
+	&"skill_1",
+	&"skill_2",
+	&"skill_3",
+	&"skill_4",
+	&"skill_5",
+	&"skill_6",
+	&"skill_7",
+	&"skill_8",
+	&"skill_9",
+	&"toggle_catalog",
 ]
 const NO_ACTION := &""
 
@@ -43,6 +54,13 @@ func on_input(event: InputEvent) -> bool:
 				_pending = action
 			return true
 	return false
+
+
+## Forgets the pending action and the held move, so a key held now does not repeat (Spec 007: the
+## catalog screen opens).
+func stop() -> void:
+	_pending = NO_ACTION
+	_held = NO_ACTION
 
 
 ## The action to apply in this frame, or NO_ACTION: the pending action if there is one,

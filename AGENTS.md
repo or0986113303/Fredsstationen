@@ -22,6 +22,8 @@ constitution says "CLAUDE.md", it means this rule book through the include.
 - [docs/ENV-CHECK.md](docs/ENV-CHECK.md): environment check results, Windows install list, gamedev skills
 - [docs/TOOLS.md](docs/TOOLS.md): tools, plugins, MCP servers
 - [docs/SESSION_LOG.md](docs/SESSION_LOG.md): the last section says where the previous session stopped
+- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md): defects found and not fixed yet, and accepted limitations; add an
+  entry for every defect that is not fixed in the change that found it
 - [specs/architecture.md](specs/architecture.md): the current design of `develop` (layers, turn engine, data formats,
   scenes); every plan's Design Delta compares against it
 
@@ -242,7 +244,7 @@ Approved by the owner on 2026-12-14:
   whether the checks pass) and **Next**; a section that closes a spec also has `Writer:`, `Reviewer:` and
   `Findings:` (see "Collaboration").
 
-## Current status (2026-12-15)
+## Current status (2026-12-21)
 
 - Stages 0.5 to 4 are done: Godot 4.7.2, uv, gh, specify-cli, gdtoolkit, Node LTS, the public GitHub repository with
   protected `develop` and `main`, git hooks and the publish audit, the language and session hooks, Spec Kit 1.5.0
@@ -268,3 +270,9 @@ Approved by the owner on 2026-12-14:
 - Spec 006 (2026-12-15): enemy AI in the world demo. `EnemyTurn` chooses wandering, chasing, searching or fleeing.
   `PathStep` finds shortest paths. Optional behavior data sets initiative, personalities and a separate wandering
   seed. Peaceful enemies appear smaller. All seven owner playtests passed.
+- Spec 007 (2026-12-21): data layer. Skills, monsters, items and the player live in JSON files in `data/catalog/`,
+  read by `CatalogParser` (field tables in `CatalogFields`, rules in `CatalogRules`, messages D1 to D34);
+  `CombatSource` turns combat data that names a catalog into the effective combat data, inline Spec 003 data stays
+  valid. Skills have cost, cooldown, heal and area; stamina regains every turn; keys 1 to 9 use the numbered skills
+  and C opens the catalog screen. A recording of the demo proved the same play after the data move. Pandora was
+  evaluated and not adopted.

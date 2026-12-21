@@ -31,6 +31,12 @@ var visible: PackedByteArray = PackedByteArray()
 ## Spec 006 (specs/006-enemy-ai/data-model.md "WorldState"): the state of the behavior generator
 ## (wander cells and pauses) after its last draw.
 var behavior_rng_state: int = 0
+## Spec 007 (specs/007-data-layer/data-model.md "State"): the player's stamina (0 to the maximum)
+## and, per numbered skill, the stored cooldown (research.md R7: cooldown + 1 on use, minus 1 at
+## the end of every turn; above 0 refuses the skill). Both runtime state; 0 and empty without a
+## catalog.
+var stamina: int = 0
+var cooldowns: PackedInt32Array = PackedInt32Array()
 
 
 static func initial(world: World) -> WorldState:
@@ -62,6 +68,9 @@ static func initial(world: World) -> WorldState:
 	if combat != null:
 		state.has_combat = true
 		state.player_health = combat.player.max_health
+		state.stamina = combat.max_stamina
+		state.cooldowns.resize(combat.numbered.size())
+		state.cooldowns.fill(0)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = combat.rng_seed
 		state.rng_state = rng.state
@@ -103,6 +112,8 @@ func duplicate_state() -> WorldState:
 	copy.has_vision = has_vision
 	copy.visible = visible.duplicate()
 	copy.behavior_rng_state = behavior_rng_state
+	copy.stamina = stamina
+	copy.cooldowns = cooldowns.duplicate()
 	for map in maps:
 		copy.maps.append(map.duplicate_state())
 	for pursuer in transit:
@@ -127,6 +138,8 @@ func equals(other: WorldState) -> bool:
 		and has_vision == other.has_vision
 		and visible == other.visible
 		and behavior_rng_state == other.behavior_rng_state
+		and stamina == other.stamina
+		and cooldowns == other.cooldowns
 	)
 	for index in maps.size() if same else 0:
 		same = same and maps[index].equals(other.maps[index])

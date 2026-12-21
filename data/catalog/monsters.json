@@ -1,0 +1,38 @@
+[
+  {
+    "id": "raider",
+    "name_key": "enemy.demo.raider.name",
+    "description_key": "enemy.demo.raider.description",
+    "glyph": "E",
+    "max_health": 6,
+    "defense": 0,
+    "evasion": 10,
+    "skills": ["raider_strike"],
+    "personality": "cautious",
+    "initiative": "high"
+  },
+  {
+    "id": "brute",
+    "name_key": "enemy.demo.brute.name",
+    "description_key": "enemy.demo.brute.description",
+    "glyph": "B",
+    "max_health": 12,
+    "defense": 1,
+    "evasion": 0,
+    "skills": ["brute_strike"],
+    "personality": "steadfast",
+    "initiative": "low"
+  },
+  {
+    "id": "scavenger",
+    "name_key": "enemy.demo.scavenger.name",
+    "description_key": "enemy.demo.scavenger.description",
+    "glyph": "S",
+    "max_health": 4,
+    "defense": 0,
+    "evasion": 15,
+    "skills": ["scavenger_strike"],
+    "personality": "timid",
+    "initiative": "medium"
+  }
+]

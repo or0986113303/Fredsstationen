@@ -9,14 +9,35 @@ var hit_chance_max: int
 var player: CombatantResource
 ## Index = enemy kind; the first is the default kind.
 var enemy_kinds: Array[CombatantResource] = []
+## Spec 007 (specs/007-data-layer/data-model.md "World data"): the player's attacks by slot (melee,
+## ranged, skill_1 ...; research.md R5), the skills of keys 1 to 9, and the stamina values. Inline
+## data: one slot per attack id, no numbered skills, stamina 0 and 0.
+var slots: Dictionary = {}
+var numbered: Array[Skill] = []
+var max_stamina: int = 0
+var stamina_regain: int = 0
 
 
-func _init(resource: CombatResource) -> void:
+## entry is the catalog player of catalog data, null for inline data.
+func _init(resource: CombatResource, entry: PlayerEntry = null) -> void:
 	rng_seed = resource.rng_seed
 	hit_chance_min = resource.hit_chance_min
 	hit_chance_max = resource.hit_chance_max
 	player = resource.player
 	enemy_kinds = resource.enemy_kinds
+	if entry != null:
+		slots = entry.slots
+		numbered = entry.numbered
+		max_stamina = entry.max_stamina
+		stamina_regain = entry.stamina_regain
+		return
+	for attack in player.attacks:
+		slots[attack.id] = attack
+
+
+## The player's attack in slot, or null when the slot is empty.
+func attack_in(slot: StringName) -> AttackResource:
+	return slots.get(slot)
 
 
 ## The index of the enemy kind with that glyph, or -1 when none.

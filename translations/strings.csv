@@ -25,3 +25,86 @@ combat.name.player,你,You,a0c7716669b5
 enemy.demo.raider.name,掠奪者,Raider,2e96344570ca
 enemy.demo.brute.name,蠻族,Brute,9eb953358db6
 enemy.demo.scavenger.name,拾荒者,Scavenger,502c2ff880ff
+ui.hud.stamina,體力：{stamina}/{max},Stamina: {stamina}/{max},c7bd530e2da7
+ui.hud.skill,[{key}] {name}（{cost}）,[{key}] {name} ({cost}),ec4cbb478718
+ui.hud.skill_wait,[{key}] {name}（{cost}）等待 {turns},[{key}] {name} ({cost}) wait {turns},8df17fb9e718
+ui.demo.skill_keys,1-9 技能　C 圖鑑,1-9: skills   C: catalog,b1e57fe55927
+combat.log.heal,{target}恢復了 {healed} 點 HP。,{target} recovered {healed} HP.,e9263f1da8f5
+skill.refused.cooldown,{name}還不能使用，剩餘 {turns} 回合。,{name} is not ready yet. Turns left: {turns},517dc4566b3e
+skill.refused.stamina,體力不足，無法使用{name}。,Not enough stamina for {name}.,4345e80f12d3
+skill.refused.full_health,HP 已滿。,You are already at full health.,ad5476042139
+skill.refused.no_target,請先選定目標。,Select a target first.,11e5c9552c2e
+skill.melee.name,近戰,Melee,49885dce5ad9
+skill.melee.description,攻擊相鄰的敵人。,Attack an adjacent enemy.,9e5d438837d4
+skill.ranged.name,射擊,Shoot,ed39e73a4060
+skill.ranged.description,攻擊遠處的敵人。,Attack a distant enemy.,23eb411a2be6
+skill.heavy_strike.name,重擊,Heavy Strike,44b874862834
+skill.heavy_strike.description,用力一擊，造成較高的傷害。,A forceful blow that deals more damage.,7161eb47c1ec
+skill.first_aid.name,急救,First Aid,b0eeb40230ca
+skill.first_aid.description,處理傷口，恢復 HP。,Treat your wounds to recover HP.,516c28e797ba
+skill.blast.name,爆破,Blast,caeca5ec8eeb
+skill.blast.description,炸傷目標和周圍的敵人。,Hurts the target and the enemies around it.,eafd9bfef424
+skill.raider_strike.name,劈砍,Slash,93f4cccfe501
+skill.raider_strike.description,掠奪者的近身攻擊。,The raider's close attack.,47d07a803c88
+skill.brute_strike.name,重拳,Heavy Punch,ec0e61da03dd
+skill.brute_strike.description,蠻族的近身攻擊。,The brute's close attack.,d0af4478553d
+skill.scavenger_strike.name,抓擊,Claw,5d5c4d335ae4
+skill.scavenger_strike.description,拾荒者的近身攻擊。,The scavenger's close attack.,aa1b90c7b97f
+item.iron_pipe.name,鐵管,Iron Pipe,e9922f4606ab
+item.iron_pipe.description,沉重的鐵管，可以用來重擊。,A heavy iron pipe for strong blows.,cd69ebf78b95
+item.padded_jacket.name,厚棉外套,Padded Jacket,81e6a97032c9
+item.padded_jacket.description,能稍微減輕受到的傷害。,Softens the damage you take a little.,38233043f7b3
+item.bandage.name,繃帶,Bandage,dd23010b55d0
+item.bandage.description,用來包紮傷口。,For dressing wounds.,59294a1bb69d
+item.scrap_metal.name,廢金屬,Scrap Metal,353c676ada45
+item.scrap_metal.description,還能再利用的金屬碎片。,Metal scraps that can still be reused.,f7b71efd8e58
+item.station_key.name,車站鑰匙,Station Key,6675de29202c
+item.station_key.description,一把舊車站的鑰匙。,The key to an old station.,72b985420f01
+enemy.demo.raider.description,見人就搶，受重傷時會逃跑。,Robs anyone in sight and flees when badly hurt.,9d79f2ab8a8b
+enemy.demo.brute.description,守在原地，被攻擊後絕不退縮。,Holds its ground and never backs down once attacked.,061d64bd1c3a
+enemy.demo.scavenger.description,四處遊蕩，被攻擊後會逃跑。,Wanders around and flees once attacked.,0909e7293d34
+catalog.title,圖鑑,Catalog,189890b20f7a
+catalog.group.items,物品,Items,7c89d6ebe1f9
+catalog.group.skills,技能,Skills,99aea2f9131a
+catalog.group.monsters,怪物,Monsters,31567e20345b
+catalog.field.effect,效果,Effect,86a00cf74253
+catalog.field.cost,體力消耗,Stamina cost,76f95eb53753
+catalog.field.cooldown,冷卻回合,Cooldown (turns),c6a28714d82b
+catalog.field.range,射程,Range,5262a412adb8
+catalog.field.accuracy,命中率,Accuracy,da9e37af9187
+catalog.field.damage_min,最小傷害,Minimum damage,a49bd4393c8d
+catalog.field.damage_max,最大傷害,Maximum damage,7f6ab79d2b92
+catalog.field.radius,範圍半徑,Area radius,38bb201dd5c3
+catalog.field.heal_min,最小治療量,Minimum healing,f0424a2cb6ea
+catalog.field.heal_max,最大治療量,Maximum healing,aafea4533b07
+catalog.field.glyph,地圖符號,Map glyph,bd0eecf3e2ce
+catalog.field.max_health,最大 HP,Maximum HP,3abe5d68a83d
+catalog.field.defense,防禦,Defense,28c5e5e8a4fe
+catalog.field.evasion,閃避,Evasion,a3830457c6d2
+catalog.field.skills,技能,Skills,99aea2f9131a
+catalog.field.sight_range,視野,Sight range,9556b3ca5e00
+catalog.field.personality,性格,Personality,eac170cddbc4
+catalog.field.initiative,主動性,Initiative,275bc5a2af2a
+catalog.field.category,類別,Category,b4d250d23bed
+catalog.field.weight,重量（克）,Weight (g),27f167099a35
+catalog.field.max_stack,堆疊上限,Largest stack,69808a75fdb7
+catalog.field.permanent,永久保留,Permanent,14b99ee953f8
+catalog.field.defense_bonus,防禦加成,Defense bonus,5b98da9afa4c
+catalog.field.evasion_bonus,閃避加成,Evasion bonus,1b63ea13f721
+catalog.field.skill,使用效果,Use effect,fbf24b29e1c2
+catalog.value.damage,傷害,Damage,681410912c79
+catalog.value.heal,治療,Heal,fbdf92016faf
+catalog.value.weapon,武器,Weapon,4fe131173e23
+catalog.value.armor,防具,Armor,97ac7fdbd39b
+catalog.value.consumable,消耗品,Consumable,31080e04777a
+catalog.value.material,材料,Material,e140c977bfb9
+catalog.value.key_item,關鍵物品,Key item,dc165cfa9c81
+catalog.value.high,高,High,b1c27820fec2
+catalog.value.medium,中,Medium,a567bdaa1136
+catalog.value.low,低,Low,aa9e366f68d3
+catalog.value.yes,是,Yes,b5141d3d19e9
+catalog.value.no,否,No,0c70665b6eb6
+catalog.value.world_default,世界預設,World default,89da639c1504
+personality.demo.steadfast,堅定,Steadfast,ca86e9713281
+personality.demo.cautious,謹慎,Cautious,6a73951107f8
+personality.demo.timid,膽小,Timid,87b4b0a35bbf
