@@ -16,18 +16,31 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 	if resource.vision != null:
 		_check_sight(resource.vision.player_sight_range, "player", result)
 		_check_sight(resource.vision.enemy_sight_range, "enemy", result)
+	# Spec 007: every later step reads the effective combat data (research.md R3).
+	var source := CombatSource.resolve(resource.combat)
+	var effective: CombatResource = source.resource
+	var catalog: Catalog = source.catalog
 	var parsed_behavior := BehaviorParser.parse(
-		resource.behavior, resource.combat, resource.vision != null
+		resource.behavior, effective, resource.vision != null
 	)
 	for message in parsed_behavior.errors:
 		result.errors.append("behavior: %s" % message)
+	for message: String in source.errors:
+		result.errors.append("combat: %s" % message)
 	var combat: Combat = null
-	if resource.combat != null:
-		var parsed_combat := CombatParser.parse(resource.combat)
+	if effective != null and source.errors.is_empty():
+		var entry: PlayerEntry = catalog.player if catalog != null else null
+		var parsed_combat := CombatParser.parse(effective, entry)
 		for message in parsed_combat.errors:
 			result.errors.append("combat: %s" % message)
 		combat = parsed_combat.combat
-	var glyphs := _enemy_glyphs(resource.combat)
+	elif catalog != null:
+		# The bounds do not depend on the catalog, so they are reported with its errors (FR-017).
+		var bounds := PackedStringArray()
+		CombatParser.check_bounds(effective, bounds)
+		for message in bounds:
+			result.errors.append("combat: %s" % message)
+	var glyphs := _enemy_glyphs(effective)
 
 	var maps: Array[WorldMap] = []
 	var index_by_id := {}
@@ -98,6 +111,7 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 	var world := World.new(maps, size, resource.pursuit_distance, start)
 	if combat != null:
 		world.combat = combat
+		world.catalog = catalog
 		for index in maps.size():
 			var kinds: Array[int] = []
 			for glyph in maps[index].layout.enemy_glyphs:

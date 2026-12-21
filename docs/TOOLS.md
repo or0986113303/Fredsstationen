@@ -37,7 +37,7 @@
 | Turn / state flow | Godot State Charts v0.22.5 (`addons/godot_state_charts/`, MIT, enabled) | Player turn, enemy turn, animating, in event |
 | Enemy AI | LimboAI | Evaluated in Spec 006. The four modes run synchronously in pure GDScript without scene nodes or extension binaries. Reconsider for group tactics. |
 | Dialogue / story | Dialogic or Dialogue Manager | Main and side quest dialogue branches; chosen in Spec 013 by key-based translation support |
-| RPG data | Pandora | Items, spells, monsters, quests, NPCs |
+| RPG data | Our own catalog (JSON in `data/catalog/`, `CatalogParser`, Spec 007); Pandora evaluated, not adopted | Items, skills, monsters and the player. Pandora 1.0-alpha10 supports 4.7 but calls itself alpha and does not check values; `.tres` rounds `1.5` into an `int` field without a message. Evaluation in `specs/007-data-layer/research.md` R1 |
 | Roguelike map generation | Gaea 1.x (stable) | 2.0 is still in early development; not for the real project yet |
 | | WFC solver (godot-constraint-solving) | Wave function collapse dungeon generation |
 | Important items that never respawn | Built-in Resource / ConfigFile saves | Own "permanent flag" system; add godot-sqlite if needed |

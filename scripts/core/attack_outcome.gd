@@ -21,6 +21,11 @@ var damage: int
 ## The target's health reached zero or less.
 var defeated: bool
 var reach: Reach
+## Spec 007 (specs/007-data-layer/data-model.md "State"): the health a heal actually restored (0
+## otherwise), and whether the player saw the target's cell when the skill was used (an area skill
+## can strike enemies the player does not see; the combat line leaves those out).
+var healed: int = 0
+var seen: bool = true
 
 
 func _init(
@@ -51,4 +56,6 @@ func equals(other: AttackOutcome) -> bool:
 		and damage == other.damage
 		and defeated == other.defeated
 		and reach == other.reach
+		and healed == other.healed
+		and seen == other.seen
 	)

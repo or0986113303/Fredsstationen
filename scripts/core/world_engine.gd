@@ -16,6 +16,9 @@ const NO_CELL := Vector2i(-1, -1)
 var world: World
 ## Read-only for callers.
 var state: WorldState
+## The player's skill limits and effects (Spec 007, specs/007-data-layer/contracts/
+## skill-engine.md "SkillTurn"). Read-only for callers.
+var skills: SkillTurn
 
 ## The world's random generator; its state is loaded from and stored to state.rng_state around
 ## the rolls of a turn, so a copy of the state replays the same rolls.
@@ -30,6 +33,8 @@ var _enemy_turn: EnemyTurn
 func _init(the_world: World) -> void:
 	world = the_world
 	_enemy_turn = EnemyTurn.new(world)
+	# A callable on a method keeps no reference to the engine, so there is no cycle.
+	skills = SkillTurn.new(world, _current_state)
 	state = WorldState.initial(world)
 	_update_view()
 
@@ -75,22 +80,35 @@ func wait() -> bool:
 	return true
 
 
-## Uses the player's attack attack_id on the enemy at target on the current map and runs the
-## turn. Returns false, with nothing changed and no signal, without combat, while defeated, for an
-## unknown attack or when target holds no enemy of the current map. An enemy out of range or (range
-## above 1) behind a wall is attacked in vain: the turn runs with one TOO_FAR or BLOCKED outcome
-## and no roll (specs/003-turn-based-combat/research.md R14).
-func attack(attack_id: StringName, target: Vector2i) -> bool:
+## Uses the player's attack in slot (melee, ranged, skill_1 to skill_9; an attack id in inline
+## worlds) and runs the turn (specs/007-data-layer/contracts/skill-engine.md). Returns false, with
+## nothing changed and no signal, without combat, while defeated, for an empty slot, for a refusal
+## of skills.check(slot), and when a skill that needs a target has no visible enemy of the current
+## map on target. A heal needs no target. An enemy out of range or (range above 1) behind a wall is
+## attacked in vain: the turn runs with one TOO_FAR or BLOCKED outcome and no cost, cooldown or roll
+## (specs/003-turn-based-combat/research.md R14). A reached target is struck with every enemy of
+## the skill's area, each with its own rolls.
+func attack(slot: StringName, target: Vector2i = NO_CELL) -> bool:
 	if world.combat == null or state.is_defeated():
 		return false
-	var used := Combat.attack_of(world.combat.player, attack_id)
+	var check := skills.check(slot)
+	if not check.known or check.refusal != SkillTurn.Refusal.NONE:
+		return false
+	var used := world.combat.attack_in(slot)
+	if not check.needs_target:
+		_begin_turn()
+		skills.pay(used)
+		skills.heal(used as Skill, _rng)
+		_finish_turn()
+		return true
 	var index := state.maps[state.current_map].enemies.find(target)
-	if used == null or index < 0 or not is_visible(target):
+	if index < 0 or not is_visible(target):
 		return false
 	_begin_turn()
 	var reach := _reach(used, target)
 	if reach == AttackOutcome.Reach.REACHED:
-		_strike_enemy(used, index)
+		skills.pay(used)
+		_strike_area(used, target, index)
 	else:
 		var kind := state.maps[state.current_map].kinds[index]
 		state.outcomes.append(
@@ -110,17 +128,18 @@ func targets(attack_id: StringName) -> Array[Vector2i]:
 	return cells
 
 
-## The ids of the current map's enemies in the order of targets(); with an attack id only those
-## it can reach (none for an unknown attack); with vision only those on visible cells. Empty
-## without combat or while defeated.
+## The ids of the current map's enemies in the order of targets(); with a slot only those its
+## attack can reach (none for an empty slot or a heal); with vision only those on visible cells.
+## Empty without combat or while defeated.
 func enemy_ids(attack_id: StringName = &"") -> Array[int]:
 	var ids: Array[int] = []
 	if world.combat == null or state.is_defeated():
 		return ids
 	var used: AttackResource = null
 	if attack_id != &"":
-		used = Combat.attack_of(world.combat.player, attack_id)
-		if used == null:
+		used = world.combat.attack_in(attack_id)
+		var skill := used as Skill
+		if used == null or (skill != null and skill.effect == Skill.Effect.HEAL):
 			return ids
 	var map_state := state.maps[state.current_map]
 	var order: Array[int] = []
@@ -278,13 +297,15 @@ func _begin_turn() -> void:
 	_enemy_turn.begin(state, _rng, _behavior_rng)
 
 
-## The enemies act, the pursuers arrive, the generator is stored and the turn count goes up. The
+## The enemies act, the pursuers arrive, stamina returns and cooldowns count down (Spec 007, also on
+## the fatal turn), the generator is stored and the turn count goes up. The
 ## attack that defeats the player ends the enemies' part at once: the remaining enemies, the other
 ## maps and the arrivals are skipped.
 func _finish_turn() -> void:
 	_enemies_act()
 	if not state.is_defeated():
 		_arrive(state.turn + 1)
+	skills.end_turn()
 	state.rng_state = _rng.state
 	state.behavior_rng_state = _behavior_rng.state
 	state.turn += 1
@@ -327,17 +348,36 @@ func _reach(used: AttackResource, cell: Vector2i) -> AttackOutcome.Reach:
 	return AttackOutcome.Reach.REACHED
 
 
+## The player's reached attack on the enemy at index of the current map and, for a skill, on every
+## other enemy of its area (SkillTurn.area_targets, fixed before the first roll). Enemies are looked
+## up by id, because defeated ones leave the lists; seen is decided before any strike.
+func _strike_area(used: AttackResource, target: Vector2i, index: int) -> void:
+	var map_state := state.maps[state.current_map]
+	var ids: Array[int] = [map_state.ids[index]]
+	if used is Skill:
+		ids = skills.area_targets(used as Skill, target)
+	var seen: Array[bool] = []
+	for id in ids:
+		seen.append(is_visible(enemy_cell(id)))
+	for order in ids.size():
+		var at := map_state.ids.find(ids[order])
+		if at >= 0:
+			_strike_enemy(used, at, seen[order])
+
+
 ## The player's attack on the enemy at index of the current map; a defeated enemy is removed with
 ## its home, kind and health.
-func _strike_enemy(used: AttackResource, index: int) -> void:
+func _strike_enemy(used: AttackResource, index: int, seen: bool = true) -> void:
 	var map_state := state.maps[state.current_map]
 	var kind := map_state.kinds[index]
 	var roll := world.combat.resolve(used, world.combat.enemy_kinds[kind], _rng)
 	map_state.health[index] -= roll.damage
 	var defeated := map_state.health[index] <= 0
-	state.outcomes.append(
-		AttackOutcome.new(AttackOutcome.PLAYER, kind, used.id, roll.hit, roll.damage, defeated)
+	var outcome := AttackOutcome.new(
+		AttackOutcome.PLAYER, kind, used.id, roll.hit, roll.damage, defeated
 	)
+	outcome.seen = seen
+	state.outcomes.append(outcome)
 	if defeated:
 		map_state.remove(index)
 	else:
@@ -377,3 +417,7 @@ func _sort_transit() -> void:
 		func(a: Pursuer, b: Pursuer) -> bool:
 			return a.due_turn < b.due_turn or (a.due_turn == b.due_turn and a.order < b.order)
 	)
+
+
+func _current_state() -> WorldState:
+	return state

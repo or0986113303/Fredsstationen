@@ -1,15 +1,15 @@
 # Architecture
 
 The current design of `develop`. Every plan's Design Delta compares against this document, and a feature that changes
-what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002, Spec 003, Spec 005 and Spec 006.
+what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002, Spec 003, Spec 005, Spec 006 and Spec 007.
 
 ## Layers
 
 | Layer | Folder | Rules |
 | --- | --- | --- |
 | Rules | `scripts/core/` | Pure GDScript (`RefCounted` or static), no `Node` in any signature, unit-tested headless with GdUnit4 (`tests/core/`) |
-| Data definitions | `scripts/core/*_resource.gd` | `Resource` classes that define the data file formats; read only by the rules that parse them |
-| Data | `data/` | `.tres` files of those resources (`tests/data/` checks the shipped files) |
+| Data definitions | `scripts/core/*_resource.gd`, `scripts/core/catalog_fields.gd` | `Resource` classes that define the data file formats, and the field tables of the catalog's JSON files; read only by the rules that parse them |
+| Data | `data/` | `.tres` files of those resources and the catalog's JSON files in `data/catalog/` (`tests/data/` checks the shipped files) |
 | Presentation and input | `scripts/nodes/`, `scenes/` | Thin node scripts: turn input actions into rule calls, draw state, show text by key; covered by headless scene tests (`tests/scenes/`) |
 | Text | `translations/` | Key-based CSV (`zh_TW`, `en`, `_source_hash`); code and scenes use keys only |
 
@@ -20,6 +20,8 @@ flowchart TB
     W["world/demo_world.tres (WorldResource + WorldMapResource)"]
     WM["maps/world/*.tres (MapLayoutResource)"]
     CO["combat/demo_combat.tres (CombatResource)"]
+    CA["catalog/*.json (skills, monsters, items, player)"]
+    CO --> CA
     VI["vision (VisionResource, sub-resource)"]
     W --> WM
     W --> CO
@@ -33,7 +35,10 @@ flowchart TB
     T --> E["EnemyStep"]
     WP["WorldParser"] --> WO["World (WorldMap, MapLayout)"]
     WP --> P
+    WP --> CS["CombatSource"] --> CAP["CatalogParser (CatalogFields, CatalogRules)"]
+    CAP --> CAT["Catalog (Skill, Monster, Item, PlayerEntry)"]
     WP --> CP["CombatParser"] --> C["Combat"]
+    WE --> SK["SkillTurn (stamina, cooldowns)"]
     WE["WorldEngine"] --> WS["WorldState (MapState, Pursuer, AttackOutcome)"]
     WE --> WO
     WP --> BP["BehaviorParser"] --> EB["EnemyBehavior"]
@@ -46,7 +51,8 @@ flowchart TB
   end
   subgraph nodes["scenes/demo + scripts/nodes"]
     D["GridDemo"] --> V["MapView (_draw)"]
-    WD["WorldDemo (HUD: map name, health, combat line)"] --> V
+    WD["WorldDemo (HUD: map name, health, stamina, skills, combat line)"] --> V
+    WD --> CSC["CatalogScreen"] --> CV["CatalogView (rows)"]
     D --> I["TurnInput"]
     WD --> I
     WD --> TG
@@ -55,6 +61,7 @@ flowchart TB
   W --> WP
   D -- "try_move / wait / reset" --> T
   T -- "signal state_changed" --> D
+  CA --> CAP
   WD -- "try_move / wait / attack / reset" --> WE
   WE -- "signal state_changed" --> WD
 ```
@@ -105,12 +112,13 @@ flowchart TB
 
 - A world with combat data (`World.combat`, a `Combat`; null keeps every Spec 002 rule) gives the player and every
   enemy health and attacks. An attack is data (`AttackResource`: range, accuracy, damage bounds), so melee, ranged and
-  later skills share one rule: `WorldEngine.attack(attack_id, target_cell)`.
+  skills share one rule: `WorldEngine.attack(slot, target_cell)` (Spec 007: the player's attacks are addressed by
+  slot, `melee`, `ranged`, `skill_1` to `skill_9`; in inline worlds each attack id is its own slot).
 - Reach: Manhattan distance between 1 and the attack's range; for a range above 1 also a line of fire (the cells of a
   Bresenham line between the two cells, endpoints excluded, are not walls; `Combat.line_clear`). An attack on an
   enemy it cannot reach still uses the turn: one `AttackOutcome` with `reach` `TOO_FAR` or `BLOCKED` (checked in
-  that order), no roll. `attack` refuses (false, nothing changed) only without combat, while defeated, for an unknown
-  attack or a cell without an enemy.
+  that order), no roll. `attack` refuses (false, nothing changed) without combat, while defeated, for an empty slot,
+  a cell without a visible enemy, and (Spec 007) for cooldown, stamina or full health (see "Skills").
 - Resolution (`Combat.resolve`): hit chance = accuracy minus the target's evasion, clamped to the combat's
   `hit_chance_min..hit_chance_max`; one hit roll 1..100; on a hit one damage roll in the attack's bounds minus the
   target's defense, at least 1. An enemy at zero health is removed (with its home, kind, health and id); the player at
@@ -164,6 +172,39 @@ flowchart TB
   a floor cell other than the current cell within walking radius of home in row-major candidate order using a separate seeded
   generator. An occupied target or refused step drops the target. Arrival draws a pause that begins on the following action.
 
+## Catalog (Spec 007)
+
+- Shipped combat content lives in one catalog folder (`data/catalog/`): `skills.json`, `monsters.json`, `items.json`
+  and `player.json`. JSON is read by our own parser, because `.tres` rounds a fractional value into an `int` field
+  without a message and Pandora is still alpha (`specs/007-data-layer/research.md` R1, R2).
+- `CombatSource.resolve(resource)` gives the effective combat data: inline Spec 003 data as it is; with
+  `CombatResource.catalog_dir`, a `CombatResource` whose player is the catalog's and whose enemy kinds are the
+  monsters named in `CombatResource.monsters`, in that order. `WorldParser` passes the effective data to
+  `BehaviorParser` and `CombatParser` and keeps the `Catalog` in `World.catalog`.
+- `CatalogParser.parse(folder)` checks files, then entries in file order (`CatalogFields` field tables, then the
+  entry rules of `CatalogRules`), then references (`CatalogRules`); `CombatSource` adds the world's use of the
+  catalog (messages D30 to D34). Every problem is one English message, `WorldParser` prefixes them with `combat: `;
+  a broken entry or an unusable file adds no follow-up message for what names it.
+- `Catalog` holds `Skill` (extends `AttackResource`), `Monster` (extends `CombatantResource`, with a description
+  key), `Item` (category weapon, armor, consumable, material or key item) and `PlayerEntry` (combatant, stamina,
+  slots, numbered skills). Items are browsed only; inventory and equipment come with Spec 008.
+- `CatalogView.rows(entry)` gives the label keys and values the catalog screen shows.
+
+## Skills (Spec 007)
+
+- A `Skill` has an effect (damage or heal), a cost in stamina, a cooldown in turns and, for damage, a radius. A basic
+  skill is a damage skill without cost, cooldown or radius; melee, ranged and every enemy's first skill are basic.
+- `SkillTurn` (`WorldEngine.skills`) answers `check(slot)` and `check_numbered(n)` with the first refusal of
+  cooldown, stamina and full health (`NO_TARGET` comes only from `Targeting`), `remaining(slot)` and
+  `area_targets(skill, target)`: enemies of the current map within Manhattan distance `radius` of the target with a
+  clear line from it, target first, then by row and column, visible or not (unseen outcomes are flagged
+  `seen = false` and left out of the combat line).
+- Order inside a turn: refusals before anything changes; a heal pays, then rolls; a damage skill out of reach uses the
+  turn without cost; in reach it pays, fixes the targets and strikes each. At the end of every turn (moves, waits,
+  crossings and the fatal turn included) stamina regains up to the maximum and every cooldown above 0 goes down by
+  one; a used skill's cooldown is stored as N + 1, so N turns are refused after the use turn.
+- Details: [007-data-layer/contracts/skill-engine.md](007-data-layer/contracts/skill-engine.md).
+
 ## Map data format (Spec 001)
 
 `MapLayoutResource.rows`: one string per row, `#` wall, `.` floor, `@` player start (exactly one), `E` enemy start;
@@ -190,6 +231,22 @@ player has the attacks `melee` (range 1) and `ranged`; enemies use their first a
 `data/combat/demo_combat.tres`. Details:
 [003-turn-based-combat/contracts/combat-format.md](003-turn-based-combat/contracts/combat-format.md).
 
+Since Spec 007 a `CombatResource` may instead name a catalog: `catalog_dir` and `monsters` (the ids of the world's
+monster kinds; the first is the default), with no `player` and no `enemy_kinds` of its own (D30). The demo's
+`demo_combat.tres` keeps only the seed, the hit chance bounds, the folder and the monster ids. With catalog data
+`CombatParser` checks only the world-level values.
+
+## Catalog data format (Spec 007)
+
+Four JSON files in the catalog folder: three lists of objects (`skills.json`, `monsters.json`, `items.json`) and one
+object (`player.json`). Whole numbers only; text keys for names and descriptions; ids unique per file. Skills:
+effect, cost, cooldown, and range, accuracy, damage bounds, radius for damage or heal bounds for heal. Monsters:
+glyph, health, defense, evasion, skills (the first attacks), optional sight range, personality and initiative.
+Items: category, weight, max stack, permanent, and per category skills (weapon), defense and evasion (armor) or one
+skill (consumable). Player: health, defense, evasion, stamina and regain, melee, ranged and up to nine numbered
+skills. Messages D1 to D34:
+[007-data-layer/contracts/catalog-format.md](007-data-layer/contracts/catalog-format.md).
+
 ## Vision data format (Spec 005)
 
 `WorldResource.vision` (optional): a `VisionResource` with `player_sight_range` and `enemy_sight_range`, each
@@ -210,7 +267,8 @@ See [validation B1-B14](006-enemy-ai/contracts/behavior-format.md).
 
 | Scene | Purpose |
 | --- | --- |
-| `scenes/demo/world_demo.tscn` | Main scene. `WorldDemo` loads `data/world/demo_world.tres`, owns the `WorldEngine` and a `Targeting`, maps the input actions and mouse clicks and shows the HUD (`ui.hud.turn`, the map name by its `map.*.name` key, `ui.demo.keys`, `ui.demo.map_error` for an invalid world; with combat `ui.hud.health`, the combat line `combat.log.*`, `ui.hud.attack_key`, `ui.hud.auto_target`, `ui.demo.combat_keys`) |
+| `scenes/demo/world_demo.tscn` | Main scene. `WorldDemo` loads `data/world/demo_world.tres`, owns the `WorldEngine` and a `Targeting`, maps the input actions and mouse clicks and shows the HUD (`ui.hud.turn`, the map name by its `map.*.name` key, `ui.demo.keys`, `ui.demo.map_error` for an invalid world; with combat `ui.hud.health`, the combat line `combat.log.*`, `ui.hud.attack_key`, `ui.hud.auto_target`, `ui.demo.combat_keys`; with a catalog `ui.hud.stamina`, one `ui.hud.skill` / `ui.hud.skill_wait` line per numbered skill, `ui.demo.skill_keys`, the refusal line `skill.refused.*`) |
+| `scenes/ui/catalog_screen.tscn` | `CatalogScreen` (Spec 007), shown over the world demo with C (`toggle_catalog`) while a catalog exists and the player is not defeated: items, skills and monsters grouped, name, description and the rows of `CatalogView`; up and down move, C or Esc closes; while open every action goes to it and no turn passes |
 | `scenes/demo/grid_demo.tscn` | The Spec 001 one-map demo: `GridDemo` with `data/maps/demo_map.tres` and the `TurnEngine` |
 
 The world demo draws peaceful enemies smaller using `peaceful_inset` and gives scavengers a third color.
@@ -225,10 +283,13 @@ Input path: `TurnInput` (a plain helper owned by each demo) stores one pending a
 demo runs on the engine: F (`attack_melee`) and E (`fire`) attack the selected enemy, or with nothing selected and
 auto-targeting on (T, `toggle_auto_target`) select the nearest enemy that attack can reach; Tab (`target_next`)
 cycles through the current map's enemies, nearest first; Esc (`cancel`) clears; a left click selects the enemy on
-the clicked cell or clears on an empty cell (a key action in the same frame wins). Details:
+the clicked cell or clears on an empty cell (a key action in the same frame wins). Spec 007 adds 1 to 9
+(`skill_1` to `skill_9`) for the numbered skills, with the same selection rules as F and E, and C for the catalog
+screen. Details:
 [001-grid-turn-movement/contracts/input-and-hud.md](001-grid-turn-movement/contracts/input-and-hud.md),
 [002-linked-maps/contracts/input-and-hud.md](002-linked-maps/contracts/input-and-hud.md),
-[003-turn-based-combat/contracts/input-and-hud.md](003-turn-based-combat/contracts/input-and-hud.md).
+[003-turn-based-combat/contracts/input-and-hud.md](003-turn-based-combat/contracts/input-and-hud.md),
+[007-data-layer/contracts/view-and-input.md](007-data-layer/contracts/view-and-input.md).
 
 ## Saved data
 
@@ -236,4 +297,5 @@ None yet (three save layers arrive with Spec 014). Noted for it: `MapState` (wit
 the pursuers are the "map state" layer, with Spec 005's `MapState.seen` and `MapState.last_known`
 (`WorldState.visible` is recomputed, not saved); the player's map, cell, turn, health and the random generator state are
 runtime state. Spec 006 adds aligned `MapState.hostile`, `modes`, `wander_cells` and `pauses`, hostility and
-mode in transit, and `WorldState.behavior_rng_state` for the independent wander generator.
+mode in transit, and `WorldState.behavior_rng_state` for the independent wander generator. Spec 007 adds
+`WorldState.stamina` and `WorldState.cooldowns` (runtime state); the catalog itself is data, not saved.

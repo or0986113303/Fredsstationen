@@ -8,10 +8,17 @@ const MELEE := &"melee"
 const RANGED := &"ranged"
 
 
-static func parse(resource: CombatResource) -> CombatParseResult:
+## entry is the catalog player when resource is the effective data of a catalog (CombatSource);
+## then only the hit chance bounds are checked here, the rest by CatalogParser and CombatSource
+## (specs/007-data-layer/research.md R3).
+static func parse(resource: CombatResource, entry: PlayerEntry = null) -> CombatParseResult:
 	var result := CombatParseResult.new()
 	var errors := result.errors
-	_check_bounds(resource, errors)
+	check_bounds(resource, errors)
+	if entry != null:
+		if errors.is_empty():
+			result.combat = Combat.new(resource, entry)
+		return result
 	if resource.player == null:
 		errors.append("there is no player")
 	if resource.enemy_kinds.is_empty():
@@ -30,7 +37,8 @@ static func parse(resource: CombatResource) -> CombatParseResult:
 	return result
 
 
-static func _check_bounds(resource: CombatResource, errors: PackedStringArray) -> void:
+## Messages of the hit chance bounds; also run by WorldParser while catalog data has errors.
+static func check_bounds(resource: CombatResource, errors: PackedStringArray) -> void:
 	if not _percent(resource.hit_chance_min):
 		errors.append("hit chance minimum %d is outside 0..100" % resource.hit_chance_min)
 	if not _percent(resource.hit_chance_max):

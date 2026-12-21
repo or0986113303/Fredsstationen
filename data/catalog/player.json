@@ -1,0 +1,11 @@
+{
+  "name_key": "combat.name.player",
+  "max_health": 20,
+  "defense": 1,
+  "evasion": 15,
+  "max_stamina": 12,
+  "stamina_regain": 1,
+  "melee": "melee",
+  "ranged": "ranged",
+  "skills": ["heavy_strike", "first_aid", "blast"]
+}

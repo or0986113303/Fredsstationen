@@ -2,14 +2,24 @@ class_name WorldDemo
 extends Node2D
 ## The joined maps demo: loads the world, owns the WorldEngine, turns input actions and mouse
 ## clicks into engine calls through Targeting (the shared selection) and shows the HUD (turn, map
-## name and, with combat, health, the attack keys and the combat line). Contracts:
-## specs/002-linked-maps/contracts/input-and-hud.md and
-## specs/003-turn-based-combat/contracts/input-and-hud.md.
+## name and, with combat, health, the attack keys and the combat line; with a catalog, stamina and
+## the skills). Contracts: specs/002-linked-maps/contracts/input-and-hud.md,
+## specs/003-turn-based-combat/contracts/input-and-hud.md and
+## specs/007-data-layer/contracts/view-and-input.md.
 
 ## Labels shown only when the world has combat data.
 const COMBAT_LABELS: Array[String] = [
 	"HealthLabel", "CombatLabel", "AttackKeyLabel", "AutoTargetLabel", "CombatKeysLabel"
 ]
+## Labels shown only when the combat data comes from a catalog (Spec 007).
+const CATALOG_LABELS: Array[String] = ["StaminaLabel", "SkillList", "SkillKeysLabel"]
+## The translation key of each refusal reason (SkillTurn.Refusal).
+const REFUSAL_KEYS := {
+	SkillTurn.Refusal.COOLDOWN: "skill.refused.cooldown",
+	SkillTurn.Refusal.STAMINA: "skill.refused.stamina",
+	SkillTurn.Refusal.FULL_HEALTH: "skill.refused.full_health",
+	SkillTurn.Refusal.NO_TARGET: "skill.refused.no_target",
+}
 
 @export var world: WorldResource
 ## Seconds a move key is held before it repeats.
@@ -28,6 +38,8 @@ var _shown_map: int = -1
 ## came in the same frame (one action per frame).
 var _click_pending := false
 var _clicked_cell := Vector2i(-1, -1)
+## The text of the last refused skill use, shown in the combat line until the next input.
+var _refusal_text := ""
 
 @onready var _map_view: MapView = $MapView
 @onready var _turn_label: Label = $Hud/TurnLabel
@@ -37,6 +49,9 @@ var _clicked_cell := Vector2i(-1, -1)
 @onready var _combat_label: Label = $Hud/CombatLabel
 @onready var _attack_key_label: Label = $Hud/AttackKeyLabel
 @onready var _auto_target_label: Label = $Hud/AutoTargetLabel
+@onready var _stamina_label: Label = $Hud/StaminaLabel
+@onready var _skill_list: Label = $Hud/SkillList
+@onready var _catalog_screen: CatalogScreen = $Hud/CatalogScreen
 
 
 func _ready() -> void:
@@ -44,6 +59,7 @@ func _ready() -> void:
 	for message in result.warnings:
 		push_warning("World data: %s" % message)
 	_show_combat_hud(result.world != null and result.world.combat != null)
+	_show_catalog_hud(result.world != null and result.world.catalog != null)
 	if not result.errors.is_empty():
 		for message in result.errors:
 			push_error("World data: %s" % message)
@@ -69,12 +85,34 @@ static func key_of(action: StringName) -> String:
 	return ""
 
 
+## Whether the catalog screen is open (Spec 007).
+func catalog_open() -> bool:
+	return _catalog_screen.visible
+
+
 ## Applies one action at once; returns whether the game state changed (a change of the selection
-## or of the switch alone returns false).
+## or of the switch alone returns false). While the catalog screen is open every action goes to it
+## and nothing else changes (specs/007-data-layer/contracts/view-and-input.md).
 func handle_action(action: StringName) -> bool:
 	if world_engine == null:
 		return false
-	var changed := _apply(targeting.handle(action, world_engine.enemy_ids))
+	if catalog_open():
+		_catalog_screen.handle_action(action)
+		return false
+	if action == &"toggle_catalog":
+		# C is an input too: a shown refusal ends here (view-and-input.md).
+		_refusal_text = ""
+		if world_engine.world.combat != null:
+			_update_combat_hud()
+		_open_catalog()
+		return false
+	_refusal_text = ""
+	var command := targeting.handle(
+		action, world_engine.enemy_ids, world_engine.skills.check_numbered
+	)
+	if command.kind == &"refused":
+		_refusal_text = _refusal(command.attack_id, command.refusal)
+	var changed := _apply(command)
 	if not changed:
 		_show_map()
 		_update_combat_hud()
@@ -85,11 +123,22 @@ func handle_action(action: StringName) -> bool:
 ## or clears the selection on a cell without one. A click never changes the game state, so this
 ## always returns false. Ignored in a world without combat.
 func handle_click(cell: Vector2i) -> bool:
-	if world_engine == null or world_engine.world.combat == null:
+	if world_engine == null or world_engine.world.combat == null or catalog_open():
 		return false
 	targeting.click(world_engine.enemy_at(cell))
+	_refusal_text = ""
 	_show_map()
+	_update_combat_hud()
 	return false
+
+
+## Opens the catalog screen in a world with a catalog while the player is not defeated; a held move
+## stops.
+func _open_catalog() -> void:
+	if world_engine.world.catalog == null or world_engine.state.is_defeated():
+		return
+	_input.stop()
+	_catalog_screen.open(world_engine.world.catalog)
 
 
 func _apply(command: Dictionary) -> bool:
@@ -99,6 +148,8 @@ func _apply(command: Dictionary) -> bool:
 		&"wait":
 			return world_engine.wait()
 		&"attack":
+			if command.enemy == Targeting.NONE:
+				return world_engine.attack(command.attack_id)
 			return world_engine.attack(command.attack_id, world_engine.enemy_cell(command.enemy))
 		&"restart":
 			world_engine.reset()
@@ -170,26 +221,62 @@ func _update_combat_hud() -> void:
 	_health_label.text = (tr("ui.hud.health").format(
 		{"health": maxi(state.player_health, 0), "max": combat.player.max_health}
 	))
-	_combat_label.text = _combat_line(state)
+	_combat_label.text = _refusal_text if not _refusal_text.is_empty() else _combat_line(state)
 	_attack_key_label.text = tr("ui.hud.attack_key").format({"key": key_of(&"attack_melee")})
 	var on := tr("ui.hud.on" if targeting.auto_targeting else "ui.hud.off")
 	_auto_target_label.text = (tr("ui.hud.auto_target").format(
 		{"key": key_of(&"toggle_auto_target"), "state": on}
 	))
+	if world_engine.world.catalog != null:
+		_update_skill_hud()
 
 
-## The outcomes of the last turn joined by two spaces, or the defeat line while defeated.
+## Stamina and one line per numbered skill: key, name, cost and the turns still to wait.
+func _update_skill_hud() -> void:
+	var combat := world_engine.world.combat
+	var state := world_engine.state
+	_stamina_label.text = (tr("ui.hud.stamina").format(
+		{"stamina": state.stamina, "max": combat.max_stamina}
+	))
+	var lines := PackedStringArray()
+	for index in combat.numbered.size():
+		var slot := StringName("skill_%d" % (index + 1))
+		var skill := combat.numbered[index]
+		var turns := world_engine.skills.remaining(slot)
+		var values := {
+			"key": key_of(slot), "name": tr(skill.name_key), "cost": skill.cost, "turns": turns
+		}
+		lines.append(tr("ui.hud.skill_wait" if turns > 0 else "ui.hud.skill").format(values))
+	_skill_list.text = "\n".join(lines)
+
+
+## The text for a refused use of slot.
+func _refusal(slot: StringName, refusal: SkillTurn.Refusal) -> String:
+	var used := world_engine.world.combat.attack_in(slot)
+	var values := {
+		"name": tr(used.name_key) if used != null else "",
+		"turns": world_engine.skills.remaining(slot),
+	}
+	return tr(REFUSAL_KEYS[refusal]).format(values)
+
+
+## The outcomes of the last turn joined by two spaces, or the defeat line while defeated; outcomes
+## on cells the player did not see are left out (Spec 007).
 func _combat_line(state: WorldState) -> String:
 	if state.is_defeated():
 		return tr("combat.log.player_defeated")
 	var parts := PackedStringArray()
 	for outcome in state.outcomes:
-		parts.append(_describe(outcome))
+		if outcome.seen:
+			parts.append(_describe(outcome))
 	return "  ".join(parts)
 
 
 func _describe(outcome: AttackOutcome) -> String:
 	var names := {"attacker": _name(outcome.attacker), "target": _name(outcome.target)}
+	if outcome.attacker == AttackOutcome.PLAYER and outcome.target == AttackOutcome.PLAYER:
+		names["healed"] = outcome.healed
+		return tr("combat.log.heal").format(names)
 	match outcome.reach:
 		AttackOutcome.Reach.TOO_FAR:
 			return tr("combat.log.too_far").format(names)
@@ -213,6 +300,11 @@ func _name(kind: int) -> String:
 
 func _show_combat_hud(shown: bool) -> void:
 	for label in COMBAT_LABELS:
+		(get_node("Hud/%s" % label) as Label).visible = shown
+
+
+func _show_catalog_hud(shown: bool) -> void:
+	for label in CATALOG_LABELS:
 		(get_node("Hud/%s" % label) as Label).visible = shown
 
 

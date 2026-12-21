@@ -12,6 +12,8 @@ var pursuit_distance: int
 var start_map: int
 ## Combat data and rules (Spec 003); null without combat data.
 var combat: Combat = null
+## The catalog the combat data comes from (Spec 007); null without combat or with inline data.
+var catalog: Catalog = null
 ## Per map (same index as maps), the enemy kind index of each enemy start (0 without combat).
 var map_kinds: Array = []
 ## Field of view (Spec 005, specs/005-field-of-view/data-model.md "World"): whether the world
