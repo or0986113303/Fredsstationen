@@ -630,3 +630,42 @@ Findings: E-C01 Accepted (Reach is checked only for the aimed enemy of an area),
 **Next**
 - Commit, push, pull request and merge only on the owner's instructions, each step separately.
 - After the merge: the red-first test gate spec (`speckit-specify` from an up-to-date `develop`), then Spec 008.
+
+## 2026-12-21 Red-first test gate paused
+
+**Done**
+- Drafted the specification and quality checklist on `setup-red-first-test-gate`. No implementation started.
+
+**Status**
+- Paused by the owner pending the Agent Hub upgrade. All eight local checks passed before this note.
+- The expectations review did not start because the review tool requires a numbered branch. Work remains uncommitted.
+
+**Next**
+- After the upgrade, verify review support for setup branches and complete the expectations review before planning.
+
+Writer: Claude
+Reviewer: Pending at pause (the numbered-branch check prevented review)
+Findings: none
+
+## 2026-12-28 Red-first tooling and Hub compatibility
+
+Writer: Codex
+Reviewer: Claude
+Findings: E-C01 Accepted (Keep approved roles), E-C02 Accepted (Separate local and native acceptance), E-C03 Accepted (Use a loadable assertion), E-C04 Accepted (Restore original evidence or defer), E-C05 Accepted (Disclose fixtures), E-C06 Accepted (Define rollover), F-C01 Accepted (Normalize line endings), F-C02 Accepted (Scan full test bodies), F-C03 Accepted (Include merge parents)
+
+**Done**
+- Added the private red recorder, Claude pre-edit guard, manual guard, proposed-tree check and
+  setup review support. Verified a real red-to-green GdUnit run in a temporary project.
+- Checked the active external Hub configuration and tested a hook proposal in memory.
+  Prepared the roadmap worksheet under specs/setup-red-first-test-gate/.
+
+**Status**
+- All nine local checks passed in the proposed-tree rehearsal after corrections, including
+  219 tool tests and 673 GdUnit tests. The second requirements and implementation reviews
+  had no open findings.
+  The work remains on setup-red-first-test-gate. No native handoff is claimed.
+
+**Next**
+- Keep the project assignments and current Git feature hook. Resume T05 only with compatible
+  native role validation, approved runners, research hooks and a supported spec transition.
+  After a verified handoff, complete the eight pending roadmap reviews in T06.

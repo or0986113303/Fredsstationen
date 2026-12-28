@@ -20,8 +20,8 @@ def git(*args):
 
 def revision():
     branch = git("symbolic-ref", "--short", "HEAD").decode().strip()
-    if branch in {"main", "develop"} or not re.fullmatch(r"[0-9]+-[a-z0-9-]+", branch):
-        raise ValueError("Expected a numbered feature branch")
+    if not re.fullmatch(r"(?:[0-9]+|setup)-[a-z0-9]+(?:-[a-z0-9]+)*", branch):
+        raise ValueError("Expected a numbered feature or setup branch")
     head = git("rev-parse", "HEAD").decode().strip()
     status = git("status", "--porcelain=v1", "-z", "--untracked-files=all")
     digest = hashlib.sha256(status)

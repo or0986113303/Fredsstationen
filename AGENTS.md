@@ -83,6 +83,17 @@ Git hooks (`tools/githooks/`, enabled by `tools/setup_git.ps1`):
 
 ## Development Workflow
 
+The owner approved `setup-red-first-test-gate` as a tooling branch outside product numbering.
+Its combined gate and Hub work uses the local review relay while native activation is pending.
+The numbered workflow below continues to apply to product work.
+
+Use [the local red gate](docs/TOOLING_GATE.md) before implementing changed behavior. Run
+`py -3.15 tools/red_gate.py record SUITE --reason WHY` with one `--core PATH` per affected
+core file. Verify real assertion failures. Explain each already passing test with
+`--green TEST=reason`. A reconstructed run must be disclosed and cannot replace an original.
+Claude guards Write, Edit and MultiEdit. Other writers run `py -3.15 tools/red_gate.py guard PATH`
+before core edits. Disclose changed external fixtures. Preserve the original private evidence.
+
 Spec Kit exists since stage 3 (2026-12-13); its skills are in `.claude/skills/` and, byte-identical, in
 `.agents/skills/` for Codex (the `agent-setup` item compares them).
 
@@ -103,6 +114,9 @@ Spec Kit setup: `specify init --here --integration claude --script py --extensio
 (commits only when the owner asks); only the branch creation before `speckit-specify` runs.
 
 ## Checks
+
+- `red-evidence` runs locally against changed tests since the develop merge base. The hook supplies
+  the proposed tree. CI runs the gate's regression tests without sharing local records.
 
 The rules are in the constitution section "Checks" (one item list, the same command locally and on GitHub, every
 commit checked with change kinds and carried successes, pinned tool versions, assertion report, `ci/session-log`).
@@ -163,6 +177,11 @@ Every commit names exactly one writer with one trailer (the `commit-msg` hook re
 Merge commits are exempt. The author address stays the owner's GitHub noreply address.
 
 ## Collaboration
+
+- Check [Agent Hub readiness](docs/TOOLING_GATE.md) before native handoffs. The approved staged
+  assignments remain unchanged. The pinned validator conflicts with four assignments. Keep native
+  dispatch and roadmap sign-off pending until compatibility and live receipts are verified.
+  The local review path below remains available. A tooling review does not grant Hub approval.
 
 - **Roles**: one agent writes a spec (the writer), the other reviews it (the reviewer). The default is Claude writes,
   Codex reviews. The roles swap for a spec only when the owner asks and the new writer's readiness is recorded in that
