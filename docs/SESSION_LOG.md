@@ -669,3 +669,169 @@ Findings: E-C01 Accepted (Keep approved roles), E-C02 Accepted (Separate local a
 - Keep the project assignments and current Git feature hook. Resume T05 only with compatible
   native role validation, approved runners, research hooks and a supported spec transition.
   After a verified handoff, complete the eight pending roadmap reviews in T06.
+
+## 2026-12-29 Agent Hub develop compatibility update
+
+Writer: Codex
+Reviewer: Pending local review
+Findings: none
+
+**Done**
+- Pinned the external Hub to develop b4d13023e2ac89186756dae48d98f16f72c233c2.
+  Read native onboarding blockers and accept explicit inventory and ledger paths.
+  The active installation reported matching roles. Its untracked draft was left intact.
+- Verified the in-memory Git-first hook preview with the pinned parser. A temporary clean
+  clone without a database blocked as expected. No live hooks, grants or assignments changed.
+
+**Status**
+- Nine local checks passed before the optional evidence arguments were added. All seven
+  focused Hub tests passed with those arguments. Native dispatch remains blocked.
+
+**Next**
+- Verify a clean installation with the active project configuration. Resolve HOOK_MISMATCH,
+  CHECKPOINT_UNKNOWN, INVENTORY_UNKNOWN and BATCH_STOP before native acceptance.
+
+## 2026-12-29 Claude review diagnostics
+
+**Done**
+- Split execution errors, permission denials and invalid Claude responses. Keep the
+  read-only profile and single invocation. Suppress raw Claude failure output.
+
+**Status**
+- Four simulated CLI tests failed before the change and passed afterward. The last
+  live review returned a combined error. Its exact cause remains unknown.
+
+**Next**
+- Use the new diagnostics at the next authorized review. No automatic retry.
+
+Writer: Codex
+Reviewer: Claude
+Findings: C04 Accepted (Complete the handoff fields and check status), C05 Accepted (Cover preflight failure paths), C06 Accepted (Separate historical and current Hub evidence)
+
+**Status update**
+- All nine checks passed for the diagnostics revision, including 228 tool tests.
+  The subsequent live review completed with C04 through C06. Only the last scope
+  was recorded, so a full review is still required for that revision.
+
+## 2026-12-29 Setup review corrections
+
+Writer: Codex
+Reviewer: Claude
+Findings: C04 Accepted (Appended missing metadata), C05 Accepted (Added isolated preflight regression tests), C06 Accepted (Dated both validator results)
+
+**Done**
+- Preserved all repeated and grouped review paths. Added isolated checks for onboarding
+  failures and missing checkpoint storage. Updated the Hub evidence and handoff fields.
+
+**Status**
+- The repeated scope test failed before the fix. Three preflight tests passed on the
+  existing implementation. All nine local checks passed after the fixes, including
+  232 tool tests and 673 GdUnit tests. The working copy passed the session log field check.
+
+**Next**
+- Verify the full scope in the review report before publishing. Keep T05 and T06 pending.
+
+## 2026-12-29 T05 hook migration and enrollment request
+
+Writer: Codex
+Reviewer: Claude (local review relay)
+Findings: none
+
+**Done**
+- Verified the previous review covered all 13 paths. Resumed T05 with Hub df153cc.
+  Verified the isolated hook migration and byte restoration, then applied the approved four
+  additions with a private backup. The live restore preview matches the original file.
+- Updated the pin and native blocker diagnostics. Counted the Git command separately from
+  its preserved prompt. Submitted one local enrollment request for this setup branch.
+
+**Status**
+- All nine local checks passed, including 234 tool tests and 673 GdUnit tests.
+  The 13 isolated Hub tests passed. The actual roles and hooks match. The operator request
+  is pending. Eight custom entries differ and the release has no verified batch ledger here.
+
+**Next**
+- Have the independent operator verify the queued request and partial design inputs.
+  Recheck the partition before runner and policy deployment. Reconcile inventory and
+  batch evidence without replacing custom routes. No live dispatch or T06 approval yet.
+
+## 2026-12-29 T05 review corrections
+
+Writer: Codex
+Reviewer: Claude
+Findings: C07 Accepted (Document mandatory hooks and prerequisites), C08 Accepted (Report hook drift alongside earlier blockers)
+
+**Done**
+- Documented external checkpoint execution and verified a hook drift regression before
+  preserving the other preflight blockers. The original request digest still matches.
+
+**Status**
+- Nine local checks passed with 235 tool tests and 673 GdUnit tests. Enrollment remains pending.
+
+**Next**
+- Continue from the operator decision on the existing request. Keep dispatch blocked until
+  all onboarding and runtime checks pass.
+
+## 2026-12-29 T05 direct project enrollment
+
+Writer: Codex
+Reviewer: Claude (local review relay)
+Findings: none
+
+**Done**
+- Pinned d9e015d. Added single-project doctor checks and retained explicit batch validation.
+  Reused the original request for one approved enrollment. Confirmed BOUND on reopening the
+  same partition. Queued a separate INSTALL request and verified its target.
+
+**Status**
+- All nine local checks passed, including 237 tool tests. The isolated Hub clone passed
+  28 enrollment, deployment and trust tests. Direct installation, roles and hooks match.
+  The live partition is at init with no runners. Dispatch is blocked.
+
+**Next**
+- The protected operator must verify the current INSTALL request and specify policy,
+  install the native validator and check the partition before initialization.
+  Do not repeat enrollment or reuse batch evidence. T06 still requires live receipts.
+
+**Review update**
+- The local Claude invocation reported two Glob permission denials. No findings table
+  was recorded for this revision. Review remains open pending an authorized new call.
+
+## 2026-12-29 T05 installation stopped on Hub branch change
+
+Writer: Codex
+Reviewer: Pending
+Findings: none
+
+**Done**
+- Updated the project tool and test pin to 5f71795. Preserved the original bound spec.
+  Ran the native installer once. Its release recheck stopped before backup or installation.
+
+**Status**
+- All nine local checks passed, including 237 tool tests. Five isolated Hub install tests
+  passed. The active Hub left develop during confirmation. No installation ledger was
+  created. Enrollment remains BOUND at init. No repeat attempt or dispatch was made.
+
+**Next**
+- Wait for external work to finish. Verify the active Hub is back on the approved develop
+  revision and reconcile the original request before any new operator confirmation.
+  The local peer review remains pending.
+
+## 2026-12-29 Agent Hub v1.1 installation and init
+
+Writer: Codex
+Reviewer: Claude (local review relay)
+Findings: none
+
+**Done**
+- Pinned the verified v1.1 develop candidate ea17fda. Kept the bound spec and hooks
+  unchanged. The confirmed native installer used the existing INSTALL request and
+  completed init. Verified the event, settled evidence, receipt and backup integrity.
+
+**Status**
+- All nine local checks passed, including 237 tool tests. Both preflights passed in
+  project mode at specify. No stage was dispatched through the Hub. Acceptance is
+  still unverified and the shared entry differences remain outside project mode.
+
+**Next**
+- Do not repeat installation or init. Check the current stage and obtain a valid
+  research permit before starting specify. Keep live review and T06 pending.

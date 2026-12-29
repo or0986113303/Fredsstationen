@@ -53,9 +53,44 @@ def executable(agent):
     return str(max(files, key=lambda p: tuple(map(int, re.findall(r"\d+", p.parents[2].name)))))
 
 
-def invoke(args, **kwargs):
+def claude_result(output, exit_code=0):
+    # Only emit known labels. CLI responses can contain prompts, paths and tool inputs.
+    prefix = f"Claude exit {exit_code}" if exit_code else "Claude"
+    try:
+        data = json.loads(output)
+    except ValueError:
+        raise ValueError(f"{prefix}: invalid response (expected JSON)") from None
+    if not isinstance(data, dict):
+        raise ValueError(f"{prefix}: invalid response")
+    errors = []
+    result = data.get("result", "")
+    denied = data.get("permission_denials", [])
+    if data.get("is_error") or exit_code:
+        detail = "execution error"
+        status = data.get("api_error_status")
+        if isinstance(status, int) and 100 <= status <= 599:
+            detail += f" (HTTP {status})"
+        if isinstance(result, str) and "oauth session expired" in result.lower():
+            detail += " (OAuth session expired)"
+        errors.append(detail)
+    if not isinstance(denied, list) or not isinstance(result, str):
+        errors.append("invalid response")
+    if isinstance(denied, list) and denied:
+        names = set()
+        for entry in denied:
+            name = entry.get("tool_name") if isinstance(entry, dict) else None
+            names.add(name if name in ("Read", "Grep", "Glob", "Bash", "Write", "Edit") else "unknown")
+        errors.append(f"permission denied ({len(denied)}): {', '.join(sorted(names))}")
+    if errors:
+        raise ValueError(f"{prefix}: " + "; ".join(errors))
+    return result
+
+
+def invoke(args, *, claude=False, **kwargs):
     result = subprocess.run(args, **kwargs, capture_output=True, stdin=subprocess.DEVNULL)
     if result.returncode:
+        if claude:
+            return claude_result(result.stdout, result.returncode)
         detail = (result.stderr or result.stdout).decode("utf-8", "replace").strip()
         raise ValueError(f"Reviewer exit {result.returncode}: {detail[-300:]}")
     return result.stdout.decode("utf-8")
@@ -75,10 +110,7 @@ def review(root, options, prompt):
             return output.read_text(encoding="utf-8")
         args = [exe, "-p", prompt, "--output-format", "json", "--permission-mode", "dontAsk",
                 "--tools", "Read,Grep,Glob", "--setting-sources", "", "--strict-mcp-config"]
-        data = json.loads(invoke(args, cwd=root, env=env, timeout=options.timeout))
-        if not isinstance(data, dict) or data.get("is_error") or data.get("permission_denials"):
-            raise ValueError("Claude reported an error or permission denial")
-        return data.get("result") or ""
+        return claude_result(invoke(args, claude=True, cwd=root, env=env, timeout=options.timeout))
 
 
 def table_rows(block):
@@ -183,7 +215,7 @@ def main(argv=None):
     parser.add_argument("--reviewer", required=True, choices=("codex", "claude"))
     parser.add_argument("--stage", required=True, choices=STAGES)
     parser.add_argument("--ask", required=True)
-    parser.add_argument("--scope", nargs="+")
+    parser.add_argument("--scope", nargs="+", action="extend")
     parser.add_argument("--timeout", type=int, default=1800)
     options = parser.parse_args(argv)
     try:

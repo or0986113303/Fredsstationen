@@ -21,6 +21,7 @@ hooks:
     prompt: Execute speckit.git.feature?
     description: Create feature branch before specification
     condition: null
+  - {extension: agent-hub, command: "python -B checkpoints.py before specify", enabled: true, optional: false, priority: 20}
   before_clarify:
   - extension: git
     command: speckit.git.commit
@@ -39,6 +40,7 @@ hooks:
     prompt: Commit outstanding changes before planning?
     description: Auto-commit before implementation planning
     condition: null
+  - {extension: agent-hub, command: "python -B checkpoints.py before plan", enabled: true, optional: false, priority: 20}
   before_tasks:
   - extension: git
     command: speckit.git.commit
@@ -102,6 +104,7 @@ hooks:
     prompt: Commit specification changes?
     description: Auto-commit after specification
     condition: null
+  - {extension: agent-hub, command: "python -B checkpoints.py run specify", enabled: true, optional: false, priority: 20}
   after_clarify:
   - extension: git
     command: speckit.git.commit
@@ -120,6 +123,7 @@ hooks:
     prompt: Commit plan changes?
     description: Auto-commit after implementation planning
     condition: null
+  - {extension: agent-hub, command: "python -B checkpoints.py run plan", enabled: true, optional: false, priority: 20}
   after_tasks:
   - extension: git
     command: speckit.git.commit

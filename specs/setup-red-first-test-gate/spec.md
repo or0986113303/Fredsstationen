@@ -3,7 +3,7 @@
 **Feature Branch**: `setup-red-first-test-gate`
 **Created**: 2026-12-21
 **Status**: Draft
-**Input**: Make test-first development verifiable and integrate Agent Hub v2026.12.28 in this tooling branch. Keep the game checkout in place and preserve product numbering.
+**Input**: Make test-first development verifiable and integrate Agent Hub (initially v2026.12.28, updated to develop d9e015d) in this tooling branch. Keep the game checkout in place and preserve product numbering.
 
 ## User Scenarios & Testing *(mandatory)*
 

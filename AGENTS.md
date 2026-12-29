@@ -99,7 +99,9 @@ Spec Kit exists since stage 3 (2026-12-13); its skills are in `.claude/skills/` 
 
 1. Every change goes through the Spec Kit skills (`speckit-specify` → `speckit-plan` → `speckit-tasks` →
    `speckit-analyze` → `speckit-implement`), bug fixes included; name the next skill at every step.
-2. Before `speckit-specify`: `git switch develop` and `git pull --ff-only`; the git extension creates the
+   Check the [Hub prerequisites](docs/TOOLING_GATE.md) before starting specify or plan.
+2. Before creating a branch, have the operator confirm [readiness for the planned spec](docs/TOOLING_GATE.md#before-branch-creation).
+   Before `speckit-specify`: `git switch develop` and `git pull --ff-only`; the git extension creates the
    `NNN-slug` branch from the current `HEAD`.
 3. Every plan has a Design Delta; every feature directory has `legacy-design.md` and `format-comparison.md`
    (constitution "Dual Design Documents"). The overrides in `.specify/templates/overrides/` define them.
@@ -111,7 +113,12 @@ Spec Kit exists since stage 3 (2026-12-13); its skills are in `.claude/skills/` 
 
 Spec Kit setup: `specify init --here --integration claude --script py --extension git` (1.5.0; the skills call
 `python`, which is `C:\Python315`). The git extension's auto-commit hooks are disabled in `.specify/extensions.yml`
-(commits only when the owner asks); only the branch creation before `speckit-specify` runs.
+(commits only when the owner asks). Git creates the branch once before the Hub research step.
+The mandatory Hub events are `before_specify`, `after_specify`, `before_plan` and `after_plan`.
+There is no local checkpoints.py. From the project root use the verified external
+`$HubRoot/checkpoints.py` with `before` and `run` for each stage. Require enrollment or
+an approved spec transition, completed init and the matching policy before research.
+Stop on missing prerequisites or a failed hook.
 
 ## Checks
 
@@ -179,8 +186,8 @@ Merge commits are exempt. The author address stays the owner's GitHub noreply ad
 ## Collaboration
 
 - Check [Agent Hub readiness](docs/TOOLING_GATE.md) before native handoffs. The approved staged
-  assignments remain unchanged. The pinned validator conflicts with four assignments. Keep native
-  dispatch and roadmap sign-off pending until compatibility and live receipts are verified.
+  assignments remain unchanged. The pinned Hub accepts the project roles. Keep native
+  dispatch and roadmap sign-off pending until onboarding and live receipts are verified.
   The local review path below remains available. A tooling review does not grant Hub approval.
 
 - **Roles**: one agent writes a spec (the writer), the other reviews it (the reviewer). The default is Claude writes,
