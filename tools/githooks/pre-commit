@@ -14,6 +14,7 @@
 root="$(git rev-parse --show-toplevel)" || exit 1
 cd "$root" || exit 1
 check_script="${FREDS_CHECK_SCRIPT:-$root/tools/check.py}"
+proposed_tree="$(git write-tree)" || exit 1
 
 if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
   record_tree="$(git write-tree)"
@@ -31,7 +32,7 @@ fi
 echo "[pre-commit] Running tools/check.py (the check items this commit's changes need)..."
 if ! env -u GIT_INDEX_FILE -u GIT_DIR -u GIT_WORK_TREE -u GIT_PREFIX -u GIT_REFLOG_ACTION \
   -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES \
-  FREDS_RECORD_TREE="$record_tree" FREDS_PARENT_TREE="$parent_tree" $python "$check_script"; then
+  FREDS_PROPOSED_TREE="$proposed_tree" FREDS_RECORD_TREE="$record_tree" FREDS_PARENT_TREE="$parent_tree" $python "$check_script"; then
   cat >&2 << 'EOF'
 
 [pre-commit] Checks failed; the commit was cancelled.

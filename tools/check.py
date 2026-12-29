@@ -50,6 +50,7 @@ class Context:
     checks_dir: Path
     handed_tree: str
     parent_tree: str
+    proposed_tree: str = ""
 
 
 @dataclass
@@ -156,6 +157,8 @@ def carried_summary(item: Item, kind: Kind, parent_tree: str) -> str | None:
 def run_item(item: Item, ctx: Context) -> tuple[bool, float]:
     """Runs one item from the repository root, saving its output; prints the output when it fails."""
     command = [sys.executable if part == "{python}" else part for part in item.command]
+    if item.name == "red-evidence" and ctx.proposed_tree:
+        command.extend(["--tree", ctx.proposed_tree])
     log = ctx.log_dir / f"{item.name}-latest.log"
     start = time.monotonic()
     try:
@@ -250,6 +253,7 @@ def run(args: list[str]) -> int:
         checks_dir=Path(os.environ.get("FREDS_CHECKS_DIR") or root / ".dev" / "checks"),
         handed_tree=os.environ.pop("FREDS_RECORD_TREE", ""),
         parent_tree=os.environ.pop("FREDS_PARENT_TREE", ""),
+        proposed_tree=os.environ.pop("FREDS_PROPOSED_TREE", ""),
     )
     ctx.log_dir.mkdir(parents=True, exist_ok=True)
 
@@ -266,7 +270,7 @@ def run(args: list[str]) -> int:
         selected, kind = [item for item in items if item.runs_locally], determine_kind(ctx)
 
     for item in selected:
-        if not item_needed(item, kind):
+        if item.name != "red-evidence" and not item_needed(item, kind):
             summary = carried_summary(item, kind, ctx.parent_tree)
             if summary is not None:
                 results.append(f"{item.name}: {summary.replace('skipped: ', 'skipped (', 1)})")

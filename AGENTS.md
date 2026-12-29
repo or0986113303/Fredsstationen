@@ -83,12 +83,25 @@ Git hooks (`tools/githooks/`, enabled by `tools/setup_git.ps1`):
 
 ## Development Workflow
 
+The owner approved `setup-red-first-test-gate` as a tooling branch outside product numbering.
+Its combined gate and Hub work uses the local review relay while native activation is pending.
+The numbered workflow below continues to apply to product work.
+
+Use [the local red gate](docs/TOOLING_GATE.md) before implementing changed behavior. Run
+`py -3.15 tools/red_gate.py record SUITE --reason WHY` with one `--core PATH` per affected
+core file. Verify real assertion failures. Explain each already passing test with
+`--green TEST=reason`. A reconstructed run must be disclosed and cannot replace an original.
+Claude guards Write, Edit and MultiEdit. Other writers run `py -3.15 tools/red_gate.py guard PATH`
+before core edits. Disclose changed external fixtures. Preserve the original private evidence.
+
 Spec Kit exists since stage 3 (2026-12-13); its skills are in `.claude/skills/` and, byte-identical, in
 `.agents/skills/` for Codex (the `agent-setup` item compares them).
 
 1. Every change goes through the Spec Kit skills (`speckit-specify` → `speckit-plan` → `speckit-tasks` →
    `speckit-analyze` → `speckit-implement`), bug fixes included; name the next skill at every step.
-2. Before `speckit-specify`: `git switch develop` and `git pull --ff-only`; the git extension creates the
+   Check the [Hub prerequisites](docs/TOOLING_GATE.md) before starting specify or plan.
+2. Before creating a branch, have the operator confirm [readiness for the planned spec](docs/TOOLING_GATE.md#before-branch-creation).
+   Before `speckit-specify`: `git switch develop` and `git pull --ff-only`; the git extension creates the
    `NNN-slug` branch from the current `HEAD`.
 3. Every plan has a Design Delta; every feature directory has `legacy-design.md` and `format-comparison.md`
    (constitution "Dual Design Documents"). The overrides in `.specify/templates/overrides/` define them.
@@ -100,9 +113,17 @@ Spec Kit exists since stage 3 (2026-12-13); its skills are in `.claude/skills/` 
 
 Spec Kit setup: `specify init --here --integration claude --script py --extension git` (1.5.0; the skills call
 `python`, which is `C:\Python315`). The git extension's auto-commit hooks are disabled in `.specify/extensions.yml`
-(commits only when the owner asks); only the branch creation before `speckit-specify` runs.
+(commits only when the owner asks). Git creates the branch once before the Hub research step.
+The mandatory Hub events are `before_specify`, `after_specify`, `before_plan` and `after_plan`.
+There is no local checkpoints.py. From the project root use the verified external
+`$HubRoot/checkpoints.py` with `before` and `run` for each stage. Require enrollment or
+an approved spec transition, completed init and the matching policy before research.
+Stop on missing prerequisites or a failed hook.
 
 ## Checks
+
+- `red-evidence` runs locally against changed tests since the develop merge base. The hook supplies
+  the proposed tree. CI runs the gate's regression tests without sharing local records.
 
 The rules are in the constitution section "Checks" (one item list, the same command locally and on GitHub, every
 commit checked with change kinds and carried successes, pinned tool versions, assertion report, `ci/session-log`).
@@ -163,6 +184,11 @@ Every commit names exactly one writer with one trailer (the `commit-msg` hook re
 Merge commits are exempt. The author address stays the owner's GitHub noreply address.
 
 ## Collaboration
+
+- Check [Agent Hub readiness](docs/TOOLING_GATE.md) before native handoffs. The approved staged
+  assignments remain unchanged. The pinned Hub accepts the project roles. Keep native
+  dispatch and roadmap sign-off pending until onboarding and live receipts are verified.
+  The local review path below remains available. A tooling review does not grant Hub approval.
 
 - **Roles**: one agent writes a spec (the writer), the other reviews it (the reviewer). The default is Claude writes,
   Codex reviews. The roles swap for a spec only when the owner asks and the new writer's readiness is recorded in that

@@ -53,6 +53,7 @@ class Item:
 
 
 ITEMS: tuple[Item, ...] = (
+    Item("red-evidence", "local", False, "both", ("{python}", "tools/red_gate.py", "check")),
     Item("tool-tests", "both", True, "code", ("{python}", "-m", "unittest", "discover", "-s", "tools/tests")),
     Item("publish-audit", "both", True, "both", ("{python}", "tools/publish_audit.py", "--worktree")),
     Item("language", "both", True, "both", ("{python}", "tools/check_language.py")),
