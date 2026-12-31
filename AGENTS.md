@@ -258,6 +258,39 @@ Approved by the owner on 2026-12-14:
    with kana is Japanese even when it has kanji.
 6. In Chinese, prefer natural wording over literal translations of English idioms.
 
+### Limits on incidental tool work
+
+Keep Fredsstationen development first. Before using a tool, read the applicable project procedure and confirm
+the next step and its prerequisites. Use current instructions already in context. Do not debug, maintain or
+test another project, run exploratory suites or produce extra reports unless the owner requests that work.
+
+Stop incidental tool work at the **first** applicable limit:
+
+| Scope | Limit |
+|---|---|
+| Optional preparation for one owner-requested outcome, including subtasks | 3 minutes |
+| One blocker, including related preparation, diagnosis and retry | 5 minutes |
+| Combined incidental overhead per local calendar day | 15 minutes |
+| Independent diagnostic queries per blocker, including each query in a batch | 3 |
+| Corrected retries per blocker, only when safe and otherwise permitted | 1 |
+
+Count elapsed time including optional waits. Count overlap once in each applicable budget. Bound optional calls
+by the shortest remaining time. Keep one incident across tasks with a shared cause and changed errors after
+a correction. Preserve known usage across clients and sessions. Use visible history, disclose gaps and avoid speculative
+diagnosis when usage is unknown. These are operating instructions with no automatic timer or permanent log.
+
+After the third query, stop even if it revealed a fix. Before that limit, retry only a known failure after
+correcting its cause. Stop if the retry fails. Never repeat an uncertain dispatch, charge or state change.
+Stricter rules, including the review relay's no-retry rule, take precedence.
+
+At a limit, preserve evidence and report the blocker, known time used and decision needed in chat. Continue
+only independent authorized work. Get explicit owner approval before extending a limit. Keep failed gates blocked.
+
+Required prerequisites, checks and reviews may start and finish even at the limit. One required failure-log
+read and report of the cause or uncertainty are exempt from time and query limits. At exhaustion, stop there
+for a tooling failure. Game defect diagnosis and fixes remain game work. Reuse valid evidence only when existing
+rules allow it and the relevant inputs and environment are unchanged. All approval and verification gates remain.
+
 ## Session Log
 
 - **At the start**: read the last section of `docs/SESSION_LOG.md` and the git status; summarize the previous
