@@ -206,6 +206,7 @@ static func _build() -> void:
 		_number("evasion", 0, 100),
 		_number("max_stamina"),
 		_number("stamina_regain"),
+		_number("carry_limit", 1),
 		_text("melee"),
 		_text("ranged"),
 		_list("skills", 0),

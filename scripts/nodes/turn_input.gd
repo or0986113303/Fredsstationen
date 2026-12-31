@@ -29,6 +29,10 @@ const ACTIONS: Array[StringName] = [
 	&"skill_8",
 	&"skill_9",
 	&"toggle_catalog",
+	&"toggle_inventory",
+	&"toggle_pickup",
+	&"toggle_gear",
+	&"ui_accept",
 ]
 const NO_ACTION := &""
 

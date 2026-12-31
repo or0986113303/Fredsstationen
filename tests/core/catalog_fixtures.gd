@@ -75,6 +75,7 @@ static func player(skills: Array = [], stamina: Array[int] = [12, 1]) -> Diction
 		"evasion": 15,
 		"max_stamina": stamina[0],
 		"stamina_regain": stamina[1],
+		"carry_limit": 3600,
 		"melee": "melee",
 		"ranged": "ranged",
 		"skills": skills,

@@ -71,6 +71,30 @@ func try_move(direction: Vector2i) -> bool:
 	return true
 
 
+## A refused transfer never starts a turn or advances either generator.
+func transfer(id: StringName, quantity: int, pickup: bool) -> String:
+	var kind := InventoryRequest.Kind.PICKUP if pickup else InventoryRequest.Kind.DROP
+	return _commit_inventory(InventoryRequest.new(kind, id, quantity))
+
+
+func preview_gear(slot: StringName, id: StringName = &"") -> InventoryPlan:
+	return InventoryRules.plan(state, InventoryRequest.new(InventoryRequest.Kind.GEAR, id, 1, slot))
+
+
+func gear(slot: StringName, id: StringName = &"") -> String:
+	return _commit_inventory(InventoryRequest.new(InventoryRequest.Kind.GEAR, id, 1, slot))
+
+
+func _commit_inventory(request: InventoryRequest) -> String:
+	var plan := InventoryRules.plan(state, request)
+	if not plan.reason.is_empty():
+		return plan.reason
+	_begin_turn()
+	state.inventory = plan.candidate
+	_finish_turn()
+	return ""
+
+
 ## Spends a turn without moving the player; false, with nothing changed, while defeated.
 func wait() -> bool:
 	if state.is_defeated():
@@ -94,7 +118,7 @@ func attack(slot: StringName, target: Vector2i = NO_CELL) -> bool:
 	var check := skills.check(slot)
 	if not check.known or check.refusal != SkillTurn.Refusal.NONE:
 		return false
-	var used := world.combat.attack_in(slot)
+	var used := skills.attack_in(slot)
 	if not check.needs_target:
 		_begin_turn()
 		skills.pay(used)
@@ -137,7 +161,7 @@ func enemy_ids(attack_id: StringName = &"") -> Array[int]:
 		return ids
 	var used: AttackResource = null
 	if attack_id != &"":
-		used = world.combat.attack_in(attack_id)
+		used = skills.attack_in(attack_id)
 		var skill := used as Skill
 		if used == null or (skill != null and skill.effect == Skill.Effect.HEAL):
 			return ids

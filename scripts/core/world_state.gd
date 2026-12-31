@@ -36,12 +36,17 @@ var behavior_rng_state: int = 0
 ## the end of every turn; above 0 refuses the skill). Both runtime state; 0 and empty without a
 ## catalog.
 var stamina: int = 0
+var inventory: InventoryState
 var cooldowns: PackedInt32Array = PackedInt32Array()
+## Stable indices by skill ID, independent of the currently visible hotkeys.
+var cooldown_index: Dictionary[StringName, int] = {}
 
 
 static func initial(world: World) -> WorldState:
 	var state := WorldState.new()
 	state.current_map = world.start_map
+	if world.starting_inventory != null:
+		state.inventory = world.starting_inventory.copy()
 	state.player = world.maps[world.start_map].layout.player_start
 	var combat := world.combat
 	var behavior := world.behavior
@@ -71,6 +76,8 @@ static func initial(world: World) -> WorldState:
 		state.stamina = combat.max_stamina
 		state.cooldowns.resize(combat.numbered.size())
 		state.cooldowns.fill(0)
+		for index in combat.numbered.size():
+			state.cooldown_index[combat.numbered[index].id] = index
 		var rng := RandomNumberGenerator.new()
 		rng.seed = combat.rng_seed
 		state.rng_state = rng.state
@@ -113,7 +120,10 @@ func duplicate_state() -> WorldState:
 	copy.visible = visible.duplicate()
 	copy.behavior_rng_state = behavior_rng_state
 	copy.stamina = stamina
+	if inventory != null:
+		copy.inventory = inventory.copy()
 	copy.cooldowns = cooldowns.duplicate()
+	copy.cooldown_index = cooldown_index.duplicate()
 	for map in maps:
 		copy.maps.append(map.duplicate_state())
 	for pursuer in transit:
@@ -139,7 +149,12 @@ func equals(other: WorldState) -> bool:
 		and visible == other.visible
 		and behavior_rng_state == other.behavior_rng_state
 		and stamina == other.stamina
+		and (
+			inventory == other.inventory
+			or (inventory != null and inventory.equals(other.inventory))
+		)
 		and cooldowns == other.cooldowns
+		and cooldown_index == other.cooldown_index
 	)
 	for index in maps.size() if same else 0:
 		same = same and maps[index].equals(other.maps[index])

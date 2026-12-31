@@ -835,3 +835,21 @@ Findings: none
 **Next**
 - Do not repeat installation or init. Check the current stage and obtain a valid
   research permit before starting specify. Keep live review and T06 pending.
+
+## 2026-12-31 Spec 008 inventory and equipment closeout
+
+Writer: Codex
+Reviewer: Claude
+Findings: C01 Accepted (Show selected and available gear drop quantities before confirmation.)
+
+- **Done**: Completed loadout validation, atomic transfer planning, stack focus
+  and gear quantity feedback. Recorded the replayed D02 controls, one-gram
+  boundaries and owner playtest in specs/008-inventory-equipment/. The demo
+  retains its empty start and all approved ranges. The two-jacket preview
+  was inspected in English and Traditional Chinese.
+- **Status**: Local implementation complete. All nine project check items passed
+  across the phase run and affected reruns. GdUnit4 passed 704 cases and the
+  tool suite passed 239. Final review round 2 withdrew C01 with no open IDs.
+  The work remains on 008-inventory-equipment without a commit or publication.
+- **Next**: Obtain separate owner instructions for commit, push, pull request
+  and merge. Spec 009 covers roguelike respawn and permanent flags.

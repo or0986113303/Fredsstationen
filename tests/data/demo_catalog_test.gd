@@ -40,7 +40,8 @@ static func _demo_with(folder: String, maps: Array[WorldMapResource] = []) -> Wo
 func test_the_shipped_catalog_has_no_errors() -> void:
 	var result := CatalogParser.parse(CATALOG)
 	assert_array(Array(result.errors)).is_empty()
-	assert_int(result.catalog.skills.size()).is_equal(8)
+	assert_int(result.catalog.skills.size()).is_equal(9)
+	assert_object(result.catalog.skill(&"pipe_sweep")).is_not_null()
 	assert_int(result.catalog.monsters.size()).is_equal(3)
 	assert_object(result.catalog.player).is_not_null()
 

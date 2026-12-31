@@ -39,6 +39,19 @@
     "radius": 0
   },
   {
+    "id": "pipe_sweep",
+    "name_key": "skill.pipe_sweep.name",
+    "description_key": "skill.pipe_sweep.description",
+    "effect": "damage",
+    "cost": 5,
+    "cooldown": 4,
+    "range": 1,
+    "accuracy": 80,
+    "damage_min": 4,
+    "damage_max": 6,
+    "radius": 1
+  },
+  {
     "id": "first_aid",
     "name_key": "skill.first_aid.name",
     "description_key": "skill.first_aid.description",

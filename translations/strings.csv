@@ -28,7 +28,7 @@ enemy.demo.scavenger.name,拾荒者,Scavenger,502c2ff880ff
 ui.hud.stamina,體力：{stamina}/{max},Stamina: {stamina}/{max},c7bd530e2da7
 ui.hud.skill,[{key}] {name}（{cost}）,[{key}] {name} ({cost}),ec4cbb478718
 ui.hud.skill_wait,[{key}] {name}（{cost}）等待 {turns},[{key}] {name} ({cost}) wait {turns},8df17fb9e718
-ui.demo.skill_keys,1-9 技能　C 圖鑑,1-9: skills   C: catalog,b1e57fe55927
+ui.demo.skill_keys,1-9 技能　C 圖鑑　I 背包　G 拾取,1-9 Skills  C Catalog  I Pack  G Pick up,f24ff5e9db1a
 combat.log.heal,{target}恢復了 {healed} 點 HP。,{target} recovered {healed} HP.,e9263f1da8f5
 skill.refused.cooldown,{name}還不能使用，剩餘 {turns} 回合。,{name} is not ready yet. Turns left: {turns},517dc4566b3e
 skill.refused.stamina,體力不足，無法使用{name}。,Not enough stamina for {name}.,4345e80f12d3
@@ -51,7 +51,7 @@ skill.brute_strike.description,蠻族的近身攻擊。,The brute's close attack
 skill.scavenger_strike.name,抓擊,Claw,5d5c4d335ae4
 skill.scavenger_strike.description,拾荒者的近身攻擊。,The scavenger's close attack.,aa1b90c7b97f
 item.iron_pipe.name,鐵管,Iron Pipe,e9922f4606ab
-item.iron_pipe.description,沉重的鐵管，可以用來重擊。,A heavy iron pipe for strong blows.,cd69ebf78b95
+item.iron_pipe.description,裝備後可使用重擊與鐵管橫掃。,Grants Heavy Strike and Pipe Sweep while equipped.,32efa1bd350e
 item.padded_jacket.name,厚棉外套,Padded Jacket,81e6a97032c9
 item.padded_jacket.description,能稍微減輕受到的傷害。,Softens the damage you take a little.,38233043f7b3
 item.bandage.name,繃帶,Bandage,dd23010b55d0
@@ -108,3 +108,33 @@ catalog.value.world_default,世界預設,World default,89da639c1504
 personality.demo.steadfast,堅定,Steadfast,ca86e9713281
 personality.demo.cautious,謹慎,Cautious,6a73951107f8
 personality.demo.timid,膽小,Timid,87b4b0a35bbf
+inventory.title,物品管理,Inventory,031a348be748
+inventory.ground,腳下物品,On the ground,2c6f07a99df2
+inventory.pack,背包,Backpack,015845346aa9
+inventory.empty,沒有物品,Empty,679bc5a19dad
+inventory.pickup,拾取,Pick up,4e55da4c6835
+inventory.drop,丟棄,Drop,d6c63eb3c766
+inventory.weight,所選重量　{g} 公克,Selected weight   {g} g,0af71e54d079
+inventory.taken,已拾取 {name} × {n},Picked up {name} x{n},4823fb1c012c
+inventory.dropped,已丟棄 {name} × {n},Dropped {name} x{n},52b83a1de68e
+inventory.keys,I 背包　G 拾取　↑↓ 選擇　←→ 數量　Q 裝卸　Enter 移動物品　Esc 關閉,I Pack  G Ground  Up/Down Select  L/R Qty  Q Gear  Enter Transfer  Esc Close,a4ea94d1df9d
+inventory.over_capacity,超過負重上限，請減少數量。,Too heavy. Select fewer items.,9c1e8cc5d663
+inventory.permanent_item,永久物品無法丟棄。,Permanent items cannot be dropped.,ded48557d337
+inventory.insufficient_stock,物品數量不足。,Not enough items.,a705f14bacff
+inventory.invalid_quantity,請選擇正整數。,Choose a positive whole number.,25e2aad42b1d
+inventory.unknown_item,找不到物品。,Unknown item.,014127591a7c
+inventory.unavailable,現在無法操作。,Unavailable.,8922ce9c0d5d
+skill.pipe_sweep.name,鐵管橫掃,Pipe Sweep,c4599252690d
+skill.pipe_sweep.description,橫掃相鄰目標及其周圍一格的敵人。,Strike an adjacent target and enemies within one tile of it.,7cf3f28a9943
+inventory.weapon,武器,Weapon,4fe131173e23
+inventory.armor,護甲,Armor,62b042cdd5b7
+inventory.equip,Q 穿戴 / 替換,Q Equip / Swap,ef562092bb53
+inventory.remove,Q 卸下,Q Remove,05193b756e19
+inventory.stats,防禦 {d} → {new_d}　閃避 {e} → {new_e},Defense {d} -> {new_d}    Evasion {e} -> {new_e},3178273c6e90
+inventory.drop_hint,Enter 丟棄,Enter Drop,1bc68b39483b
+inventory.wrong_slot,這件物品無法穿戴。,Cannot equip this item.,dfecc0d91e85
+inventory.empty_slot,此欄位沒有裝備。,This slot is empty.,355d8d133311
+inventory.already_equipped,已穿戴相同裝備。,Already wearing the same item.,bfd62ad9b5f6
+inventory.skill_limit,替換後技能將超過九個。,This swap would exceed nine skills.,78556a14e4e2
+inventory.pickup_hint,按 G 查看腳下物品，再按 Enter 拾取。,Press G to view items here and Enter to pick one up.,118bf7a94d0f
+inventory.slot_hint,選擇背包中的武器或護甲，再按 Q 穿戴。,Select a weapon or armor in your pack and press Q to equip it.,765b54546fe2

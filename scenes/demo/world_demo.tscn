@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/nodes/world_demo.gd" id="1_demo"]
 [ext_resource type="Resource" path="res://data/world/demo_world.tres" id="2_world"]
 [ext_resource type="Script" path="res://scripts/nodes/map_view.gd" id="3_view"]
 [ext_resource type="PackedScene" path="res://scenes/ui/catalog_screen.tscn" id="4_catalog"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="5_inventory"]
 
 [node name="WorldDemo" type="Node2D"]
 script = ExtResource("1_demo")
@@ -133,4 +135,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CatalogScreen" parent="Hud" instance=ExtResource("4_catalog")]
+visible = false
+
+[node name="InventoryPanel" parent="Hud" instance=ExtResource("5_inventory")]
 visible = false

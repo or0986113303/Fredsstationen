@@ -48,6 +48,14 @@ id = &"station"
 name_key = "map.demo.station.name"
 grid_cell = Vector2i(0, 0)
 layout = ExtResource("3_station")
+pickups = [
+{"cell": Vector2i(2, 2), "item": "bandage", "count": 12},
+{"cell": Vector2i(2, 2), "item": "scrap_metal", "count": 13},
+{"cell": Vector2i(2, 2), "item": "station_key", "count": 1},
+{"cell": Vector2i(3, 2), "item": "iron_pipe", "count": 1},
+{"cell": Vector2i(3, 2), "item": "padded_jacket", "count": 1},
+{"cell": Vector2i(15, 2), "item": "padded_jacket", "count": 1}
+]
 
 [sub_resource type="Resource" id="Resource_woods"]
 script = ExtResource("2_map")

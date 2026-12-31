@@ -143,7 +143,10 @@ func _flee(map_index: int, index: int) -> bool:
 ## The first attack of enemy kind kind on the player.
 func _strike_player(kind: int) -> void:
 	var used := _world.combat.enemy_kinds[kind].attacks[0]
-	var roll := _world.combat.resolve(used, _world.combat.player, _rng)
+	var target := _world.combat.player
+	if _state.inventory != null:
+		target = _state.inventory.effective_player()
+	var roll := _world.combat.resolve(used, target, _rng)
 	_state.player_health -= roll.damage
 	_state.outcomes.append(
 		AttackOutcome.new(

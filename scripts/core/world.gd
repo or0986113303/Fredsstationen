@@ -14,6 +14,7 @@ var start_map: int
 var combat: Combat = null
 ## The catalog the combat data comes from (Spec 007); null without combat or with inline data.
 var catalog: Catalog = null
+var starting_inventory: InventoryState
 ## Per map (same index as maps), the enemy kind index of each enemy start (0 without combat).
 var map_kinds: Array = []
 ## Field of view (Spec 005, specs/005-field-of-view/data-model.md "World"): whether the world

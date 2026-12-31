@@ -13,8 +13,11 @@ var selected_entry: Variant = null
 
 ## Per list index, the entry, or null for a heading.
 var _entries: Array = []
+## Taken when the screen opens. No turns can pass while it is visible.
+var _shortcuts: Dictionary = {}
 
 @onready var _list: ItemList = $List
+@onready var _shortcut: Label = $Shortcut
 @onready var _name_label: Label = $NameLabel
 @onready var _description_label: Label = $DescriptionLabel
 @onready var _values_label: Label = $ValuesLabel
@@ -25,7 +28,8 @@ func _ready() -> void:
 
 
 ## Fills the list from catalog, shows the screen and selects the first entry.
-func open(catalog: Catalog) -> void:
+func open(catalog: Catalog, shortcuts: Dictionary = {}) -> void:
+	_shortcuts = shortcuts
 	_list.clear()
 	_entries.clear()
 	_add_group("catalog.group.items", catalog.items)
@@ -62,6 +66,9 @@ func select_index(index: int) -> void:
 	_list.select(index)
 	_list.ensure_current_is_visible()
 	_name_label.text = tr(selected_entry.name_key)
+	_shortcut.text = ""
+	if selected_entry is Skill and _shortcuts.has(selected_entry.id):
+		_shortcut.text = "[%s]" % _shortcuts[selected_entry.id]
 	_description_label.text = tr(selected_entry.description_key)
 	var lines := PackedStringArray()
 	for row: Dictionary in CatalogView.rows(selected_entry):

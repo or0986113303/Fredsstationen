@@ -14,3 +14,6 @@ extends Resource
 ## Optional enemy behavior data (Spec 006); requires vision. null keeps every enemy high
 ## initiative, never fleeing and not wandering.
 @export var behavior: BehaviorResource
+
+## Catalog worlds only. Each row has item, count and an optional weapon or armor slot.
+@export var starting_loadout: Array = []

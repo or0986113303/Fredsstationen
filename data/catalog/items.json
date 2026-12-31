@@ -7,7 +7,7 @@
     "weight": 1200,
     "max_stack": 1,
     "permanent": false,
-    "skills": ["heavy_strike"]
+    "skills": ["heavy_strike", "pipe_sweep"]
   },
   {
     "id": "padded_jacket",

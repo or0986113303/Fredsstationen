@@ -1,7 +1,7 @@
 # Architecture
 
 The current design of `develop`. Every plan's Design Delta compares against this document, and a feature that changes
-what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002, Spec 003, Spec 005, Spec 006 and Spec 007.
+what it describes updates it before merging (constitution, "Design First"). Created by Spec 001, updated by Spec 002, Spec 003, Spec 005, Spec 006, Spec 007 and Spec 008.
 
 ## Layers
 
@@ -52,6 +52,9 @@ flowchart TB
   subgraph nodes["scenes/demo + scripts/nodes"]
     D["GridDemo"] --> V["MapView (_draw)"]
     WD["WorldDemo (HUD: map name, health, stamina, skills, combat line)"] --> V
+    WD --> IP["InventoryPanel"] --> WE
+    WE --> IR["InventoryRules"] --> PLAN["InventoryPlan"]
+    WE --> INV["InventoryState (pack, equipment, ground)"]
     WD --> CSC["CatalogScreen"] --> CV["CatalogView (rows)"]
     D --> I["TurnInput"]
     WD --> I
@@ -187,7 +190,7 @@ flowchart TB
   a broken entry or an unusable file adds no follow-up message for what names it.
 - `Catalog` holds `Skill` (extends `AttackResource`), `Monster` (extends `CombatantResource`, with a description
   key), `Item` (category weapon, armor, consumable, material or key item) and `PlayerEntry` (combatant, stamina,
-  slots, numbered skills). Items are browsed only; inventory and equipment come with Spec 008.
+  slots, numbered skills). InventoryState refers to these read-only definitions by ID.
 - `CatalogView.rows(entry)` gives the label keys and values the catalog screen shows.
 
 ## Skills (Spec 007)
@@ -204,6 +207,30 @@ flowchart TB
   crossings and the fatal turn included) stamina regains up to the maximum and every cooldown above 0 goes down by
   one; a used skill's cooldown is stored as N + 1, so N turns are refused after the use turn.
 - Details: [007-data-layer/contracts/skill-engine.md](007-data-layer/contracts/skill-engine.md).
+
+## Inventory and equipment (Spec 008)
+
+- A catalog player requires a positive integer `carry_limit` in grams. Weapon skills must fit the
+  maximum stamina. Each `WorldMapResource.pickups` array holds dictionaries with a walkable
+  `cell` (Vector2i), an `item` ID and a positive whole `count`. InventoryRules validates raw entries
+  and splits them in declaration order. Inline and noncombat worlds have no inventory.
+- `WorldResource.starting_loadout` defaults to an empty array. Each dictionary names an
+  `item` (string) and a positive integer `count`. Omit `slot` to carry the stack or set it to
+  `weapon` or `armor` for a single compatible item. Duplicate slots, excess load, invalid
+  references and more than nine numbered skills stop loading.
+- WorldParser builds `World.starting_inventory`. Each session and restart copies its ordered stacks,
+  serial counter, slots and ground piles. A pile key is (cell x, cell y, map index). A crossing
+  changes the accessible pile while the player keeps all carried items and timers.
+- `WorldEngine.transfer` checks the entire quantity before starting a turn. The oldest matching stacks
+  drain or fill first. Permanent items cannot be dropped. Each worn item counts once toward load.
+- `InventoryRules.plan` checks a typed `InventoryRequest` and returns an independent candidate
+  or a refusal. The panel tracks surviving stack serials and shows equipment previews. Gear and
+  transfers both revalidate and replace the inventory before enemy actions. EnemyTurn resolves the strike
+  against base stats plus the current armor. A rejected action starts no turn and emits no signal.
+- SkillTurn resolves learned skills then distinct weapon skills, excluding the two basic slots.
+  More than nine numbered skills rejects a swap. `WorldState.cooldown_index` maps each skill ID
+  to a stable position in the packed timers. Hidden timers tick at the same turn boundary as
+  visible timers. A fatal action still completes its turn, skipping later enemies and arrivals.
 
 ## Map data format (Spec 001)
 
@@ -243,7 +270,7 @@ object (`player.json`). Whole numbers only; text keys for names and descriptions
 effect, cost, cooldown, and range, accuracy, damage bounds, radius for damage or heal bounds for heal. Monsters:
 glyph, health, defense, evasion, skills (the first attacks), optional sight range, personality and initiative.
 Items: category, weight, max stack, permanent, and per category skills (weapon), defense and evasion (armor) or one
-skill (consumable). Player: health, defense, evasion, stamina and regain, melee, ranged and up to nine numbered
+skill (consumable). Player: health, defense, evasion, stamina and regain, carry limit, melee, ranged and up to nine numbered
 skills. Messages D1 to D34:
 [007-data-layer/contracts/catalog-format.md](007-data-layer/contracts/catalog-format.md).
 
@@ -268,6 +295,7 @@ See [validation B1-B14](006-enemy-ai/contracts/behavior-format.md).
 | Scene | Purpose |
 | --- | --- |
 | `scenes/demo/world_demo.tscn` | Main scene. `WorldDemo` loads `data/world/demo_world.tres`, owns the `WorldEngine` and a `Targeting`, maps the input actions and mouse clicks and shows the HUD (`ui.hud.turn`, the map name by its `map.*.name` key, `ui.demo.keys`, `ui.demo.map_error` for an invalid world; with combat `ui.hud.health`, the combat line `combat.log.*`, `ui.hud.attack_key`, `ui.hud.auto_target`, `ui.demo.combat_keys`; with a catalog `ui.hud.stamina`, one `ui.hud.skill` / `ui.hud.skill_wait` line per numbered skill, `ui.demo.skill_keys`, the refusal line `skill.refused.*`) |
+| `scenes/ui/inventory_panel.tscn` | I selects the pack, G the current pile. Tab switches panes. Up/down select a stack or slot, left/right set quantity, Enter transfers and Q equips or removes. Esc closes. MapView marks visible piles only. |
 | `scenes/ui/catalog_screen.tscn` | `CatalogScreen` (Spec 007), shown over the world demo with C (`toggle_catalog`) while a catalog exists and the player is not defeated: items, skills and monsters grouped, name, description and the rows of `CatalogView`; up and down move, C or Esc closes; while open every action goes to it and no turn passes |
 | `scenes/demo/grid_demo.tscn` | The Spec 001 one-map demo: `GridDemo` with `data/maps/demo_map.tres` and the `TurnEngine` |
 
@@ -279,7 +307,7 @@ world demo passes (`show_state(..., cell_states)`): visible cells as before, rem
 
 Input path: `TurnInput` (a plain helper owned by each demo) stores one pending action per frame from
 `_unhandled_input`; the demo's `_process` asks it for the action to apply, including the repeat of a held move
-(0.25 s delay, 0.12 s interval). In the world demo every action goes through `Targeting.handle`, whose command the
+(0.25 s delay, 0.12 s interval). In the world demo, open panels consume input first. Ordinary world input goes through `Targeting.handle`, whose command the
 demo runs on the engine: F (`attack_melee`) and E (`fire`) attack the selected enemy, or with nothing selected and
 auto-targeting on (T, `toggle_auto_target`) select the nearest enemy that attack can reach; Tab (`target_next`)
 cycles through the current map's enemies, nearest first; Esc (`cancel`) clears; a left click selects the enemy on
@@ -298,4 +326,4 @@ the pursuers are the "map state" layer, with Spec 005's `MapState.seen` and `Map
 (`WorldState.visible` is recomputed, not saved); the player's map, cell, turn, health and the random generator state are
 runtime state. Spec 006 adds aligned `MapState.hostile`, `modes`, `wander_cells` and `pauses`, hostility and
 mode in transit, and `WorldState.behavior_rng_state` for the independent wander generator. Spec 007 adds
-`WorldState.stamina` and `WorldState.cooldowns` (runtime state); the catalog itself is data, not saved.
+`WorldState.stamina` and `WorldState.cooldowns`. Spec 008 adds the cooldown index, pack, worn slots, ground piles and next stack serial to runtime state. Catalog definitions stay shared.

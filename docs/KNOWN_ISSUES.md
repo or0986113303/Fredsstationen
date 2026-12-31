@@ -75,3 +75,15 @@ Not defects: each was decided on purpose and is recorded where it was decided.
 | ID | Issue | Fixed by |
 | --- | --- | --- |
 | KR-001 | GdUnit4 runs ended with warnings about 11 leaked ObjectDB instances and five resources still in use | Spec 006 T056 (snapshot callback disconnected); no such warning since, including the 669-case run of 2026-12-21 |
+
+### KI-008: Spec 008 proposal assumes an optional catalog key
+
+- **Found**: 2026-12-31 during comparison of the authenticated plan with the project.
+- **Effect**: Applying the proposed presence check literally would reject valid inline
+  combat worlds. The proposed quickstart also assumes a new test runner.
+- **Cause**: The proposal used the spec and C11 summary without the source tree.
+  CombatResource always defines catalog_dir with an empty default.
+- **Resolved**: Spec 008 revision 1 adopts the existing CombatSource mode check
+  and GdUnit4 runner. The loading and boundary suites cover null combat,
+  inline combat, an invalid catalog path and item references without definitions.
+  See [repository checks](../specs/008-inventory-equipment/format-comparison.md).
