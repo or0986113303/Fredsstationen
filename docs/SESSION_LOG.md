@@ -853,3 +853,18 @@ Findings: C01 Accepted (Show selected and available gear drop quantities before 
   The work remains on 008-inventory-equipment without a commit or publication.
 - **Next**: Obtain separate owner instructions for commit, push, pull request
   and merge. Spec 009 covers roguelike respawn and permanent flags.
+
+## 2026-12-31 Shared limits on incidental tool work
+
+Writer: Codex
+Reviewer: Claude
+Findings: none
+
+- **Done**: Added shared time, query and retry limits in AGENTS.md on
+  setup-tooling-limits. CLAUDE.md includes the same guide. Required checks
+  and independent game work remain available. Accounting uses visible
+  history without a background timer or a persistent usage log.
+- **Status**: All nine local checks passed. Requirements and design
+  follow-ups closed all findings. Local final review had no open findings.
+- **Next**: Await publication instructions. Spec 009 stays paused with
+  its separate changes in the named Git stash. Hub state is unchanged.
