@@ -122,7 +122,9 @@ static func parse(resource: WorldResource) -> WorldParseResult:
 	world.has_behavior = resource.behavior != null
 	world.behavior = parsed_behavior.behavior
 	_warn_unreachable(world, result)
-	result.world = world
+	world.starting_inventory = InventoryRules.load_piles(resource, world, result.errors)
+	if result.errors.is_empty():
+		result.world = world
 	return result
 
 

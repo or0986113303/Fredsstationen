@@ -112,6 +112,10 @@ static func _costs(
 		if values.has(slot):
 			ids.append(values[slot])
 	ids.append_array(values.get("skills", []))
+	for item in catalog.items:
+		if item.category == Item.Category.WEAPON:
+			for skill in item.skills:
+				ids.append(String(skill.id))
 	var seen := {}
 	for id: String in ids:
 		if seen.has(id):

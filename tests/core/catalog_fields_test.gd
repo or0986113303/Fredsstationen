@@ -32,6 +32,7 @@ const NUMBERS: Array = [
 	[&"player", "", "evasion", 0, 100],
 	[&"player", "", "max_stamina", 0, MAX],
 	[&"player", "", "stamina_regain", 0, MAX],
+	[&"player", "", "carry_limit", 1, MAX],
 ]
 ## type, variant, field, kind word of D8, a value of the wrong kind.
 const KINDS: Array = [
@@ -87,6 +88,7 @@ static func _base(type: StringName, variant: String) -> Dictionary:
 				"evasion": 0,
 				"max_stamina": 12,
 				"stamina_regain": 1,
+				"carry_limit": 3600,
 				"melee": "melee",
 				"ranged": "ranged",
 				"skills": ["mend"],

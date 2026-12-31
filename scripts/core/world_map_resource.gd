@@ -10,3 +10,4 @@ extends Resource
 ## Place on the world grid; the neighbors are the maps on the adjacent grid cells.
 @export var grid_cell: Vector2i
 @export var layout: MapLayoutResource
+@export var pickups: Array = []

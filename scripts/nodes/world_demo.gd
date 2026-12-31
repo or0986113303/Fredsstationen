@@ -41,6 +41,7 @@ var _clicked_cell := Vector2i(-1, -1)
 ## The text of the last refused skill use, shown in the combat line until the next input.
 var _refusal_text := ""
 
+@onready var _inventory: InventoryPanel = $Hud/InventoryPanel
 @onready var _map_view: MapView = $MapView
 @onready var _turn_label: Label = $Hud/TurnLabel
 @onready var _map_label: Label = $Hud/MapLabel
@@ -99,6 +100,17 @@ func handle_action(action: StringName) -> bool:
 	if catalog_open():
 		_catalog_screen.handle_action(action)
 		return false
+	if _inventory.visible:
+		_input.stop()
+		return _inventory.handle_action(action)
+	if action == &"toggle_inventory" or action == &"toggle_pickup":
+		if world_engine.state.inventory != null and not world_engine.state.is_defeated():
+			_refusal_text = ""
+			_update_combat_hud()
+			_input.stop()
+			_click_pending = false
+			_inventory.open(world_engine, action == &"toggle_pickup")
+		return false
 	if action == &"toggle_catalog":
 		# C is an input too: a shown refusal ends here (view-and-input.md).
 		_refusal_text = ""
@@ -123,7 +135,12 @@ func handle_action(action: StringName) -> bool:
 ## or clears the selection on a cell without one. A click never changes the game state, so this
 ## always returns false. Ignored in a world without combat.
 func handle_click(cell: Vector2i) -> bool:
-	if world_engine == null or world_engine.world.combat == null or catalog_open():
+	if (
+		world_engine == null
+		or world_engine.world.combat == null
+		or catalog_open()
+		or _inventory.visible
+	):
 		return false
 	targeting.click(world_engine.enemy_at(cell))
 	_refusal_text = ""
@@ -138,7 +155,13 @@ func _open_catalog() -> void:
 	if world_engine.world.catalog == null or world_engine.state.is_defeated():
 		return
 	_input.stop()
-	_catalog_screen.open(world_engine.world.catalog)
+	var shortcuts := {}
+	var numbered := world_engine.skills.numbered()
+	for index in numbered.size():
+		var key := key_of(StringName("skill_%d" % (index + 1)))
+		if not key.is_empty():
+			shortcuts[numbered[index].id] = key
+	_catalog_screen.open(world_engine.world.catalog, shortcuts)
 
 
 func _apply(command: Dictionary) -> bool:
@@ -203,6 +226,11 @@ func _on_state_changed() -> void:
 func _show_map() -> void:
 	var state := world_engine.state
 	var layout := world_engine.world.maps[state.current_map].layout
+	_map_view.piles.clear()
+	if state.inventory != null:
+		for key: Vector3i in state.inventory.ground:
+			if key.z == state.current_map:
+				_map_view.piles.append(Vector2i(key.x, key.y))
 	_map_view.show_state(
 		layout,
 		state.current_view(),
@@ -239,9 +267,10 @@ func _update_skill_hud() -> void:
 		{"stamina": state.stamina, "max": combat.max_stamina}
 	))
 	var lines := PackedStringArray()
-	for index in combat.numbered.size():
+	var numbered := world_engine.skills.numbered()
+	for index in numbered.size():
 		var slot := StringName("skill_%d" % (index + 1))
-		var skill := combat.numbered[index]
+		var skill := numbered[index]
 		var turns := world_engine.skills.remaining(slot)
 		var values := {
 			"key": key_of(slot), "name": tr(skill.name_key), "cost": skill.cost, "turns": turns
@@ -252,7 +281,7 @@ func _update_skill_hud() -> void:
 
 ## The text for a refused use of slot.
 func _refusal(slot: StringName, refusal: SkillTurn.Refusal) -> String:
-	var used := world_engine.world.combat.attack_in(slot)
+	var used := world_engine.skills.attack_in(slot)
 	var values := {
 		"name": tr(used.name_key) if used != null else "",
 		"turns": world_engine.skills.remaining(slot),

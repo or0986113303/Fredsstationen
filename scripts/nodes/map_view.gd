@@ -23,6 +23,7 @@ extends Node2D
 @export_range(0.0, 1.0) var remembered_dim: float = 0.55
 
 ## The cell drawn with the marker outline, (-1, -1) for none. Read-only for callers.
+var piles: Array[Vector2i] = []
 var marked := Vector2i(-1, -1)
 
 var _layout: MapLayout
@@ -91,6 +92,10 @@ func map_size() -> Vector2:
 	return Vector2(_layout.width, _layout.height) * cell_size
 
 
+func pile_visible(cell: Vector2i) -> bool:
+	return piles.has(cell) and cell_state(cell) == 2
+
+
 func _draw() -> void:
 	if _layout == null or _state == null:
 		return
@@ -103,6 +108,12 @@ func _draw() -> void:
 			var inset := peaceful_inset if enemy_peaceful(index) else actor_inset
 			draw_rect(_cell_rect(_state.enemies[index], inset), _enemy_color(index))
 	draw_rect(_cell_rect(_state.player, actor_inset), player_color)
+	for cell in piles:
+		if pile_visible(cell):
+			var corner := _cell_rect(cell, 0).end
+			draw_rect(Rect2(corner - Vector2(8, 7), Vector2(8, 7)), Color("171e29"))
+			draw_rect(Rect2(corner - Vector2(7, 6), Vector2(6, 5)), Color("ffc563"))
+			draw_rect(Rect2(corner - Vector2(5, 6), Vector2(2, 3)), Color("946340"))
 	if _layout.in_bounds(marked) and cell_state(marked) == 2:
 		draw_rect(_cell_rect(marked, 0), marker_color, false, 1.0)
 

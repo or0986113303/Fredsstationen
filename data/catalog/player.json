@@ -5,6 +5,7 @@
   "evasion": 15,
   "max_stamina": 12,
   "stamina_regain": 1,
+  "carry_limit": 3600,
   "melee": "melee",
   "ranged": "ranged",
   "skills": ["heavy_strike", "first_aid", "blast"]

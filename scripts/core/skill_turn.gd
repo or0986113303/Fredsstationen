@@ -20,6 +20,26 @@ func _init(the_world: World, state_of: Callable) -> void:
 	_state_of = state_of
 
 
+func numbered() -> Array[Skill]:
+	var bag := _state().inventory
+	if bag != null:
+		return bag.numbered(bag.weapon_id)
+	return _world.combat.numbered if _world.combat != null else []
+
+
+func attack_in(slot: StringName) -> AttackResource:
+	var combat := _world.combat
+	if combat == null:
+		return null
+	if _state().inventory != null and slot.begins_with("skill_"):
+		var list := numbered()
+		for index in list.size():
+			if slot == StringName("skill_%d" % (index + 1)):
+				return list[index]
+		return null
+	return combat.attack_in(slot)
+
+
 ## {known, needs_target, refusal} for slot (melee, ranged, skill_1 to skill_9, or an inline attack
 ## id). Not known without combat, while defeated or for an empty slot. An inline attack (not a
 ## Skill) is known, needs a target and is never refused.
@@ -29,7 +49,7 @@ func check(slot: StringName) -> Dictionary:
 	var combat := _world.combat
 	if combat == null or state.is_defeated():
 		return answer
-	var used := combat.attack_in(slot)
+	var used := attack_in(slot)
 	if used == null:
 		return answer
 	answer.known = true
@@ -51,7 +71,7 @@ func check(slot: StringName) -> Dictionary:
 ## no such entry, whatever the ids of inline attacks are.
 func check_numbered(number: int) -> Dictionary:
 	var combat := _world.combat
-	if combat == null or number < 1 or number > combat.numbered.size():
+	if combat == null or number < 1 or number > numbered().size():
 		return {"known": false, "needs_target": false, "refusal": Refusal.NONE}
 	return check(StringName("skill_%d" % number))
 
@@ -98,9 +118,11 @@ func pay(used: AttackResource) -> void:
 		return
 	var state := _state()
 	state.stamina -= skill.cost
-	var index := _world.combat.numbered.find(skill)
-	if index >= 0 and skill.cooldown > 0:
-		state.cooldowns[index] = skill.cooldown + 1
+	if skill.cooldown > 0:
+		if not state.cooldown_index.has(skill.id):
+			state.cooldown_index[skill.id] = state.cooldowns.size()
+			state.cooldowns.append(0)
+		state.cooldowns[state.cooldown_index[skill.id]] = skill.cooldown + 1
 
 
 ## One heal roll with rng; health rises up to the maximum, and one outcome (the player on the
@@ -135,7 +157,7 @@ func _numbered_index(slot: StringName) -> int:
 	var combat := _world.combat
 	if combat == null:
 		return -1
-	var skill := combat.attack_in(slot) as Skill
+	var skill := attack_in(slot) as Skill
 	if skill == null:
 		return -1
-	return combat.numbered.find(skill)
+	return _state().cooldown_index.get(skill.id, -1)

@@ -190,6 +190,7 @@ static func _player(catalog: Catalog, values: Dictionary, errors: PackedStringAr
 	var entry := PlayerEntry.new()
 	entry.max_stamina = values.get("max_stamina", 0)
 	entry.stamina_regain = values.get("stamina_regain", 0)
+	entry.carry_limit = values.get("carry_limit", 0)
 	var combatant := CombatantResource.new()
 	combatant.id = PLAYER_ID
 	combatant.name_key = values.get("name_key", "")
